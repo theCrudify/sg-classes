@@ -17,6 +17,7 @@ const row: ProfitRow = {
   tutor_cost: 150000n,
   consumed_minutes: 180,
   consumed_value: 450000n,
+  overhead: 0n,
 };
 
 describe('ReportService', () => {

@@ -16,6 +16,8 @@ export const ClassProfit = z
     consumedHours: z.number(),
     consumedValue: z.number().int().describe('Hours debited × package rate'),
     earnedMargin: z.number().int().describe('consumedValue − tutorCost'),
+    overhead: z.number().int().describe('Direct costs plus shared costs allocated by hours taught'),
+    marginAfterOverhead: z.number().int(),
   })
   .meta({ id: 'ClassProfit' });
 export type ClassProfitDto = z.infer<typeof ClassProfit>;
@@ -28,6 +30,8 @@ export const Profitability = z
       tutorCost: z.number().int(),
       margin: z.number().int(),
       earnedMargin: z.number().int(),
+      overhead: z.number().int(),
+      marginAfterOverhead: z.number().int(),
     }),
   })
   .meta({ id: 'Profitability' });
@@ -51,3 +55,39 @@ export const Dashboard = z
   })
   .meta({ id: 'Dashboard' });
 export type DashboardDto = z.infer<typeof Dashboard>;
+
+export const Forecast = z
+  .object({
+    month: z.string(),
+    tutorCost: z.number().int(),
+    revenue: z.number().int(),
+    margin: z.number().int(),
+    cashExpected: z.number().int().describe('Open invoices'),
+    items: z.array(
+      z.object({
+        classId: z.uuid(),
+        className: z.string(),
+        lessons: z.number().int(),
+        minutes: z.number().int(),
+        tutorCost: z.number().int(),
+        revenue: z.number().int(),
+      }),
+    ),
+  })
+  .meta({ id: 'Forecast' });
+export type ForecastDto = z.infer<typeof Forecast>;
+
+const TrendPoint = z.object({
+  month: z.string(),
+  revenue: z.number().int(),
+  tutorCost: z.number().int(),
+  overhead: z.number().int(),
+  margin: z.number().int(),
+});
+export const Trends = z
+  .object({
+    months: z.array(TrendPoint),
+    byClass: z.array(z.object({ classId: z.uuid(), className: z.string(), months: z.array(TrendPoint) })),
+  })
+  .meta({ id: 'Trends' });
+export type TrendsDto = z.infer<typeof Trends>;

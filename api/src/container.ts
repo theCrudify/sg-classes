@@ -43,6 +43,9 @@ import { EmailChannel, InAppChannel, WhatsAppChannel } from './modules/notificat
 import { PayoutRepository } from './modules/payouts/payout.repository.js';
 import { PayoutService } from './modules/payouts/payout.service.js';
 import { PayoutController } from './modules/payouts/payout.controller.js';
+import { CostRepository } from './modules/costs/cost.repository.js';
+import { CostService } from './modules/costs/cost.service.js';
+import { CostController } from './modules/costs/cost.controller.js';
 import { EarningsRepository } from './modules/earnings/earnings.repository.js';
 import { EarningsService } from './modules/earnings/earnings.service.js';
 import { EarningsController } from './modules/earnings/earnings.controller.js';
@@ -66,6 +69,7 @@ function repositories(tx: Tx) {
     attendance: new AttendanceRepository(tx),
     audit: new AuditRepository(tx),
     classes: new ClassRepository(tx),
+    costs: new CostRepository(tx),
     enrollments: new EnrollmentRepository(tx),
     invoices: new InvoiceRepository(tx),
     earnings: new EarningsRepository(tx),
@@ -101,7 +105,7 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
   const lessons = new LessonService(uow, clock);
   const earnings = new EarningsService(uow, clock);
   const logbooks = new LogbookService(uow, earnings, clock);
-  const reports = new ReportService(uow, settings, settlement);
+  const reports = new ReportService(uow, settings, settlement, clock);
   const refunds = new RefundService(uow, clock);
   const notifications = new NotificationService(uow, settings, clock, [
     new InAppChannel(),
@@ -134,6 +138,7 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
       internal: new InternalController(new InternalService(settlement, notifications)),
       notifications: new NotificationController(notifications),
       payouts: new PayoutController(payouts),
+      costs: new CostController(new CostService(uow)),
       earnings: new EarningsController(earnings),
       logbooks: new LogbookController(logbooks),
       reports: new ReportController(reports),
