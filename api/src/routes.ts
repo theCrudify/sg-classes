@@ -1,0 +1,31 @@
+import { Router } from 'express';
+import { createRoleRouters } from './core/http/RoleRouters.js';
+import type { Controllers } from './container.js';
+// Importing a routes file also registers its OpenAPI paths.
+import { auditRoutes } from './modules/audit/audit.routes.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
+import { classRoutes } from './modules/classes/class.routes.js';
+import { enrollmentRoutes } from './modules/enrollments/enrollment.routes.js';
+import { invoiceRoutes } from './modules/invoices/invoice.routes.js';
+import { metaRoutes } from './modules/meta/meta.routes.js';
+import { settingsRoutes } from './modules/settings/settings.routes.js';
+
+/** The authenticated part of /api/v1: shared routes plus one guarded router per role prefix. */
+export function apiRoutes(c: Controllers): Router {
+  const r = createRoleRouters();
+  const router = Router();
+  router.use(authRoutes(c.auth));
+  router.use(metaRoutes(c.meta));
+
+  settingsRoutes(r, c.settings);
+  auditRoutes(r, c.audit);
+  classRoutes(r, c.classes);
+  enrollmentRoutes(r, c.enrollments);
+  invoiceRoutes(r, c.invoices);
+
+  router.use(r.any);
+  router.use('/admin', r.admin);
+  router.use('/tutor', r.tutor);
+  router.use('/student', r.student);
+  return router;
+}

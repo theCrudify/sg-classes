@@ -7,8 +7,7 @@ import { buildContainer, type Container } from './container.js';
 import { errorHandler, notFound } from './core/middlewares/errorHandler.js';
 import { requestId } from './core/middlewares/requestId.js';
 import { generateOpenApi } from './core/openapi/registry.js';
-import { authRoutes } from './modules/auth/auth.routes.js';
-import { metaRoutes } from './modules/meta/meta.routes.js';
+import { apiRoutes } from './routes.js';
 
 export function buildApp(env: Env, container: Container): Express {
   const logger = pino({ level: env.NODE_ENV === 'test' ? 'silent' : 'info' });
@@ -34,8 +33,7 @@ export function buildApp(env: Env, container: Container): Express {
   });
   // Everything below needs a Supabase access token.
   v1.use(container.authenticator.middleware);
-  v1.use(authRoutes(container.controllers.auth));
-  v1.use(metaRoutes(container.controllers.meta));
+  v1.use(apiRoutes(container.controllers));
   app.use('/api/v1', v1);
 
   app.use(notFound);
