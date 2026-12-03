@@ -14,10 +14,15 @@ export type CodeGroup =
   | 'lesson_statuses'
   | 'logbook_statuses'
   | 'review_actions'
-  | 'payment_methods';
+  | 'payment_methods'
+  | 'refund_statuses';
 
 export class MetaService {
   constructor(private readonly api: ApiClient) {}
+
+  features() {
+    return ApiClient.unwrap(this.api.http.GET('/meta/features'));
+  }
 
   async codes(): Promise<Record<string, CodeItem[]>> {
     return (await ApiClient.unwrap(this.api.http.GET('/meta/codes'))).groups;
@@ -26,6 +31,9 @@ export class MetaService {
 
 /** Reference codes once per request: labels in both languages, tones and flags (C8). */
 export const getCodes = cache(async () => new MetaService(await getApi()).codes());
+
+/** Which extensions are on (A7.1 quality gate), once per request. */
+export const getFeatures = cache(async () => new MetaService(await getApi()).features());
 
 export async function codeLabel(group: CodeGroup, code: string, locale: string): Promise<string> {
   const item = (await getCodes())[group]?.find((c) => c.code === code);

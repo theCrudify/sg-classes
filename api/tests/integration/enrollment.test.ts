@@ -243,6 +243,7 @@ describe.skipIf(!hasStack)('enrollment and invoicing (Part E)', () => {
       packageHours: 12,
       packagePrice: 1800000,
       seatsLeft: 1,
+      packages: [{ id: expect.any(String), hours: 12, isActive: true, price: 1800000 }],
     });
   });
 

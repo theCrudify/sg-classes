@@ -27,6 +27,8 @@ delete from app.hour_ledger where enrollment_id = '00000000-0000-4000-8000-00000
 delete from app.invoices where enrollment_id = '00000000-0000-4000-8000-00000000e101';
 delete from app.lessons where id in (select id from demo_lessons);
 delete from app.enrollments where id = '00000000-0000-4000-8000-00000000e101';
+delete from app.class_packages where class_id = '00000000-0000-4000-8000-000000002001'
+   or (class_id = '00000000-0000-4000-8000-000000001001' and hours = 24);
 delete from app.class_rates where class_id = '00000000-0000-4000-8000-000000002001';
 delete from app.classes where id = '00000000-0000-4000-8000-000000002001';
 

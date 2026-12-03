@@ -27,6 +27,15 @@ import { LessonRepository } from './modules/lessons/lesson.repository.js';
 import { LessonService } from './modules/lessons/lesson.service.js';
 import { LessonController } from './modules/lessons/lesson.controller.js';
 import { InternalService } from './modules/internal/internal.service.js';
+import { AttendanceRepository } from './modules/attendance/attendance.repository.js';
+import { AttendanceService } from './modules/attendance/attendance.service.js';
+import { AttendanceController } from './modules/attendance/attendance.controller.js';
+import { PackageRepository } from './modules/packages/package.repository.js';
+import { PackageService } from './modules/packages/package.service.js';
+import { PackageController } from './modules/packages/package.controller.js';
+import { RefundRepository } from './modules/refunds/refund.repository.js';
+import { RefundService } from './modules/refunds/refund.service.js';
+import { RefundController } from './modules/refunds/refund.controller.js';
 import { EarningsRepository } from './modules/earnings/earnings.repository.js';
 import { EarningsService } from './modules/earnings/earnings.service.js';
 import { EarningsController } from './modules/earnings/earnings.controller.js';
@@ -47,6 +56,7 @@ import { SettingsController } from './modules/settings/settings.controller.js';
 /** Every repository bound to one client: the pool for reads, a transaction inside UnitOfWork.run. */
 function repositories(tx: Tx) {
   return {
+    attendance: new AttendanceRepository(tx),
     audit: new AuditRepository(tx),
     classes: new ClassRepository(tx),
     enrollments: new EnrollmentRepository(tx),
@@ -54,6 +64,8 @@ function repositories(tx: Tx) {
     earnings: new EarningsRepository(tx),
     ledger: new LedgerRepository(tx),
     logbooks: new LogbookRepository(tx),
+    packages: new PackageRepository(tx),
+    refunds: new RefundRepository(tx),
     reports: new ReportRepository(tx),
     lessons: new LessonRepository(tx),
     settlement: new SettlementRepository(tx),
@@ -81,19 +93,21 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
   const earnings = new EarningsService(uow, clock);
   const logbooks = new LogbookService(uow, earnings, clock);
   const reports = new ReportService(uow, settings, settlement);
+  const refunds = new RefundService(uow, clock);
 
   return {
     db,
     clock,
     settings,
     settlement,
+    refunds,
     authenticator: new Authenticator(
       { supabaseUrl: env.SUPABASE_URL, jwtSecret: env.SUPABASE_JWT_SECRET },
       authService,
     ),
     controllers: {
       auth: new AuthController(authService),
-      meta: new MetaController(new MetaService(new MetaRepository(db.client))),
+      meta: new MetaController(new MetaService(new MetaRepository(db.client), settings)),
       settings: new SettingsController(settings),
       audit: new AuditController(new AuditService(uow)),
       classes: new ClassController(classes),
@@ -105,6 +119,9 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
       earnings: new EarningsController(earnings),
       logbooks: new LogbookController(logbooks),
       reports: new ReportController(reports),
+      attendance: new AttendanceController(new AttendanceService(uow, clock)),
+      packages: new PackageController(new PackageService(uow)),
+      refunds: new RefundController(refunds),
     },
   };
 }

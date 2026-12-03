@@ -16,6 +16,10 @@ import { reportService } from '@/features/reports/reports.service';
 import { formatRange, isFuture, monthStartIso } from '@/lib/format/time';
 import { getLocale } from 'next-intl/server';
 import { LessonActions } from './LessonActions';
+import { PackageForm } from './PackageForm';
+import { getFeatures } from '@/features/meta/meta.service';
+import { upsertPackageAction } from '@/features/classes/classes.actions';
+import { Badge } from '@/components/ui/Badge';
 
 export default async function AdminClassPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,6 +32,11 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
     (await reportService()).profitability(),
   ]);
   const pnl = report.items.find((r) => r.classId === id);
+  const features = await getFeatures();
+  const [packages, attendance] = features.packages
+    ? await Promise.all([classes.packages(id), classes.attendance(id)])
+    : [{ items: [] }, { items: [] }];
+  const tp = await getTranslations('admin.packages');
   const [cls, tutors] = await Promise.all([
     classes.get(id).catch((e) => {
       if (e instanceof ApiError && e.status === 404) notFound();
@@ -112,6 +121,47 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
           </Table>
         )}
       </Card>
+      {features.packages && (
+        <div className="mb-6 grid gap-4 lg:grid-cols-2">
+          <Card>
+            <CardTitle>{tp('title')}</CardTitle>
+            <ul className="mb-4 flex flex-wrap gap-2">
+              {packages.items.map((p) => (
+                <li key={p.id}>
+                  <Badge tone={p.isActive ? 'success' : 'muted'}>
+                    {tp('option', { hours: p.hours })} · <Money amount={p.price} />
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+            {!archived && <PackageForm action={upsertPackageAction.bind(null, id)} />}
+          </Card>
+          <Card>
+            <CardTitle>{tp('attendance')}</CardTitle>
+            {attendance.items.length === 0 ? (
+              <p className="text-sm text-muted">{tp('noAttendance')}</p>
+            ) : (
+              <ul className="flex flex-col gap-2 text-sm">
+                {attendance.items.map((l) => (
+                  <li key={l.lessonId}>
+                    <DateTimeWIB iso={l.startsAt} endIso={l.endsAt} />
+                    <span className="mt-1 flex flex-wrap gap-1">
+                      {l.marks.map((m) => (
+                        <Badge
+                          key={m.enrollmentId}
+                          tone={m.present === false ? 'danger' : m.present ? 'success' : 'muted'}
+                        >
+                          {m.studentName}
+                        </Badge>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      )}
       {!archived && (
         <Card>
           <CardTitle>{t('edit')}</CardTitle>

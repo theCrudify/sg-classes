@@ -11,8 +11,17 @@ export async function saveEntryAction(_prev: ActionResult | null, form: FormData
   const p = parseForm(EntrySchema, fields(form));
   if (!p.ok) return p.result;
   const { lessonId, ...body } = p.data;
+  // Attendance is saved with the entry: one checkbox per student of the lesson (roster:<id>).
+  const records = [...form.keys()]
+    .filter((k) => k.startsWith('roster:'))
+    .map((k) => ({
+      enrollmentId: k.slice('roster:'.length),
+      present: form.get(`present:${k.slice('roster:'.length)}`) === 'on',
+    }));
   return runAction(async () => {
-    await (await logbookService()).upsertEntry(lessonId, body);
+    const service = await logbookService();
+    await service.upsertEntry(lessonId, body);
+    if (records.length > 0) await service.attendance(lessonId, records);
   }, ['/tutor/logbooks', '/tutor']);
 }
 

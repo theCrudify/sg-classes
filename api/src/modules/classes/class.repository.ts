@@ -152,6 +152,7 @@ export class ClassRepository implements IClassRepository {
         tutor_id: input.tutorId,
         capacity: input.capacity,
         package_hours: input.packageHours,
+        class_packages: { create: { hours: input.packageHours } },
         class_rates: {
           create: {
             student_rate: BigInt(input.studentRate),

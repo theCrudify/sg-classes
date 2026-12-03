@@ -74,7 +74,20 @@ function setup(opts: { taken?: number; live?: boolean; accepts?: boolean } = {})
   const audit = new FakeAudit();
   const clock = new FixedClock(now);
   const service = new EnrollmentService(
-    new FakeUnitOfWork({ classes, enrollments, invoices: invoiceRepo, lessons: {} as never, audit }),
+    new FakeUnitOfWork({
+      classes,
+      enrollments,
+      invoices: invoiceRepo,
+      lessons: {} as never,
+      packages: {
+        listForClass: async () => [
+          { id: 'p12', class_id: 'math', hours: 12, is_active: true },
+          { id: 'p24', class_id: 'math', hours: 24, is_active: true },
+        ],
+      } as never,
+      attendance: {} as never,
+      audit,
+    }),
     fakeSettings({}, clock),
     clock,
   );

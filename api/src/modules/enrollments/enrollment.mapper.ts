@@ -11,7 +11,10 @@ export function toEnrollmentDto(r: EnrollmentRow): EnrollmentDto {
   };
 }
 
-export function toStudentClassDto(r: StudentClassRow, lowBalanceMinutes: number): StudentClassDto {
+export function toStudentClassDto(
+  r: StudentClassRow,
+  lowBalanceMinutes: number,
+): Omit<StudentClassDto, 'packages'> {
   return {
     enrollmentId: r.enrollment_id,
     classId: r.class_id,

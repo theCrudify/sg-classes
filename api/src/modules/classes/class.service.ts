@@ -7,6 +7,8 @@ import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
 import { SeatPolicy } from '../../domain/SeatPolicy.js';
 import type { Clock } from '../../lib/clock.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
+import type { IPackageRepository } from '../packages/package.repository.js';
+import { toPackageDto } from '../packages/package.mapper.js';
 import type { SettingsService } from '../settings/settings.service.js';
 import type { ClassRow, IClassRepository } from './class.repository.js';
 import type {
@@ -23,6 +25,7 @@ import { toAdminClassDto, toCatalogDto, toTutorClassDto } from './class.mapper.j
 
 export interface ClassRepos {
   classes: IClassRepository;
+  packages: IPackageRepository;
   audit: IAuditRepository;
 }
 
@@ -47,9 +50,13 @@ export class ClassService {
 
   /** D6: open classes with public fields only. */
   catalog(query: ListClassesDto['query']): Promise<Page<CatalogClassDto>> {
-    return this.uow.read(async ({ classes }) => {
+    return this.uow.read(async ({ classes, packages }) => {
       const rows = await classes.list({ onlyOpen: true }, decodeCursor(query.cursor), query.limit + 1);
-      return toPage(rows, query.limit, toCatalogDto);
+      const offered = await packages.listForClasses(rows.map((r) => r.id));
+      return toPage(rows, query.limit, (r) => ({
+        ...toCatalogDto(r),
+        packages: offered.filter((p) => p.class_id === r.id).map((p) => toPackageDto(p, r.student_rate)),
+      }));
     });
   }
 
@@ -136,6 +143,9 @@ export class ClassService {
         next.tutorRate !== Number(current.tutor_rate)
       ) {
         await repos.classes.updateRates(id, next, admin.id);
+      }
+      if (patch.packageHours && patch.packageHours !== current.package_hours) {
+        await repos.packages.upsert(id, patch.packageHours, true);
       }
       await repos.classes.update(id, {
         name: patch.name,

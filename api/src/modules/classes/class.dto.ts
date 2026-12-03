@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { CLASS_STATUS } from '../../core/codes.generated.js';
 import { PageQuery, pageSchema } from '../../core/http/pagination.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
+import { Package } from '../packages/package.dto.js';
 
 const rupiah = z.number().int().positive().max(100_000_000);
 export const IdParams = z.object({ id: z.uuid() }).strict();
@@ -38,6 +39,7 @@ export const CatalogClass = z
     packageHours: z.number().int(),
     packagePrice: z.number().int(),
     seatsLeft: z.number().int(),
+    packages: z.array(Package),
   })
   .meta({ id: 'CatalogClass' });
 export type CatalogClassDto = z.infer<typeof CatalogClass>;

@@ -49,6 +49,10 @@ export class ReportRepository implements IReportRepository {
         select i.class_id, sum(i.amount) as revenue
         from app.invoices i join app.invoice_statuses s on s.code = i.status
         where s.is_paid group by i.class_id
+      ), refunded as (
+        select e.class_id, sum(f.amount) as refunds
+        from app.refunds f join app.enrollments e on e.id = f.enrollment_id
+        group by e.class_id
       ), cost as (
         select class_id, sum(amount) as tutor_cost from app.tutor_earnings group by class_id
       ), consumed as (
@@ -63,11 +67,12 @@ export class ReportRepository implements IReportRepository {
       )
       select c.id as class_id, c.name as class_name, c.status, c.capacity,
              coalesce(seats.taken, 0)::int as seats_taken, r.student_rate, r.tutor_rate,
-             coalesce(paid.revenue, 0)::bigint as revenue, coalesce(cost.tutor_cost, 0)::bigint as tutor_cost,
+             (coalesce(paid.revenue, 0) - coalesce(refunded.refunds, 0))::bigint as revenue, coalesce(cost.tutor_cost, 0)::bigint as tutor_cost,
              coalesce(consumed.minutes, 0)::int as consumed_minutes, coalesce(consumed.value, 0)::bigint as consumed_value
       from app.classes c
       join app.class_rates r on r.class_id = c.id
       left join paid on paid.class_id = c.id
+      left join refunded on refunded.class_id = c.id
       left join cost on cost.class_id = c.id
       left join consumed on consumed.class_id = c.id
       left join seats on seats.class_id = c.id

@@ -10,7 +10,7 @@ export const ClassProfit = z
     seatsTaken: z.number().int(),
     studentRate: z.number().int(),
     tutorRate: z.number().int(),
-    revenue: z.number().int().describe('Paid invoices'),
+    revenue: z.number().int().describe('Paid invoices minus credit notes'),
     tutorCost: z.number().int().describe('Approved tutor earnings'),
     margin: z.number().int().describe('revenue − tutorCost, as the brief defines it'),
     consumedHours: z.number(),

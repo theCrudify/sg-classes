@@ -36,6 +36,14 @@ export class LogbookService {
       this.api.http.PUT('/tutor/lessons/{id}/entry', { params: { path: { id: lessonId } }, body }),
     );
   }
+  attendance(lessonId: string, records: { enrollmentId: string; present: boolean }[]) {
+    return ApiClient.unwrap(
+      this.api.http.PUT('/tutor/lessons/{id}/attendance', {
+        params: { path: { id: lessonId } },
+        body: { records },
+      }),
+    );
+  }
   submit(id: string) {
     return ApiClient.unwrap(this.api.http.POST('/tutor/logbooks/{id}/submit', { params: { path: { id } } }));
   }

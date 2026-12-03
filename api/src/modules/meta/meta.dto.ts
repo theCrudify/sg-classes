@@ -15,4 +15,15 @@ export const CodeItem = z
 export const CodesResponse = z
   .object({ groups: z.record(z.string(), z.array(CodeItem)) })
   .meta({ id: 'Codes', description: 'Reference codes grouped by table, e.g. groups.invoice_statuses' });
+export const Features = z
+  .object({
+    packages: z.boolean(),
+    refunds: z.boolean(),
+    notifications: z.boolean(),
+    payouts: z.boolean(),
+    costsForecast: z.boolean(),
+  })
+  .meta({ id: 'Features', description: 'Which extensions are switched on (A7.1 quality gate)' });
+export type FeaturesDto = z.infer<typeof Features>;
+
 export type CodesResponseDto = z.infer<typeof CodesResponse>;

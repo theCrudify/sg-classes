@@ -14,6 +14,8 @@ import type { EarningsService } from '../earnings/earnings.service.js';
 import type { EarningsPreviewDto } from '../earnings/earnings.dto.js';
 import type { IEnrollmentRepository } from '../enrollments/enrollment.repository.js';
 import type { ILessonRepository } from '../lessons/lesson.repository.js';
+import type { IAttendanceRepository } from '../attendance/attendance.repository.js';
+import { toMarks } from '../attendance/attendance.mapper.js';
 import { toLessonDto } from '../lessons/lesson.mapper.js';
 import type { EntryFields, ILogbookRepository, LogbookRow } from './logbook.repository.js';
 import type {
@@ -31,6 +33,7 @@ export interface LogbookRepos {
   classes: IClassRepository;
   enrollments: IEnrollmentRepository;
   earnings: IEarningsRepository;
+  attendance: IAttendanceRepository;
   audit: IAuditRepository;
 }
 
@@ -45,7 +48,7 @@ export class LogbookService {
   async tutorMonth(tutor: AuthUser, classId: string, monthKey: string): Promise<TutorLogbookDto> {
     const month = WibMonth.parse(monthKey);
     const now = this.clock.now();
-    return this.uow.read(async ({ logbooks, lessons, classes }) => {
+    return this.uow.read(async ({ logbooks, lessons, classes, attendance }) => {
       const cls = await classes.findById(classId);
       if (!cls) throw new NotFoundError('Class not found.');
       const isClassTutor = cls.tutor_id === tutor.id;
@@ -54,10 +57,11 @@ export class LogbookService {
       if (!isClassTutor && visible.length === 0) throw new NotFoundError('Class not found.');
 
       const logbook = await logbooks.findByClassMonth(classId, month.dateKey);
-      const [entries, reviews, missing] = await Promise.all([
+      const [entries, reviews, missing, marks] = await Promise.all([
         logbook ? logbooks.entries(logbook.id) : Promise.resolve([]),
         logbook ? logbooks.reviews(logbook.id) : Promise.resolve([]),
         logbooks.missing(classId, month.dateKey, now),
+        attendance.rosterFor(visible.map((l) => l.id)),
       ]);
       const canEdit = logbook ? logbook.tutor_can_edit : true;
       const monthEnded = month.hasEnded(now);
@@ -80,7 +84,11 @@ export class LogbookService {
         },
         lessons: visible.map((l) => {
           const entry = entries.find((e) => e.lesson_id === l.id);
-          return { lesson: toLessonDto(l), entry: entry ? toEntryDto(entry) : null };
+          return {
+            lesson: toLessonDto(l),
+            entry: entry ? toEntryDto(entry) : null,
+            attendance: toMarks(marks, l.id),
+          };
         }),
         reviews: reviews.map(toReviewDto),
       };

@@ -6,11 +6,12 @@ import { Badge } from '@/components/ui/Badge';
 import { classService } from '@/features/classes/classes.service';
 import { formatRupiah } from '@/lib/format/money';
 import { EnrollButton } from './EnrollButton';
+import { getFeatures } from '@/features/meta/meta.service';
 
 /** D6: public fields only; schedule, roster and logbooks stay hidden until payment. */
 export default async function CatalogPage() {
   const t = await getTranslations('student.catalog');
-  const page = await (await classService()).catalog();
+  const [page, features] = await Promise.all([(await classService()).catalog(), getFeatures()]);
   return (
     <>
       <PageHeader title={t('title')} />
@@ -36,6 +37,7 @@ export default async function CatalogPage() {
                 {c.seatsLeft > 0 ? (
                   <EnrollButton
                     classId={c.id}
+                    packages={features.packages ? c.packages.filter((p) => p.isActive) : []}
                     message={t('confirmMessage', {
                       className: c.name,
                       hours: c.packageHours,

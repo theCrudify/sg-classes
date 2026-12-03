@@ -11,6 +11,9 @@ on conflict (id) do nothing;
 insert into app.class_rates (class_id, student_rate, tutor_rate, updated_by)
 values ('00000000-0000-4000-8000-000000002001', 120000, 80000, '00000000-0000-4000-8000-0000000000a1')
 on conflict (class_id) do nothing;
+insert into app.class_packages (class_id, hours)
+values ('00000000-0000-4000-8000-000000002001', 12), ('00000000-0000-4000-8000-000000001001', 24)
+on conflict (class_id, hours) do nothing;
 
 do $$
 declare

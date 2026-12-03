@@ -36,7 +36,7 @@ export function buildApp(env: Env, container: Container): Express {
   v1.use(internalRoutes(container.controllers.internal, env.CRON_SECRET));
   // Everything below needs a Supabase access token.
   v1.use(container.authenticator.middleware);
-  v1.use(apiRoutes(container.controllers));
+  v1.use(apiRoutes(container.controllers, container.settings));
   app.use('/api/v1', v1);
 
   app.use(notFound);
