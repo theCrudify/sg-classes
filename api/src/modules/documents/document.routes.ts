@@ -1,3 +1,4 @@
+import { ROLE } from '../../core/codes.generated.js';
 import { Router } from 'express';
 import { validate } from '../../core/middlewares/validate.js';
 import { requireRole } from '../../core/middlewares/requireRole.js';
@@ -25,7 +26,7 @@ export function documentRoutes(c: DocumentController): Router {
   // Express 5 path syntax: the ".pdf" suffix is literal after the :id parameter.
   router.get(
     '/documents/:kind/:id.pdf',
-    requireRole('student', 'admin'),
+    requireRole(ROLE.student, ROLE.admin),
     validate(DocumentRequest),
     c.download,
   );

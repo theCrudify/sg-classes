@@ -21,7 +21,12 @@ export const EarningsPreview = z
 export type EarningsPreviewDto = z.infer<typeof EarningsPreview>;
 
 /** I2: every lesson with where it stands on the way to being paid. */
-export const EARNING_STATUSES = ['upcoming', 'awaiting_entry', 'awaiting_approval', 'approved'] as const;
+export const EARNING_STATUS = {
+  upcoming: 'upcoming',
+  awaiting_entry: 'awaiting_entry',
+  awaiting_approval: 'awaiting_approval',
+  approved: 'approved',
+} as const;
 export const StatementLine = z
   .object({
     lessonId: z.uuid(),
@@ -31,7 +36,7 @@ export const StatementLine = z
     minutes: z.number().int(),
     rate: z.number().int(),
     amount: z.number().int(),
-    status: z.enum(EARNING_STATUSES),
+    status: z.enum(EARNING_STATUS),
   })
   .meta({ id: 'StatementLine' });
 export type StatementLineDto = z.infer<typeof StatementLine>;

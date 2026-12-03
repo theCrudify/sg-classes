@@ -1,3 +1,4 @@
+import { NOTIFICATION_KIND } from '../../core/codes.generated.js';
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { Minutes } from '../../domain/Minutes.js';
 import type { Clock } from '../../lib/clock.js';
@@ -92,7 +93,7 @@ export class SettlementService implements IClassSettler {
       result.exhausted = exhausted.length;
       result.topUps = await settlement.issueTopUps(threshold, holdUntil);
       for (const x of exhausted) {
-        await this.notifier?.queue(outbox(repos), 'hours_exhausted', [x.student_id], {
+        await this.notifier?.queue(outbox(repos), NOTIFICATION_KIND.hours_exhausted, [x.student_id], {
           className: x.class_name,
         });
       }

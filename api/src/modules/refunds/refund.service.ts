@@ -1,4 +1,9 @@
-import { ENROLLMENT_STATUS, LEDGER_KIND, REFUND_STATUS } from '../../core/codes.generated.js';
+import {
+  ENROLLMENT_STATUS,
+  LEDGER_KIND,
+  REFUND_STATUS,
+  NOTIFICATION_KIND,
+} from '../../core/codes.generated.js';
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { ConflictError, NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
@@ -112,7 +117,7 @@ export class RefundService {
       });
       const dto = toRefundDto((await refunds.find(refundId))!);
       await this.hook?.onRefund(dto, enrollment.student_id, repos);
-      await this.notifier?.queue(outbox(repos), 'refund_issued', [enrollment.student_id], {
+      await this.notifier?.queue(outbox(repos), NOTIFICATION_KIND.refund_issued, [enrollment.student_id], {
         number: dto.number,
         amount: rp(dto.amount),
         className: dto.className,

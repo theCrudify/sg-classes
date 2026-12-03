@@ -1,3 +1,4 @@
+import { INVOICE_KIND, REFUND_STATUS } from '../../core/codes.generated.js';
 import { BrandedPdf } from '../../lib/pdf/BrandedPdf.js';
 import { rp, wib } from '../notifications/format.js';
 import type { CreditNoteRow, InvoiceDocRow } from './document.repository.js';
@@ -12,7 +13,7 @@ export function renderInvoice(i: InvoiceDocRow): Promise<Buffer> {
     ['Item', 'Hours', 'Rate / h', 'Amount'],
     [
       [
-        `${i.class_name} (${i.kind === 'top_up' ? 'top-up' : 'package'})`,
+        `${i.class_name} (${i.kind === INVOICE_KIND.top_up ? 'top-up' : 'package'})`,
         String(i.hours),
         rp(i.rate_snapshot),
         rp(i.amount),
@@ -63,7 +64,7 @@ export function renderCreditNote(c: CreditNoteRow): Promise<Buffer> {
       label:
         c.payment_ref === 'ACCOUNT_CREDIT'
           ? 'Kept as account credit'
-          : c.status === 'paid'
+          : c.status === REFUND_STATUS.paid
             ? `Paid out · ${c.payment_ref ?? ''}`
             : 'To pay out',
       value: rp(c.amount),

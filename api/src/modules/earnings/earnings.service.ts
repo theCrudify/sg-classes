@@ -3,7 +3,12 @@ import type { AuthUser } from '../../core/http/AuthUser.js';
 import { WibMonth } from '../../domain/WibMonth.js';
 import type { Clock } from '../../lib/clock.js';
 import type { IEarningsRepository, NewEarning } from './earnings.repository.js';
-import type { EarningsPreviewDto, EarningsStatementDto, TutorEarningsReportDto } from './earnings.dto.js';
+import {
+  EARNING_STATUS,
+  type EarningsPreviewDto,
+  type EarningsStatementDto,
+  type TutorEarningsReportDto,
+} from './earnings.dto.js';
 import { toEarningLine, toStatementLine, toTutorReportRow } from './earnings.mapper.js';
 
 export class EarningsService {
@@ -60,7 +65,9 @@ export class EarningsService {
         month: month.key,
         lines,
         monthApproved: Number(totals.month_approved),
-        monthPending: lines.filter((l) => l.status !== 'approved').reduce((s, l) => s + l.amount, 0),
+        monthPending: lines
+          .filter((l) => l.status !== EARNING_STATUS.approved)
+          .reduce((s, l) => s + l.amount, 0),
         allTimeApproved: Number(totals.all_time_approved),
       };
     });
