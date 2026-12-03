@@ -4,11 +4,11 @@
 
 Production runs as two Vercel projects built from the one repo, plus Supabase, all in Singapore. Vercel runs each app as serverless functions with no always-on process, so correctness lives in request-time settlement and the cron only tidies statuses.
 
-| Piece | Host | Why |
-| --- | --- | --- |
-| Database and Auth | Supabase hosted project, Singapore region | Closest Supabase region to users in WIB |
-| API (`api/`) | Vercel project, root directory `api/`, function region `sin1` | Express runs as one Vercel Function with zero configuration and scales to zero when idle |
-| Web (`web/`) | Vercel project, root directory `web/`, function region `sin1` | Native Next.js host with a preview deploy on every push |
+| Piece             | Host                                                          | Why                                                                                      |
+| ----------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Database and Auth | Supabase hosted project, Singapore region                     | Closest Supabase region to users in WIB                                                  |
+| API (`api/`)      | Vercel project, root directory `api/`, function region `sin1` | Express runs as one Vercel Function with zero configuration and scales to zero when idle |
+| Web (`web/`)      | Vercel project, root directory `web/`, function region `sin1` | Native Next.js host with a preview deploy on every push                                  |
 
 1. **Supabase**: create the project in Singapore, `supabase link`, apply migrations with `supabase db push`, then run the base seed once with `psql "$SESSION_DATABASE_URL" -f supabase/seed.sql`. Turn sign-ups off in Auth settings. Never run `supabase db reset --linked` against production: it wipes the data.
 2. If the hosted project refuses inserts into the `auth` schema, create the six users with a one-off Admin API script (`npm run seed:users`, service-role key read from the shell, never committed) and keep `seed.sql` for everything else.

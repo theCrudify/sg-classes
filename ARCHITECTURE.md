@@ -34,6 +34,13 @@ erDiagram
   logbooks ||--o{ logbook_reviews : reviewed_in
   lessons ||--o| tutor_earnings : "once, on approval"
   profiles ||--o{ audit_log : acts
+  classes ||--o{ class_packages : offers
+  lessons ||--o{ attendance : marks
+  enrollments ||--o{ refunds : "credit notes"
+  profiles ||--o{ account_credits : "credit ledger"
+  profiles ||--o{ tutor_payouts : "paid monthly"
+  classes ||--o{ class_costs : overhead
+  profiles ||--o{ notifications : outbox
 ```
 
 Statuses (`enrollment_statuses`, `invoice_statuses`, `lesson_statuses`, `logbook_statuses` …) are reference tables with behaviour flags (`is_live`, `is_open`, `is_active`, `tutor_can_edit`, `is_final` …), not ENUMs. Tunable numbers live in `app_settings`.
@@ -62,15 +69,18 @@ supabase/ migrations  seed.sql  seeds/demo.sql  tests/*.test.sql (pgTAP)
 
 ## Why this pattern
 
-| Pattern                                             | Brief problem it solves                                                                                       |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Append-only hour ledger                             | "The admin cannot easily tell how many hours each student has left": every hour is traceable, balance = `SUM` |
-| Reference tables with flags                         | Statuses change without migrations; labels in both languages come from one place (`/meta/codes`)              |
-| Exclusion constraint on `tstzrange`                 | "A tutor's lessons cannot overlap", even under concurrent requests                                            |
-| Earnings unique per lesson + append-only            | "Approving again must not add earnings"                                                                       |
-| UnitOfWork + constructor injection (`container.ts`) | One transaction per workflow; services unit-tested with fakes, no database                                    |
-| Transaction pooler + advisory xact lock             | Serverless instances share Postgres safely; settlement runs once at a time                                    |
-| Outbox (phase 15)                                   | Notifications never get lost or sent for a rolled-back change                                                 |
+| Pattern                                             | Brief problem it solves                                                                                                        |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Append-only hour ledger                             | "The admin cannot easily tell how many hours each student has left": every hour is traceable, balance = `SUM`                  |
+| Reference tables with flags                         | Statuses change without migrations; labels in both languages come from one place (`/meta/codes`)                               |
+| Exclusion constraint on `tstzrange`                 | "A tutor's lessons cannot overlap", even under concurrent requests                                                             |
+| Earnings unique per lesson + append-only            | "Approving again must not add earnings"                                                                                        |
+| UnitOfWork + constructor injection (`container.ts`) | One transaction per workflow; services unit-tested with fakes, no database                                                     |
+| Transaction pooler + advisory xact lock             | Serverless instances share Postgres safely; settlement runs once at a time                                                     |
+| Notification outbox                                 | Reminders and "your logbook is ready" go out only for committed changes, and a failed WhatsApp send is retried instead of lost |
+| Feature flags in `app_settings`                     | Each extension stayed hidden (404) until its scenarios passed, so the app was shippable after every phase                      |
+| Credit applied by trigger                           | Account credit reaches every invoice, including automatic top-ups issued by settlement SQL                                     |
+| PDFs built in memory (pdfkit)                       | Payslips, invoices, receipts and credit notes in the theme with no file storage to secure                                      |
 
 ## Design system
 
