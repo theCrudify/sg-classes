@@ -11,12 +11,12 @@ export function ReviewActions({
   id,
   total,
   lessons,
-  lessonsLabel,
+  lessonCount,
 }: {
   id: string;
   total: number;
   lessons: { id: string; label: string }[];
-  lessonsLabel: string;
+  lessonCount: number;
 }) {
   const t = useTranslations('admin.review');
   return (
@@ -24,7 +24,7 @@ export function ReviewActions({
       <ConfirmDialog
         trigger={t('approve')}
         title={t('approveTitle')}
-        message={t('approveMessage', { total: formatRupiah(total), lessons: lessonsLabel })}
+        message={t('approveMessage', { total: formatRupiah(total), lessons: lessonCount })}
         confirmLabel={t('approve')}
         done={t('approved')}
         action={approveLogbookAction}

@@ -423,7 +423,7 @@
       "total": "Total",
       "approve": "Approve",
       "approveTitle": "Approve this logbook?",
-      "approveMessage": "Students can read it, it becomes read-only and {total} in tutor earnings is posted for {lessons} lessons. Approving again never adds more.",
+      "approveMessage": "Students can read it, it becomes read-only and {total} in tutor earnings is posted for {lessons, plural, one {1 lesson} other {# lessons}}. Approving again never adds more.",
       "approved": "Logbook approved.",
       "requestChanges": "Request changes",
       "requestTitle": "Send back for changes",
