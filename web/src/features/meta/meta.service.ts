@@ -1,0 +1,33 @@
+import { cache } from 'react';
+import { ApiClient } from '@/lib/api/ApiClient';
+import { getApi } from '@/lib/api/session';
+import type { components } from '@/lib/api/schema';
+
+export type CodeItem = components['schemas']['CodeItem'];
+export type CodeGroup =
+  | 'roles'
+  | 'class_statuses'
+  | 'enrollment_statuses'
+  | 'invoice_kinds'
+  | 'invoice_statuses'
+  | 'ledger_kinds'
+  | 'lesson_statuses'
+  | 'logbook_statuses'
+  | 'review_actions'
+  | 'payment_methods';
+
+export class MetaService {
+  constructor(private readonly api: ApiClient) {}
+
+  async codes(): Promise<Record<string, CodeItem[]>> {
+    return (await ApiClient.unwrap(this.api.http.GET('/meta/codes'))).groups;
+  }
+}
+
+/** Reference codes once per request: labels in both languages, tones and flags (C8). */
+export const getCodes = cache(async () => new MetaService(await getApi()).codes());
+
+export async function codeLabel(group: CodeGroup, code: string, locale: string): Promise<string> {
+  const item = (await getCodes())[group]?.find((c) => c.code === code);
+  return item ? (locale === 'id' ? item.labelId : item.labelEn) : code;
+}

@@ -1,0 +1,7 @@
+.next
+node_modules
+src/lib/api/schema.d.ts
+next-env.d.ts
+AGENTS.md
+playwright-report
+test-results

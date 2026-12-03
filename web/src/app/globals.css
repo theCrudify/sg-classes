@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+/* Star Generation theme (C4). The only file with raw hex values. */
+@theme {
+  --color-navy: #2f3f5f; /* primary text, sidebar, primary buttons */
+  --color-navy-strong: #24324d; /* pressed and hover on navy */
+  --color-gold: #f1c019; /* accent, highlights, active states (background or border, never text on light) */
+  --color-gold-soft: #fdf3cc; /* callout and accent badge background */
+  --color-surface: #fafdff; /* page and card background */
+  --color-white: #ffffff;
+  --color-cloud: #e0e2e7; /* borders */
+  --color-muted: #6e7585; /* muted text */
+  --color-success: #0ab848; /* Paid, Approved */
+  --color-success-soft: #e3f7ea;
+  --color-success-strong: #067a30; /* success text on light surfaces (AA) */
+  --color-danger: #ff2819; /* destructive, errors */
+  --color-danger-soft: #ffe7e5;
+  --color-danger-strong: #c41a0d; /* danger text on light surfaces (AA) */
+  --radius-card: 6px;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color: var(--color-navy);
+    background: var(--color-surface);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

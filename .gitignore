@@ -13,3 +13,5 @@ supabase/.temp/
 playwright-report/
 test-results/
 .DS_Store
+*.tsbuildinfo
+next-env.d.ts
