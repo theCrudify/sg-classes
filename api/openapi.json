@@ -3224,6 +3224,34 @@
           "flags"
         ]
       },
+      "Features": {
+        "type": "object",
+        "properties": {
+          "packages": {
+            "type": "boolean"
+          },
+          "refunds": {
+            "type": "boolean"
+          },
+          "notifications": {
+            "type": "boolean"
+          },
+          "payouts": {
+            "type": "boolean"
+          },
+          "costsForecast": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "packages",
+          "refunds",
+          "notifications",
+          "payouts",
+          "costsForecast"
+        ],
+        "description": "Which extensions are switched on (A7.1 quality gate)"
+      },
       "Settings": {
         "type": "object",
         "properties": {
@@ -7450,6 +7478,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Codes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meta/features": {
+      "get": {
+        "tags": [
+          "Meta"
+        ],
+        "summary": "Extensions switched on",
+        "responses": {
+          "200": {
+            "description": "Features",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Features"
                 }
               }
             }

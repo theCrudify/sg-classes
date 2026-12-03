@@ -7,6 +7,10 @@ export class MetaController extends BaseController {
     super();
   }
 
+  features = async (_req: Request, res: Response) => {
+    this.ok(res, await this.meta.features());
+  };
+
   codes = async (_req: Request, res: Response) => {
     this.ok(res, await this.meta.codes());
   };

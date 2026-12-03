@@ -107,7 +107,7 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
     ),
     controllers: {
       auth: new AuthController(authService),
-      meta: new MetaController(new MetaService(new MetaRepository(db.client))),
+      meta: new MetaController(new MetaService(new MetaRepository(db.client), settings)),
       settings: new SettingsController(settings),
       audit: new AuditController(new AuditService(uow)),
       classes: new ClassController(classes),
