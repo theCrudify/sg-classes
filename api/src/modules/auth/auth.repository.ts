@@ -7,6 +7,8 @@ export interface ProfileRow {
   full_name: string;
   role: Role;
   preferred_locale: Locale | null;
+  is_active: boolean;
+  must_change_password: boolean;
 }
 
 export interface IProfileRepository {
@@ -14,7 +16,15 @@ export interface IProfileRepository {
   updateLocale(id: string, locale: Locale): Promise<ProfileRow>;
 }
 
-const columns = { id: true, email: true, full_name: true, role: true, preferred_locale: true } as const;
+const columns = {
+  id: true,
+  email: true,
+  full_name: true,
+  role: true,
+  preferred_locale: true,
+  is_active: true,
+  must_change_password: true,
+} as const;
 
 export class ProfileRepository implements IProfileRepository {
   constructor(private readonly db: Tx) {}

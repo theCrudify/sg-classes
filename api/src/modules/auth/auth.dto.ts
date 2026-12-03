@@ -9,6 +9,7 @@ export const MeResponse = z
     fullName: z.string(),
     role: z.enum(ROLE),
     preferredLocale: z.enum(LOCALE).nullable(),
+    mustChangePassword: z.boolean(),
   })
   .meta({ id: 'Me' });
 export type MeResponseDto = z.infer<typeof MeResponse>;

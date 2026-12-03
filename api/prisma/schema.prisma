@@ -228,36 +228,39 @@ model invoice_statuses {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model invoices {
-  id                                     String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  number                                 String           @unique @default(dbgenerated("app.next_invoice_number()"))
-  enrollment_id                          String           @unique(map: "invoices_one_open", where: raw("is_open")) @db.Uuid
-  student_id                             String           @db.Uuid
-  class_id                               String           @db.Uuid
+  id                                     String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number                                 String            @unique @default(dbgenerated("app.next_invoice_number()"))
+  enrollment_id                          String            @unique(map: "invoices_one_open", where: raw("is_open")) @db.Uuid
+  student_id                             String            @db.Uuid
+  class_id                               String            @db.Uuid
   kind                                   String
   hours                                  Int
   rate_snapshot                          BigInt
   amount                                 BigInt
-  status                                 String           @default("unpaid")
-  is_open                                Boolean          @default(true)
-  issued_at                              DateTime         @default(now()) @db.Timestamptz(6)
-  due_at                                 DateTime         @db.Timestamptz(6)
-  paid_at                                DateTime?        @db.Timestamptz(6)
-  paid_by                                String?          @db.Uuid
+  status                                 String            @default("unpaid")
+  is_open                                Boolean           @default(true)
+  issued_at                              DateTime          @default(now()) @db.Timestamptz(6)
+  due_at                                 DateTime          @db.Timestamptz(6)
+  paid_at                                DateTime?         @db.Timestamptz(6)
+  paid_by                                String?           @db.Uuid
   payment_method                         String?
   payment_ref                            String?
-  claimed_at                             DateTime?        @db.Timestamptz(6)
+  claimed_at                             DateTime?         @db.Timestamptz(6)
   claim_ref                              String?
-  voided_at                              DateTime?        @db.Timestamptz(6)
+  voided_at                              DateTime?         @db.Timestamptz(6)
   void_reason                            String?
-  created_at                             DateTime         @default(now()) @db.Timestamptz(6)
+  created_at                             DateTime          @default(now()) @db.Timestamptz(6)
+  credit_applied                         BigInt            @default(0)
+  amount_due                             BigInt?           @default(dbgenerated("(amount - credit_applied)"))
+  account_credits                        account_credits[]
   hour_ledger                            hour_ledger[]
-  classes                                classes          @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  enrollments                            enrollments      @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  invoice_kinds                          invoice_kinds    @relation(fields: [kind], references: [code], onDelete: NoAction, onUpdate: NoAction)
-  profiles_invoices_paid_byToprofiles    profiles?        @relation("invoices_paid_byToprofiles", fields: [paid_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  payment_methods                        payment_methods? @relation(fields: [payment_method], references: [code], onDelete: NoAction, onUpdate: NoAction)
-  invoice_statuses                       invoice_statuses @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
-  profiles_invoices_student_idToprofiles profiles         @relation("invoices_student_idToprofiles", fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  classes                                classes           @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments                            enrollments       @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoice_kinds                          invoice_kinds     @relation(fields: [kind], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles_invoices_paid_byToprofiles    profiles?         @relation("invoices_paid_byToprofiles", fields: [paid_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payment_methods                        payment_methods?  @relation(fields: [payment_method], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  invoice_statuses                       invoice_statuses  @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles_invoices_student_idToprofiles profiles          @relation("invoices_student_idToprofiles", fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   refunds                                refunds[]
 
   @@index([class_id], map: "invoices_class_idx")
@@ -444,6 +447,9 @@ model profiles {
   preferred_locale                                 String?
   created_at                                       DateTime          @default(now()) @db.Timestamptz(6)
   phone                                            String?
+  is_active                                        Boolean           @default(true)
+  must_change_password                             Boolean           @default(false)
+  account_credits                                  account_credits[]
   app_settings                                     app_settings[]
   attendance                                       attendance[]
   audit_log                                        audit_log[]
@@ -1144,26 +1150,27 @@ model refund_statuses {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model refunds {
-  id                                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  number                                String          @unique @default(dbgenerated("app.next_refund_number()"))
-  enrollment_id                         String          @db.Uuid
-  invoice_id                            String          @db.Uuid
+  id                                    String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number                                String           @unique @default(dbgenerated("app.next_refund_number()"))
+  enrollment_id                         String           @db.Uuid
+  invoice_id                            String           @db.Uuid
   minutes                               Int
   rate_snapshot                         BigInt
   amount                                BigInt
   reason                                String
-  status                                String          @default("pending")
-  created_by                            String?         @db.Uuid
-  created_at                            DateTime        @default(now()) @db.Timestamptz(6)
-  paid_at                               DateTime?       @db.Timestamptz(6)
-  paid_by                               String?         @db.Uuid
+  status                                String           @default("pending")
+  created_by                            String?          @db.Uuid
+  created_at                            DateTime         @default(now()) @db.Timestamptz(6)
+  paid_at                               DateTime?        @db.Timestamptz(6)
+  paid_by                               String?          @db.Uuid
   payment_ref                           String?
+  account_credits                       account_credits?
   hour_ledger                           hour_ledger[]
-  profiles_refunds_created_byToprofiles profiles?       @relation("refunds_created_byToprofiles", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  enrollments                           enrollments     @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  invoices                              invoices        @relation(fields: [invoice_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  profiles_refunds_paid_byToprofiles    profiles?       @relation("refunds_paid_byToprofiles", fields: [paid_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  refund_statuses                       refund_statuses @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles_refunds_created_byToprofiles profiles?        @relation("refunds_created_byToprofiles", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments                           enrollments      @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices                              invoices         @relation(fields: [invoice_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profiles_refunds_paid_byToprofiles    profiles?        @relation("refunds_paid_byToprofiles", fields: [paid_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refund_statuses                       refund_statuses  @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([created_at, id], map: "refunds_created_idx")
   @@index([enrollment_id], map: "refunds_enrollment_idx")
@@ -1314,6 +1321,23 @@ model cost_categories {
   class_costs class_costs[]
   badge_tones badge_tones   @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
 
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model account_credits {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id         String    @db.Uuid
+  amount             BigInt
+  refund_id          String?   @unique(map: "account_credits_refund_once", where: raw("(refund_id IS NOT NULL)")) @db.Uuid
+  applied_invoice_id String?   @db.Uuid
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  invoices           invoices? @relation(fields: [applied_invoice_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refunds            refunds?  @relation(fields: [refund_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profiles           profiles  @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([student_id], map: "account_credits_student_idx")
   @@schema("app")
 }
 
