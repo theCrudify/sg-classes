@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'api/**'
+              - 'supabase/**'
+              - 'package-lock.json'
+              - '.github/workflows/**'
+            web:
+              - 'web/**'
+              - 'api/openapi.json'
+              - 'package-lock.json'
+              - '.github/workflows/**'
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start Supabase (db + auth only)
+        run: supabase start -x studio,imgproxy,inbucket,mailpit,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - run: supabase db reset
+      - run: supabase test db
+      - name: Write api/.env from the local stack
+        run: |
+          eval "$(supabase status -o env)"
+          {
+            echo "NODE_ENV=test"
+            echo "DATABASE_URL=$DB_URL"
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_JWT_SECRET=$JWT_SECRET"
+            echo "SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "WEB_ORIGIN=http://localhost:3000"
+            echo "CRON_SECRET=ci-cron-secret-value"
+          } > api/.env
+      - run: npm run check -w api
+      - name: Fail if generated files are stale
+        run: |
+          if npm run -w api | grep -q 'openapi:export'; then npm run openapi:export -w api; fi
+          if npm run -w api | grep -q 'gen:codes'; then npm run gen:codes -w api; fi
+          git diff --exit-code -- api/openapi.json api/src/core/codes.generated.ts
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check -w web
