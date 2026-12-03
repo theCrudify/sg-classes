@@ -1,0 +1,8 @@
+{
+  "name": "web",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'web/ is scaffolded in phase 7'",
+    "check": "echo 'web/ is scaffolded in phase 7'"
+  }
+}
