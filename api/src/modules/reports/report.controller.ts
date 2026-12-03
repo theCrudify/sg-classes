@@ -11,6 +11,14 @@ export class ReportController extends BaseController {
     this.ok(res, await this.reports.dashboard());
   };
 
+  forecast = async (_req: Request, res: Response) => {
+    this.ok(res, await this.reports.forecast());
+  };
+
+  trends = async (_req: Request, res: Response) => {
+    this.ok(res, await this.reports.trends());
+  };
+
   profitability = async (_req: Request, res: Response) => {
     this.ok(res, await this.reports.profitability());
   };

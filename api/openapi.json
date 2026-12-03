@@ -2870,6 +2870,13 @@
           "earnedMargin": {
             "type": "integer",
             "description": "consumedValue − tutorCost"
+          },
+          "overhead": {
+            "type": "integer",
+            "description": "Direct costs plus shared costs allocated by hours taught"
+          },
+          "marginAfterOverhead": {
+            "type": "integer"
           }
         },
         "required": [
@@ -2885,7 +2892,9 @@
           "margin",
           "consumedHours",
           "consumedValue",
-          "earnedMargin"
+          "earnedMargin",
+          "overhead",
+          "marginAfterOverhead"
         ]
       },
       "Profitability": {
@@ -2911,19 +2920,180 @@
               },
               "earnedMargin": {
                 "type": "integer"
+              },
+              "overhead": {
+                "type": "integer"
+              },
+              "marginAfterOverhead": {
+                "type": "integer"
               }
             },
             "required": [
               "revenue",
               "tutorCost",
               "margin",
-              "earnedMargin"
+              "earnedMargin",
+              "overhead",
+              "marginAfterOverhead"
             ]
           }
         },
         "required": [
           "items",
           "totals"
+        ]
+      },
+      "Forecast": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "tutorCost": {
+            "type": "integer"
+          },
+          "revenue": {
+            "type": "integer"
+          },
+          "margin": {
+            "type": "integer"
+          },
+          "cashExpected": {
+            "type": "integer",
+            "description": "Open invoices"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "classId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "lessons": {
+                  "type": "integer"
+                },
+                "minutes": {
+                  "type": "integer"
+                },
+                "tutorCost": {
+                  "type": "integer"
+                },
+                "revenue": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "classId",
+                "className",
+                "lessons",
+                "minutes",
+                "tutorCost",
+                "revenue"
+              ]
+            }
+          }
+        },
+        "required": [
+          "month",
+          "tutorCost",
+          "revenue",
+          "margin",
+          "cashExpected",
+          "items"
+        ]
+      },
+      "Trends": {
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string"
+                },
+                "revenue": {
+                  "type": "integer"
+                },
+                "tutorCost": {
+                  "type": "integer"
+                },
+                "overhead": {
+                  "type": "integer"
+                },
+                "margin": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "month",
+                "revenue",
+                "tutorCost",
+                "overhead",
+                "margin"
+              ]
+            }
+          },
+          "byClass": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "classId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "months": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string"
+                      },
+                      "revenue": {
+                        "type": "integer"
+                      },
+                      "tutorCost": {
+                        "type": "integer"
+                      },
+                      "overhead": {
+                        "type": "integer"
+                      },
+                      "margin": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "month",
+                      "revenue",
+                      "tutorCost",
+                      "overhead",
+                      "margin"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "classId",
+                "className",
+                "months"
+              ]
+            }
+          }
+        },
+        "required": [
+          "months",
+          "byClass"
         ]
       },
       "AttendanceMarks": {
@@ -3378,6 +3548,117 @@
         },
         "required": [
           "reference"
+        ],
+        "additionalProperties": false
+      },
+      "CostList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cost"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Cost": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "classId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "className": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "month": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "marketing",
+              "other",
+              "room"
+            ]
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "classId",
+          "className",
+          "month",
+          "category",
+          "amount",
+          "note"
+        ]
+      },
+      "CreateCostBody": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "default": null
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "marketing",
+              "other",
+              "room"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 10000000000
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300,
+            "default": null
+          }
+        },
+        "required": [
+          "month",
+          "category",
+          "amount"
         ],
         "additionalProperties": false
       },
@@ -7067,6 +7348,106 @@
         }
       }
     },
+    "/admin/reports/forecast": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Next month's forecast",
+        "responses": {
+          "200": {
+            "description": "Forecast",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/reports/trends": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Monthly trends over trend_months",
+        "responses": {
+          "200": {
+            "description": "Trends",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trends"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/tutor/lessons/{id}/attendance": {
       "put": {
         "tags": [
@@ -8091,6 +8472,188 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/costs": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Overhead entries",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "month",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Costs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Record a monthly cost (class or shared)",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCostBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cost",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cost"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/costs/{id}": {
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Remove a cost entry",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
           },
           "400": {
             "description": "VALIDATION_FAILED",

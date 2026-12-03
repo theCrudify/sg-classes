@@ -30,7 +30,9 @@
     "myClasses": "Kelas saya",
     "catalog": "Cari kelas",
     "refunds": "Nota kredit",
-    "payouts": "Pembayaran honor"
+    "payouts": "Pembayaran honor",
+    "reports": "Laporan",
+    "costs": "Biaya"
   },
   "login": {
     "title": "Masuk",
@@ -449,6 +451,38 @@
       "markPaidTitle": "Tandai pembayaran ini sudah dibayar?",
       "markPaidMessage": "{name} menerima {net}. Pembayaran terkunci dan tutor diberi tahu.",
       "paidDone": "Pembayaran ditandai dibayar."
+    },
+    "costs": {
+      "title": "Biaya",
+      "month": "Bulan",
+      "class": "Kelas",
+      "shared": "Bersama (semua kelas)",
+      "category": "Kategori",
+      "amount": "Jumlah (Rp)",
+      "note": "Catatan",
+      "add": "Tambah biaya",
+      "saved": "Biaya ditambahkan.",
+      "empty": "Belum ada biaya. Tambahkan sewa, pemasaran atau administrasi untuk melihat margin setelah overhead.",
+      "help": "Biaya bersama dibagi ke kelas sesuai jam mengajar masing-masing di bulan itu.",
+      "actions": "Aksi",
+      "delete": "Hapus",
+      "deleteTitle": "Hapus biaya ini?",
+      "deleteMessage": "{amount} dikeluarkan dari perhitungan overhead.",
+      "deleted": "Biaya dihapus."
+    },
+    "reports": {
+      "title": "Laporan",
+      "trend": "{months} bulan terakhir",
+      "forecast": "Perkiraan {month}",
+      "revenue": "Pendapatan",
+      "tutorCost": "Honor tutor",
+      "overhead": "Overhead",
+      "margin": "Margin",
+      "afterOverhead": "Setelah overhead",
+      "cashExpected": "Kas diharapkan (tagihan terbuka)",
+      "perClass": "Per kelas, sepanjang waktu",
+      "class": "Kelas",
+      "help": "Perkiraan memakai jadwal bulan depan yang sudah dibuat: honor tutor sesuai tarif tiap pertemuan, pendapatan sesuai tarif paket tiap siswa aktif."
     }
   },
   "tutor": {

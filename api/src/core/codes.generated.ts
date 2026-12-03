@@ -15,6 +15,14 @@ export const CLASS_STATUS = {
 } as const;
 export type ClassStatus = (typeof CLASS_STATUS)[keyof typeof CLASS_STATUS];
 
+export const COST_CATEGORY = {
+  admin: 'admin',
+  marketing: 'marketing',
+  other: 'other',
+  room: 'room',
+} as const;
+export type CostCategory = (typeof COST_CATEGORY)[keyof typeof COST_CATEGORY];
+
 export const ENROLLMENT_STATUS = {
   active: 'active',
   ended: 'ended',

@@ -1,0 +1,59 @@
+'use client';
+
+import {
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  Legend,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { formatRupiah } from '@/lib/format/money';
+
+// Series colours are theme tokens (CSS variables), never raw hex (C1, C7).
+const COLORS = {
+  revenue: 'var(--color-navy)',
+  tutorCost: 'var(--color-gold)',
+  overhead: 'var(--color-muted)',
+  margin: 'var(--color-success)',
+};
+
+export function TrendChart({
+  data,
+  labels,
+}: {
+  data: { month: string; revenue: number; tutorCost: number; overhead: number; margin: number }[];
+  labels: Record<keyof typeof COLORS, string>;
+}) {
+  return (
+    <div className="h-72 w-full">
+      <ResponsiveContainer>
+        <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
+          <CartesianGrid stroke="var(--color-cloud)" vertical={false} />
+          <XAxis dataKey="month" tick={{ fill: 'var(--color-muted)', fontSize: 12 }} />
+          <YAxis
+            tickFormatter={(v: number) => `${Math.round(v / 1_000_000)} jt`}
+            tick={{ fill: 'var(--color-muted)', fontSize: 12 }}
+            width={48}
+          />
+          <Tooltip formatter={(v) => formatRupiah(Number(v))} />
+          <Legend />
+          <Bar dataKey="revenue" name={labels.revenue} fill={COLORS.revenue} radius={[3, 3, 0, 0]} />
+          <Bar dataKey="tutorCost" name={labels.tutorCost} fill={COLORS.tutorCost} radius={[3, 3, 0, 0]} />
+          <Bar dataKey="overhead" name={labels.overhead} fill={COLORS.overhead} radius={[3, 3, 0, 0]} />
+          <Line
+            type="monotone"
+            dataKey="margin"
+            name={labels.margin}
+            stroke={COLORS.margin}
+            strokeWidth={2}
+            dot
+          />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

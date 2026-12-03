@@ -8,7 +8,7 @@ export const SEED_CLASS = '00000000-0000-4000-8000-000000001001';
  */
 export async function resetDomain(db: Database): Promise<void> {
   await db.client.$executeRawUnsafe(`
-    truncate app.tutor_payouts, app.notifications, app.attendance, app.refunds, app.tutor_earnings, app.logbook_reviews, app.logbook_entries, app.logbooks, app.hour_ledger,
+    truncate app.class_costs, app.tutor_payouts, app.notifications, app.attendance, app.refunds, app.tutor_earnings, app.logbook_reviews, app.logbook_entries, app.logbooks, app.hour_ledger,
              app.invoices, app.lessons, app.enrollments, app.audit_log cascade`);
   await db.client.$executeRawUnsafe(`delete from app.classes where id <> '${SEED_CLASS}'`);
   await db.client.$executeRawUnsafe(`

@@ -18,6 +18,7 @@ import { packageRoutes } from './modules/packages/package.routes.js';
 import { refundRoutes } from './modules/refunds/refund.routes.js';
 import { notificationRoutes } from './modules/notifications/notification.routes.js';
 import { payoutRoutes } from './modules/payouts/payout.routes.js';
+import { costRoutes } from './modules/costs/cost.routes.js';
 import { requireFeature, type IFeatureFlags } from './core/middlewares/requireFeature.js';
 import { metaRoutes } from './modules/meta/meta.routes.js';
 import { settingsRoutes } from './modules/settings/settings.routes.js';
@@ -39,7 +40,8 @@ export function apiRoutes(c: Controllers, flags: IFeatureFlags): Router {
   lessonRoutes(r, c.lessons);
   logbookRoutes(r, c.logbooks);
   earningsRoutes(r, c.earnings);
-  reportRoutes(r, c.reports);
+  reportRoutes(r, c.reports, requireFeature(flags, 'feature_costs_forecast'));
+  costRoutes(r, c.costs, requireFeature(flags, 'feature_costs_forecast'));
   packageRoutes(r, c.packages);
   attendanceRoutes(r, c.attendance, requireFeature(flags, 'feature_packages'));
   refundRoutes(r, c.refunds, requireFeature(flags, 'feature_refunds'));

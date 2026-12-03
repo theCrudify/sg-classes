@@ -48,6 +48,7 @@ model audit_log {
 model badge_tones {
   code                  String                  @id
   class_statuses        class_statuses[]
+  cost_categories       cost_categories[]
   enrollment_statuses   enrollment_statuses[]
   invoice_kinds         invoice_kinds[]
   invoice_statuses      invoice_statuses[]
@@ -107,6 +108,7 @@ model classes {
   status         String           @default("active")
   created_at     DateTime         @default(now()) @db.Timestamptz(6)
   updated_at     DateTime         @default(now()) @db.Timestamptz(6)
+  class_costs    class_costs[]
   class_packages class_packages[]
   class_rates    class_rates?
   class_statuses class_statuses   @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
@@ -445,6 +447,7 @@ model profiles {
   app_settings                                     app_settings[]
   attendance                                       attendance[]
   audit_log                                        audit_log[]
+  class_costs                                      class_costs[]
   class_rates                                      class_rates[]
   classes                                          classes[]
   enrollments                                      enrollments[]
@@ -1277,6 +1280,40 @@ model tutor_payouts {
   @@unique([tutor_id, month], map: "tutor_payouts_once")
   @@index([created_at, id], map: "tutor_payouts_created_idx")
   @@index([month])
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model class_costs {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  class_id        String?         @db.Uuid
+  month           DateTime        @db.Date
+  category        String
+  amount          BigInt
+  note            String?
+  created_by      String?         @db.Uuid
+  created_at      DateTime        @default(now()) @db.Timestamptz(6)
+  cost_categories cost_categories @relation(fields: [category], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  classes         classes?        @relation(fields: [class_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profiles        profiles?       @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([class_id], map: "class_costs_class_idx")
+  @@index([created_at, id], map: "class_costs_created_idx")
+  @@index([month])
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model cost_categories {
+  code        String        @id
+  label_en    String
+  label_id    String
+  sort_order  Int           @default(0)
+  tone        String        @default("neutral")
+  class_costs class_costs[]
+  badge_tones badge_tones   @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
   @@schema("app")
 }
 

@@ -6,6 +6,7 @@ export function toClassProfitDto(r: ProfitRow): ClassProfitDto {
   const revenue = Number(r.revenue);
   const tutorCost = Number(r.tutor_cost);
   const consumedValue = Number(r.consumed_value);
+  const overhead = Number(r.overhead);
   return {
     classId: r.class_id,
     className: r.class_name,
@@ -20,5 +21,7 @@ export function toClassProfitDto(r: ProfitRow): ClassProfitDto {
     consumedHours: r.consumed_minutes / 60,
     consumedValue,
     earnedMargin: consumedValue - tutorCost,
+    overhead,
+    marginAfterOverhead: revenue - tutorCost - overhead,
   };
 }
