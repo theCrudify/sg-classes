@@ -514,5 +514,21 @@
         "approved": "Disetujui"
       }
     }
+  },
+  "notifications": {
+    "label": "Notifikasi, {count} belum dibaca",
+    "empty": "Belum ada notifikasi.",
+    "kinds": {
+      "invoice_issued": "Tagihan {number} untuk {className}: {amount}, jatuh tempo {dueAt}.",
+      "invoice_due": "Tagihan {number} ({amount}) jatuh tempo {dueAt}.",
+      "low_balance": "{className}: jam Anda hampir habis. Tagihan isi ulang sudah tersedia.",
+      "hours_exhausted": "{className}: jam Anda habis. Bayar isi ulang agar kursi tetap aman.",
+      "lesson_tomorrow": "{className}: pertemuan pada {when}.",
+      "lesson_changed": "{className}: pertemuan {when} dibatalkan atau dipindah.",
+      "logbook_approved": "Logbook {className} bulan {month} sudah bisa dibaca.",
+      "changes_requested": "{className}, {month}: perlu revisi — {note}",
+      "refund_issued": "Nota kredit {number} untuk {className}: {amount}.",
+      "payout_paid": "Honor {month} sebesar {amount} sudah dibayarkan."
+    }
   }
 }
