@@ -9,11 +9,25 @@ import { archiveClassAction } from '@/features/classes/classes.actions';
 import { ClassForm } from '@/features/classes/components/ClassForm';
 import { classService } from '@/features/classes/classes.service';
 import { ApiError } from '@/lib/api/ApiClient';
+import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
+import { Table, Td, Th, Tr } from '@/components/ui/Table';
+import { lessonService } from '@/features/lessons/lessons.service';
+import { reportService } from '@/features/reports/reports.service';
+import { formatRange, isFuture, monthStartIso } from '@/lib/format/time';
+import { getLocale } from 'next-intl/server';
+import { LessonActions } from './LessonActions';
 
 export default async function AdminClassPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const t = await getTranslations('admin.classes');
   const classes = await classService();
+  const locale = await getLocale();
+  const tl = await getTranslations('admin.lessons');
+  const [lessons, report] = await Promise.all([
+    (await lessonService()).adminLessons({ classId: id, from: monthStartIso(-2) }),
+    (await reportService()).profitability(),
+  ]);
+  const pnl = report.items.find((r) => r.classId === id);
   const [cls, tutors] = await Promise.all([
     classes.get(id).catch((e) => {
       if (e instanceof ApiError && e.status === 404) notFound();
@@ -49,6 +63,55 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
         <Stat label={t('breakEven')} value={cls.breakEvenSeats} />
         <Stat label={t('tutor')} value={<span className="text-base">{cls.tutorName}</span>} />
       </div>
+      {pnl && (
+        <div className="mb-6 grid gap-4 sm:grid-cols-4">
+          <Stat label={t('revenue')} value={<Money amount={pnl.revenue} />} />
+          <Stat label={t('tutorCost')} value={<Money amount={pnl.tutorCost} />} />
+          <Stat label={t('margin')} value={<Money amount={pnl.margin} />} />
+          <Stat label={t('earnedMargin')} value={<Money amount={pnl.earnedMargin} />} />
+        </div>
+      )}
+      <Card className="mb-6">
+        <CardTitle>{tl('title')}</CardTitle>
+        {lessons.items.length === 0 ? (
+          <p className="text-sm text-muted">{tl('empty')}</p>
+        ) : (
+          <Table caption={tl('title')}>
+            <thead>
+              <tr>
+                <Th>{tl('when')}</Th>
+                <Th>{tl('tutor')}</Th>
+                <Th>{tl('status')}</Th>
+                <Th>{tl('actions')}</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {lessons.items.map((l) => (
+                <Tr key={l.id}>
+                  <Td>
+                    <DateTimeWIB iso={l.startsAt} endIso={l.endsAt} />
+                  </Td>
+                  <Td>{l.tutorName}</Td>
+                  <Td>
+                    <StatusBadge group="lesson_statuses" code={l.status} />
+                    {l.statusReason && <span className="block text-xs text-muted">{l.statusReason}</span>}
+                  </Td>
+                  <Td>
+                    {l.status === 'scheduled' && (isFuture(l.startsAt) || !isFuture(l.endsAt)) && (
+                      <LessonActions
+                        id={l.id}
+                        when={formatRange(l.startsAt, l.endsAt, locale)}
+                        ended={!isFuture(l.endsAt)}
+                        students={cls.seatsTaken}
+                      />
+                    )}
+                  </Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+      </Card>
       {!archived && (
         <Card>
           <CardTitle>{t('edit')}</CardTitle>
