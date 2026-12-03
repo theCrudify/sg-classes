@@ -26,6 +26,11 @@ const config = [
           ],
         },
       ],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
       // Colours come from theme tokens; raw hex lives only in globals.css.
       'no-restricted-syntax': [
         'error',
