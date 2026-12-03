@@ -34,6 +34,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
 export async function requireRole(role: Role): Promise<Me> {
   const me = await getMe();
   if (!me) redirect('/login');
+  if (me.mustChangePassword) redirect('/account/password');
   if (me.role !== role) redirect(`/${me.role}`);
   return me;
 }

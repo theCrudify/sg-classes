@@ -26,6 +26,7 @@ const PAGES: Record<string, [string, string][]> = {
     ['admin-costs', '/admin/costs'],
     ['admin-payouts', '/admin/payouts'],
     ['admin-refunds', '/admin/refunds'],
+    ['admin-users', '/admin/users'],
   ],
 };
 

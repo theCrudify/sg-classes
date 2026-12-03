@@ -11,11 +11,23 @@ import { refundService } from '@/features/refunds/refunds.service';
 
 export default async function StudentInvoicesPage() {
   const t = await getTranslations('student.invoices');
-  const [page, features] = await Promise.all([(await invoiceService()).studentList(), getFeatures()]);
+  const invoices = await invoiceService();
+  const [page, features, credit] = await Promise.all([
+    invoices.studentList(),
+    getFeatures(),
+    invoices.credit(),
+  ]);
   const refunds = features.refunds ? (await (await refundService()).studentList()).items : [];
   return (
     <>
       <PageHeader title={t('title')} />
+      {credit > 0 && (
+        <div className="mb-4">
+          <Callout>
+            {t('creditBalance')} <Money amount={credit} className="font-semibold" />
+          </Callout>
+        </div>
+      )}
       {page.items.length === 0 ? (
         <EmptyState title={t('empty')} />
       ) : (
@@ -34,6 +46,12 @@ export default async function StudentInvoicesPage() {
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <Money amount={i.amount} className="text-xl font-semibold" />
+                    {i.creditApplied > 0 && (
+                      <span className="num text-xs text-muted">
+                        {t('creditApplied')} <Money amount={i.creditApplied} /> · {t('amountDue')}{' '}
+                        <Money amount={i.amountDue} />
+                      </span>
+                    )}
                     <StatusBadge group="invoice_statuses" code={i.status} />
                   </div>
                 </div>
@@ -56,6 +74,16 @@ export default async function StudentInvoicesPage() {
                     )}
                   </>
                 )}
+                <p className="flex flex-wrap gap-3 text-sm">
+                  <a href={`/files/documents/invoice/${i.id}`} className="underline">
+                    {t('downloadInvoice')}
+                  </a>
+                  {i.status === 'paid' && (
+                    <a href={`/files/documents/receipt/${i.id}`} className="underline">
+                      {t('downloadReceipt')}
+                    </a>
+                  )}
+                </p>
                 {i.paidAt && (
                   <p className="text-sm text-muted">
                     {t('paidOn')} <DateTimeWIB iso={i.paidAt} />
@@ -81,6 +109,9 @@ export default async function StudentInvoicesPage() {
                   <div className="flex flex-col items-end gap-1">
                     <Money amount={r.amount} className="text-lg font-semibold" />
                     <StatusBadge group="refund_statuses" code={r.status} />
+                    <a href={`/files/documents/credit-note/${r.id}`} className="text-xs underline">
+                      {t('downloadCreditNote')}
+                    </a>
                   </div>
                 </Card>
               </li>

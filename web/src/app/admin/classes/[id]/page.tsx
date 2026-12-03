@@ -13,9 +13,11 @@ import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { Table, Td, Th, Tr } from '@/components/ui/Table';
 import { lessonService } from '@/features/lessons/lessons.service';
 import { reportService } from '@/features/reports/reports.service';
-import { formatRange, isFuture, monthStartIso } from '@/lib/format/time';
+import { formatRange, isFuture, isoToWibLocal, monthStartIso } from '@/lib/format/time';
 import { getLocale } from 'next-intl/server';
 import { LessonActions } from './LessonActions';
+import { RescheduleLesson } from '@/app/tutor/schedule/RescheduleLesson';
+import { adminChangeLessonAction } from '@/features/lessons/lessons.actions';
 import { PackageForm } from './PackageForm';
 import { getFeatures } from '@/features/meta/meta.service';
 import { upsertPackageAction } from '@/features/classes/classes.actions';
@@ -106,6 +108,17 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
                     {l.statusReason && <span className="block text-xs text-muted">{l.statusReason}</span>}
                   </Td>
                   <Td>
+                    {l.status === 'scheduled' && isFuture(l.startsAt) && (
+                      <RescheduleLesson
+                        id={l.id}
+                        when={formatRange(l.startsAt, l.endsAt, locale)}
+                        startsAt={isoToWibLocal(l.startsAt)}
+                        endsAt={isoToWibLocal(l.endsAt)}
+                        action={adminChangeLessonAction}
+                        tutors={tutors}
+                        tutorId={l.tutorId}
+                      />
+                    )}
                     {l.status === 'scheduled' && (isFuture(l.startsAt) || !isFuture(l.endsAt)) && (
                       <LessonActions
                         id={l.id}

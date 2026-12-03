@@ -14,7 +14,7 @@ export async function proxyPdf(path: string): Promise<Response> {
       cache: 'no-store',
     },
   );
-  if (!res.ok) return new Response(null, { status: res.status === 404 ? 404 : res.status });
+  if (!res.ok) return new Response(null, { status: res.status });
   return new Response(res.body, {
     headers: {
       'Content-Type': 'application/pdf',
@@ -23,3 +23,7 @@ export async function proxyPdf(path: string): Promise<Response> {
     },
   });
 }
+
+const KINDS = ['invoice', 'receipt', 'credit-note'] as const;
+export type DocumentKind = (typeof KINDS)[number];
+export const isDocumentKind = (k: string): k is DocumentKind => (KINDS as readonly string[]).includes(k);

@@ -22,14 +22,16 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error || !data.session) return { ok: false, error: { code: 'UNAUTHENTICATED' } };
   const api = new ApiClient(process.env.API_URL ?? 'http://localhost:4000', data.session.access_token);
-  let role: string;
+  let target: string;
   try {
-    role = (await ApiClient.unwrap(api.http.GET('/me'))).role;
+    const me = await ApiClient.unwrap(api.http.GET('/me'));
+    // D10: an account created by an admin changes its one-time password first.
+    target = me.mustChangePassword ? '/account/password' : `/${me.role}`;
   } catch {
     await supabase.auth.signOut();
     return { ok: false, error: { code: 'UNAUTHENTICATED' } };
   }
-  redirect(`/${role}`);
+  redirect(target);
 }
 
 export async function logoutAction(): Promise<void> {

@@ -13,7 +13,8 @@
     "hours": "{hours} jam",
     "hoursLeft": "Sisa {hours} dari {total} jam",
     "none": "—",
-    "wib": "WIB"
+    "wib": "WIB",
+    "password": "Kata sandi"
   },
   "nav": {
     "home": "Beranda",
@@ -32,7 +33,8 @@
     "refunds": "Nota kredit",
     "payouts": "Pembayaran honor",
     "reports": "Laporan",
-    "costs": "Biaya"
+    "costs": "Biaya",
+    "users": "Akun"
   },
   "login": {
     "title": "Masuk",
@@ -49,7 +51,9 @@
     "tooShort": "Tulis sedikit lebih panjang.",
     "invalid": "Nilai ini tidak valid.",
     "endBeforeStart": "Waktu selesai harus setelah waktu mulai.",
-    "positive": "Masukkan angka di atas nol."
+    "positive": "Masukkan angka di atas nol.",
+    "passwordRules": "Minimal 10 karakter berisi huruf dan angka.",
+    "passwordMismatch": "Kedua kata sandi tidak sama."
   },
   "errors": {
     "VALIDATION_FAILED": "Ada isian yang perlu diperbaiki.",
@@ -166,7 +170,13 @@
       "claimedOn": "Anda melapor sudah bayar pada",
       "paidOn": "Lunas pada",
       "creditNotes": "Nota kredit",
-      "refundLine": "{hours} jam direfund"
+      "refundLine": "{hours} jam direfund",
+      "creditBalance": "Saldo kredit untuk tagihan berikutnya:",
+      "creditApplied": "Kredit terpakai",
+      "amountDue": "perlu dibayar",
+      "downloadInvoice": "Tagihan (PDF)",
+      "downloadReceipt": "Kuitansi (PDF)",
+      "downloadCreditNote": "PDF"
     },
     "class": {
       "hours": "Jam",
@@ -430,7 +440,8 @@
       "markPaid": "Tandai sudah dibayarkan",
       "markPaidTitle": "Tandai refund ini sudah dibayarkan?",
       "markPaidMessage": "{number} senilai {amount} dicatat sudah ditransfer ke siswa.",
-      "paidDone": "Refund ditandai sudah dibayarkan."
+      "paidDone": "Refund ditandai sudah dibayarkan.",
+      "asCredit": "Simpan sebagai saldo kredit untuk tagihan siswa berikutnya, bukan ditransfer"
     },
     "payouts": {
       "title": "Pembayaran honor",
@@ -483,6 +494,42 @@
       "perClass": "Per kelas, sepanjang waktu",
       "class": "Kelas",
       "help": "Perkiraan memakai jadwal bulan depan yang sudah dibuat: honor tutor sesuai tarif tiap pertemuan, pendapatan sesuai tarif paket tiap siswa aktif."
+    },
+    "adjust": {
+      "adjust": "Sesuaikan jam",
+      "title": "Sesuaikan jam {className}",
+      "message": "Baris riwayat jam yang terlihat oleh siswa, beserta alasan Anda. Pakai minus untuk mengurangi jam.",
+      "hours": "Jam (+ atau −)",
+      "hint": "Kelipatan seperempat jam, mis. 1 atau -0,5",
+      "reason": "Alasan",
+      "confirm": "Simpan penyesuaian",
+      "done": "Jam disesuaikan."
+    },
+    "users": {
+      "title": "Akun",
+      "help": "Tidak ada pendaftaran mandiri. Akun baru mendapat kata sandi sekali pakai dan wajib menggantinya saat pertama masuk.",
+      "name": "Nama lengkap",
+      "email": "Email",
+      "phone": "Nomor WhatsApp",
+      "role": "Peran",
+      "roles": {
+        "student": "Siswa",
+        "tutor": "Tutor"
+      },
+      "create": "Buat akun",
+      "created": "Akun dibuat. Berikan kata sandi sekali pakai ini kepada yang bersangkutan:",
+      "status": "Status",
+      "actions": "Aksi",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "mustChange": "Wajib ganti kata sandi",
+      "deactivate": "Nonaktifkan",
+      "reactivate": "Aktifkan lagi",
+      "deactivateTitle": "Nonaktifkan {name}?",
+      "deactivateMessage": "Akun tidak bisa masuk lagi. Tagihan, pertemuan dan logbook tetap tersimpan.",
+      "reactivateTitle": "Aktifkan lagi {name}?",
+      "reactivateMessage": "Akun bisa masuk lagi dengan kata sandinya.",
+      "changed": "Akun diperbarui."
     }
   },
   "tutor": {
@@ -515,7 +562,14 @@
       "cancelTitle": "Batalkan pertemuan ini?",
       "cancelMessage": "{when} dibatalkan. Siswa tidak dipotong jam dan tidak ada honor.",
       "cancelled": "Pertemuan dibatalkan.",
-      "reason": "Alasan"
+      "reason": "Alasan",
+      "reschedule": "Ubah jadwal",
+      "change": "Ubah jadwal atau tutor pengganti",
+      "rescheduleTitle": "Pindahkan pertemuan ini",
+      "rescheduleMessage": "{when}. Siswa diberi tahu jadwal barunya. Waktu dalam WIB.",
+      "save": "Simpan",
+      "rescheduled": "Pertemuan diperbarui.",
+      "tutor": "Tutor (pengganti untuk pertemuan ini saja)"
     },
     "class": {
       "logbook": "Logbook bulan ini",
@@ -588,5 +642,13 @@
       "refund_issued": "Nota kredit {number} untuk {className}: {amount}.",
       "payout_paid": "Honor {month} sebesar {amount} sudah dibayarkan."
     }
+  },
+  "account": {
+    "title": "Ganti kata sandi",
+    "firstSignIn": "Selamat datang, {name}. Buat kata sandi sendiri untuk melanjutkan.",
+    "newPassword": "Kata sandi baru",
+    "rules": "Minimal 10 karakter, berisi huruf dan angka.",
+    "confirm": "Ulangi kata sandi baru",
+    "save": "Simpan kata sandi"
   }
 }
