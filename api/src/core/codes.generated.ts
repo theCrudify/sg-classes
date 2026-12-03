@@ -101,6 +101,12 @@ export const PAYMENT_METHOD = {
 } as const;
 export type PaymentMethod = (typeof PAYMENT_METHOD)[keyof typeof PAYMENT_METHOD];
 
+export const PAYOUT_STATUS = {
+  draft: 'draft',
+  paid: 'paid',
+} as const;
+export type PayoutStatus = (typeof PAYOUT_STATUS)[keyof typeof PAYOUT_STATUS];
+
 export const REFUND_STATUS = {
   paid: 'paid',
   pending: 'pending',

@@ -17,6 +17,7 @@ import { attendanceRoutes } from './modules/attendance/attendance.routes.js';
 import { packageRoutes } from './modules/packages/package.routes.js';
 import { refundRoutes } from './modules/refunds/refund.routes.js';
 import { notificationRoutes } from './modules/notifications/notification.routes.js';
+import { payoutRoutes } from './modules/payouts/payout.routes.js';
 import { requireFeature, type IFeatureFlags } from './core/middlewares/requireFeature.js';
 import { metaRoutes } from './modules/meta/meta.routes.js';
 import { settingsRoutes } from './modules/settings/settings.routes.js';
@@ -42,6 +43,7 @@ export function apiRoutes(c: Controllers, flags: IFeatureFlags): Router {
   packageRoutes(r, c.packages);
   attendanceRoutes(r, c.attendance, requireFeature(flags, 'feature_packages'));
   refundRoutes(r, c.refunds, requireFeature(flags, 'feature_refunds'));
+  router.use(payoutRoutes(r, c.payouts, requireFeature(flags, 'feature_payouts')));
 
   router.use(r.any);
   router.use('/admin', r.admin);

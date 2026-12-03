@@ -33,6 +33,7 @@ export class MetaRepository implements IMetaRepository {
         union all select 'review_actions', to_jsonb(t) from app.review_actions t
         union all select 'payment_methods', to_jsonb(t) from app.payment_methods t
         union all select 'refund_statuses', to_jsonb(t) from app.refund_statuses t
+        union all select 'payout_statuses', to_jsonb(t) from app.payout_statuses t
         union all select 'notification_kinds', to_jsonb(t) - 'default_channels' from app.notification_kinds t
       )
       select type, j ->> 'code' as code, j ->> 'label_en' as label_en, j ->> 'label_id' as label_id,
