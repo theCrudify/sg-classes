@@ -37,7 +37,7 @@ export interface ActionError {
   fieldErrors?: Record<string, string[]>;
 }
 
-export type ActionResult<T = undefined> = { ok: true; data?: T } | { ok: false; error: ActionError };
+export type ActionResult<T = void> = { ok: true; data?: T } | { ok: false; error: ActionError };
 
 export function isErrorCode(code: string): code is ErrorCode {
   return (ERROR_CODES as readonly string[]).includes(code);

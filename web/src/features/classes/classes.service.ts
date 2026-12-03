@@ -1,0 +1,44 @@
+import { ApiClient } from '@/lib/api/ApiClient';
+import { getApi } from '@/lib/api/session';
+import type { components } from '@/lib/api/schema';
+
+export type AdminClass = components['schemas']['AdminClass'];
+export type CatalogClass = components['schemas']['CatalogClass'];
+export type ClassPatch = components['schemas']['ClassPatchBody'];
+export type CreateClass = components['schemas']['CreateClassBody'];
+export type ChangeImpact = components['schemas']['ClassChangeImpact'];
+export type Tutor = components['schemas']['Tutor'];
+
+export class ClassService {
+  constructor(private readonly api: ApiClient) {}
+
+  catalog(cursor?: string) {
+    return ApiClient.unwrap(
+      this.api.http.GET('/student/catalog', { params: { query: { limit: 50, cursor } } }),
+    );
+  }
+  list(cursor?: string) {
+    return ApiClient.unwrap(
+      this.api.http.GET('/admin/classes', { params: { query: { limit: 50, cursor } } }),
+    );
+  }
+  get(id: string) {
+    return ApiClient.unwrap(this.api.http.GET('/admin/classes/{id}', { params: { path: { id } } }));
+  }
+  async tutors(): Promise<Tutor[]> {
+    return (await ApiClient.unwrap(this.api.http.GET('/admin/tutors'))).items;
+  }
+  create(body: CreateClass) {
+    return ApiClient.unwrap(this.api.http.POST('/admin/classes', { body }));
+  }
+  previewChange(id: string, body: ClassPatch) {
+    return ApiClient.unwrap(
+      this.api.http.POST('/admin/classes/{id}/preview-change', { params: { path: { id } }, body }),
+    );
+  }
+  update(id: string, body: ClassPatch) {
+    return ApiClient.unwrap(this.api.http.PATCH('/admin/classes/{id}', { params: { path: { id } }, body }));
+  }
+}
+
+export const classService = async () => new ClassService(await getApi());

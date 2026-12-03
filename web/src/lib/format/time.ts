@@ -71,3 +71,8 @@ export function shiftMonth(key: string, delta: number): string {
   const d = new Date(Date.UTC(y!, m! - 1 + delta, 1));
   return d.toISOString().slice(0, 7);
 }
+
+/** Whether an instant is still ahead (server render time). */
+export function isFuture(iso: string): boolean {
+  return new Date(iso).getTime() > Date.now();
+}
