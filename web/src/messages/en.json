@@ -176,7 +176,10 @@
     "topic": "Topic",
     "activities": "Activities",
     "observation": "Tutor observation",
-    "recommendation": "Next steps"
+    "recommendation": "Next steps",
+    "save": "Save entry",
+    "update": "Update entry",
+    "saved": "Entry saved."
   },
   "admin": {
     "classes": {
@@ -199,7 +202,11 @@
       "archiveMessage": "It leaves the catalog and becomes read-only. Its history, invoices and earnings stay.",
       "reopenTitle": "Reopen this class?",
       "reopenMessage": "It returns to the catalog and can be edited again.",
-      "statusChanged": "Class updated."
+      "statusChanged": "Class updated.",
+      "revenue": "Revenue (paid)",
+      "tutorCost": "Tutor cost",
+      "margin": "Margin",
+      "earnedMargin": "Earned margin"
     },
     "classForm": {
       "name": "Class name",
@@ -271,6 +278,196 @@
       "revertTitle": "Revert this payment?",
       "revertMessage": "{number} goes back to unpaid and {hours} hours are taken back. Only possible while none of those hours were used.",
       "reverted": "Payment reverted."
+    },
+    "lessons": {
+      "title": "Lessons",
+      "empty": "No lessons in the last three months.",
+      "when": "When",
+      "tutor": "Tutor",
+      "status": "Status",
+      "actions": "Actions",
+      "reason": "Reason",
+      "cancel": "Cancel",
+      "cancelTitle": "Cancel this lesson?",
+      "cancelMessage": "{when} is cancelled. Nobody is charged and no earnings are posted.",
+      "cancelled": "Lesson cancelled.",
+      "void": "Void",
+      "voidTitle": "Void this lesson?",
+      "voidMessage": "{when} is voided: hours come back to up to {students, plural, one {1 student} other {# students}} and its draft entry is removed.",
+      "voided": "Lesson voided."
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "unpaid": "{count, plural, one {1 unpaid invoice} other {# unpaid invoices}}",
+      "claims": "Payments to verify",
+      "logbooks": "Logbooks to review",
+      "lowHours": "Students low on hours",
+      "classes": "Classes",
+      "class": "Class",
+      "seats": "Seats",
+      "revenue": "Revenue",
+      "tutorCost": "Tutor cost",
+      "margin": "Margin",
+      "earnedMargin": "Earned",
+      "marginHelp": "Margin = paid invoices − approved tutor earnings, as the brief defines it. Earned margin counts only hours already used, so prepaid hours are not mistaken for profit.",
+      "lowHoursTitle": "Low on hours",
+      "noneLow": "Nobody is low on hours."
+    },
+    "students": {
+      "title": "Students",
+      "empty": "No students yet.",
+      "student": "Student",
+      "classes": "Hours left per class",
+      "notEnrolled": "Not enrolled",
+      "more": "Show more",
+      "ledger": "Hour ledger",
+      "when": "When",
+      "class": "Class",
+      "what": "What",
+      "change": "Hours"
+    },
+    "logbooks": {
+      "title": "Logbooks",
+      "filter": "Filter by status",
+      "empty": "Nothing to review here.",
+      "class": "Class",
+      "month": "Month",
+      "tutor": "Tutor",
+      "entries": "Entries",
+      "status": "Status"
+    },
+    "review": {
+      "noEntry": "No entry for this lesson.",
+      "earnings": "Earnings preview",
+      "date": "Date",
+      "minutes": "Min",
+      "rate": "Rate / h",
+      "amount": "Amount",
+      "total": "Total",
+      "approve": "Approve",
+      "approveTitle": "Approve this logbook?",
+      "approveMessage": "Students can read it, it becomes read-only and {total} in tutor earnings is posted for {lessons} lessons. Approving again never adds more.",
+      "approved": "Logbook approved.",
+      "requestChanges": "Request changes",
+      "requestTitle": "Send back for changes",
+      "requestMessage": "The tutor edits their own text and resubmits. You never edit it for them.",
+      "note": "What needs changing",
+      "entryNote": "Note for {lesson} (optional)",
+      "send": "Send to tutor",
+      "sent": "Sent back to the tutor."
+    },
+    "tutors": {
+      "title": "Tutor earnings",
+      "total": "Approved this month",
+      "empty": "No approved earnings in this month.",
+      "tutor": "Tutor",
+      "lessons": "Lessons",
+      "minutes": "Minutes",
+      "amount": "Amount"
+    },
+    "audit": {
+      "title": "Audit log",
+      "empty": "Nothing logged yet.",
+      "when": "When",
+      "who": "Who",
+      "action": "Action",
+      "details": "Details",
+      "system": "System",
+      "more": "Show more"
+    },
+    "settings": {
+      "title": "Settings",
+      "setting": "Setting",
+      "value": "Value",
+      "range": "Allowed",
+      "changed": "Last changed",
+      "save": "Save",
+      "saved": "Setting saved. It applies within a minute."
+    }
+  },
+  "tutor": {
+    "home": {
+      "title": "Home",
+      "approved": "Approved in {month}",
+      "pending": "Pending this month",
+      "next": "Next lessons",
+      "schedule": "Schedule",
+      "noLessons": "No upcoming lessons. Schedule one.",
+      "needsEntries": "Logbooks needing entries",
+      "allWritten": "Every ended lesson has its entry.",
+      "missing": "{count, plural, one {1 entry missing} other {# entries missing}}"
+    },
+    "schedule": {
+      "title": "Schedule",
+      "new": "Add a lesson",
+      "class": "Class",
+      "start": "Start",
+      "end": "End",
+      "add": "Add lesson",
+      "scheduled": "Lesson added.",
+      "noClasses": "You have no open classes yet.",
+      "rules": "Times are in WIB. Lessons last 30 to 240 minutes in 15-minute steps. A past time records a lesson you forgot to add, while that month's logbook is still a draft.",
+      "empty": "No lessons yet. Add the first one above.",
+      "when": "When",
+      "status": "Status",
+      "actions": "Actions",
+      "cancel": "Cancel lesson",
+      "cancelTitle": "Cancel this lesson?",
+      "cancelMessage": "{when} is cancelled. Students are not charged and no earnings are posted.",
+      "cancelled": "Lesson cancelled.",
+      "reason": "Reason"
+    },
+    "class": {
+      "logbook": "This month's logbook",
+      "rate": "Your rate per hour",
+      "students": "Students",
+      "package": "Package",
+      "hours": "{hours} h",
+      "roster": "Students",
+      "noStudents": "No students yet.",
+      "lessons": "Your lessons",
+      "noLessons": "No lessons yet."
+    },
+    "logbooks": {
+      "title": "Logbooks",
+      "empty": "No classes assigned to you yet."
+    },
+    "logbook": {
+      "wholeClass": "Every student in the class reads this logbook. Describe the group; keep private notes about one student out of it.",
+      "changesRequested": "{name} asked for changes:",
+      "noLessons": "No lessons in this month yet.",
+      "written": "Entry written",
+      "needsEntry": "Needs entry",
+      "upcoming": "Upcoming",
+      "afterEnd": "You can write the entry once the lesson ends.",
+      "submit": "Submit for approval",
+      "submitTitle": "Submit this logbook?",
+      "submitMessage": "{count, plural, one {1 lesson} other {# lessons}} go to the admin for approval. You cannot edit them unless the admin asks for changes.",
+      "submitted": "Logbook submitted.",
+      "reasonNotClassTutor": "Only the class's current tutor submits this month.",
+      "reasonLocked": "This logbook is submitted or approved.",
+      "reasonMonth": "You can submit once the month has ended.",
+      "reasonEmpty": "Write at least one entry first.",
+      "reasonMissing": "{count, plural, one {1 lesson still needs} other {# lessons still need}} an entry or has not ended."
+    },
+    "earnings": {
+      "title": "Earnings",
+      "approved": "Approved this month",
+      "pending": "Pending this month",
+      "allTime": "Approved all time",
+      "empty": "No lessons in this month.",
+      "lesson": "Lesson",
+      "class": "Class",
+      "minutes": "Minutes",
+      "rate": "Rate / h",
+      "amount": "Amount",
+      "status": "Status",
+      "statuses": {
+        "upcoming": "Upcoming",
+        "awaiting_entry": "Needs entry",
+        "awaiting_approval": "Awaiting approval",
+        "approved": "Approved"
+      }
     }
   }
 }
