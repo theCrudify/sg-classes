@@ -83,3 +83,38 @@ describe('LessonPolicy', () => {
     );
   });
 });
+
+import { EarningsCalculator } from './EarningsCalculator.js';
+import { LogbookStateMachine } from './LogbookStateMachine.js';
+
+describe('EarningsCalculator', () => {
+  it('is rate x hours, half-up', () => {
+    expect(EarningsCalculator.forLesson(100000, 90)).toBe(150000);
+    expect(EarningsCalculator.forLesson(100000, 45)).toBe(75000);
+    expect(EarningsCalculator.forLesson(100001, 30)).toBe(50001); // 50000.5 rounds up
+  });
+});
+
+describe('LogbookStateMachine', () => {
+  it('follows draft → submitted → changes_requested → submitted → approved', () => {
+    expect(LogbookStateMachine.submit('draft')).toBe('submitted');
+    expect(LogbookStateMachine.requestChanges('submitted')).toBe('changes_requested');
+    expect(LogbookStateMachine.submit('changes_requested')).toBe('submitted');
+    expect(LogbookStateMachine.approve('submitted')).toBe('approved');
+  });
+
+  it('refuses the wrong transitions with the A8 codes', () => {
+    expect(() => LogbookStateMachine.approve('approved')).toThrow(
+      expect.objectContaining({ code: 'ALREADY_APPROVED' }),
+    );
+    expect(() => LogbookStateMachine.approve('draft')).toThrow(
+      expect.objectContaining({ code: 'LOGBOOK_NOT_SUBMITTED' }),
+    );
+    expect(() => LogbookStateMachine.requestChanges('draft')).toThrow(
+      expect.objectContaining({ code: 'LOGBOOK_NOT_SUBMITTED' }),
+    );
+    expect(() => LogbookStateMachine.submit('approved')).toThrow(
+      expect.objectContaining({ code: 'LOGBOOK_LOCKED' }),
+    );
+  });
+});

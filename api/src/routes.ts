@@ -10,6 +10,9 @@ import { invoiceRoutes } from './modules/invoices/invoice.routes.js';
 import { ledgerRoutes } from './modules/ledger/ledger.routes.js';
 import { lessonRoutes } from './modules/lessons/lesson.routes.js';
 import './modules/internal/internal.routes.js';
+import { earningsRoutes } from './modules/earnings/earnings.routes.js';
+import { logbookRoutes } from './modules/logbooks/logbook.routes.js';
+import { reportRoutes } from './modules/reports/report.routes.js';
 import { metaRoutes } from './modules/meta/meta.routes.js';
 import { settingsRoutes } from './modules/settings/settings.routes.js';
 
@@ -27,6 +30,9 @@ export function apiRoutes(c: Controllers): Router {
   invoiceRoutes(r, c.invoices);
   ledgerRoutes(r, c.ledger);
   lessonRoutes(r, c.lessons);
+  logbookRoutes(r, c.logbooks);
+  earningsRoutes(r, c.earnings);
+  reportRoutes(r, c.reports);
 
   router.use(r.any);
   router.use('/admin', r.admin);

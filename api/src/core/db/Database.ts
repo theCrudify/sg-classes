@@ -11,14 +11,16 @@ export type Tx = Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$trans
 export class Database {
   readonly client: PrismaClient;
 
-  constructor(connectionString: string, max: number) {
+  /** onQuery is for tests that count queries per request (B11: no N+1). */
+  constructor(connectionString: string, max: number, onQuery?: () => void) {
     const local = /localhost|127\.0\.0\.1/.test(connectionString);
     const adapter = new PrismaPg({
       connectionString,
       max,
       ssl: local ? undefined : { rejectUnauthorized: false },
     });
-    this.client = new PrismaClient({ adapter });
+    this.client = new PrismaClient({ adapter, log: onQuery ? [{ emit: 'event', level: 'query' }] : [] });
+    if (onQuery) (this.client as unknown as { $on(e: 'query', cb: () => void): void }).$on('query', onQuery);
   }
 
   async ping(): Promise<void> {

@@ -27,6 +27,15 @@ import { LessonRepository } from './modules/lessons/lesson.repository.js';
 import { LessonService } from './modules/lessons/lesson.service.js';
 import { LessonController } from './modules/lessons/lesson.controller.js';
 import { InternalService } from './modules/internal/internal.service.js';
+import { EarningsRepository } from './modules/earnings/earnings.repository.js';
+import { EarningsService } from './modules/earnings/earnings.service.js';
+import { EarningsController } from './modules/earnings/earnings.controller.js';
+import { LogbookRepository } from './modules/logbooks/logbook.repository.js';
+import { LogbookService } from './modules/logbooks/logbook.service.js';
+import { LogbookController } from './modules/logbooks/logbook.controller.js';
+import { ReportRepository } from './modules/reports/report.repository.js';
+import { ReportService } from './modules/reports/report.service.js';
+import { ReportController } from './modules/reports/report.controller.js';
 import { InternalController } from './modules/internal/internal.controller.js';
 import { MetaRepository } from './modules/meta/meta.repository.js';
 import { MetaService } from './modules/meta/meta.service.js';
@@ -42,7 +51,10 @@ function repositories(tx: Tx) {
     classes: new ClassRepository(tx),
     enrollments: new EnrollmentRepository(tx),
     invoices: new InvoiceRepository(tx),
+    earnings: new EarningsRepository(tx),
     ledger: new LedgerRepository(tx),
+    logbooks: new LogbookRepository(tx),
+    reports: new ReportRepository(tx),
     lessons: new LessonRepository(tx),
     settlement: new SettlementRepository(tx),
     settings: new SettingsRepository(tx),
@@ -66,6 +78,9 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
   const invoices = new InvoiceService(uow, settings, clock, settlement);
   const ledger = new LedgerService(uow, settlement, clock);
   const lessons = new LessonService(uow, clock);
+  const earnings = new EarningsService(uow, clock);
+  const logbooks = new LogbookService(uow, earnings, clock);
+  const reports = new ReportService(uow, settings, settlement);
 
   return {
     db,
@@ -87,6 +102,9 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
       ledger: new LedgerController(ledger),
       lessons: new LessonController(lessons, ledger),
       internal: new InternalController(new InternalService(settlement)),
+      earnings: new EarningsController(earnings),
+      logbooks: new LogbookController(logbooks),
+      reports: new ReportController(reports),
     },
   };
 }

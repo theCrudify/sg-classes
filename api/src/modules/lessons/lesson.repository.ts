@@ -24,6 +24,9 @@ export interface LessonFilter {
   to?: Date;
   /** Only lessons that start at or before this instant (students out of hours see no upcoming lessons). */
   startsBefore?: Date;
+  /** The WIB month key (first day), as stored on lessons.month. */
+  month?: Date;
+  onlyActive?: boolean;
 }
 
 export interface LessonKey {
@@ -81,6 +84,8 @@ export class LessonRepository implements ILessonRepository {
          and ($4::timestamptz is null or l.starts_at < $4::timestamptz)
          and ($5::timestamptz is null or l.starts_at <= $5::timestamptz)
          and ($6::timestamptz is null or (l.starts_at, l.id) > ($6::timestamptz, $7::uuid))
+         and ($9::date is null or l.month = $9::date)
+         and ($10::boolean = false or l.is_active)
        order by l.starts_at, l.id
        limit $8`,
       f.classId ?? null,
@@ -91,6 +96,8 @@ export class LessonRepository implements ILessonRepository {
       after?.startsAt ?? null,
       after?.id ?? null,
       take,
+      f.month ?? null,
+      f.onlyActive ?? false,
     );
   }
 
