@@ -61,3 +61,14 @@ on conflict (class_id) do nothing;
 insert into app.class_packages (class_id, hours)
 values ('00000000-0000-4000-8000-000000001001', app.setting_int('default_package_hours'))
 on conflict (class_id, hours) do nothing;
+
+-- Phone numbers for the WhatsApp channel (fictional, +62 Indonesia).
+update app.profiles set phone = v.phone
+from (values
+  ('00000000-0000-4000-8000-0000000000b1'::uuid, '+6281200000001'),
+  ('00000000-0000-4000-8000-0000000000b2'::uuid, '+6281200000002'),
+  ('00000000-0000-4000-8000-0000000000c1'::uuid, '+6281200000011'),
+  ('00000000-0000-4000-8000-0000000000c2'::uuid, '+6281200000012'),
+  ('00000000-0000-4000-8000-0000000000c3'::uuid, '+6281200000013')
+) as v(id, phone)
+where app.profiles.id = v.id and app.profiles.phone is null;

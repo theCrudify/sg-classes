@@ -46,19 +46,22 @@ model audit_log {
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model badge_tones {
-  code                String                @id
-  class_statuses      class_statuses[]
-  enrollment_statuses enrollment_statuses[]
-  invoice_kinds       invoice_kinds[]
-  invoice_statuses    invoice_statuses[]
-  ledger_kinds        ledger_kinds[]
-  lesson_statuses     lesson_statuses[]
-  locales             locales[]
-  logbook_statuses    logbook_statuses[]
-  payment_methods     payment_methods[]
-  refund_statuses     refund_statuses[]
-  review_actions      review_actions[]
-  roles               roles[]
+  code                  String                  @id
+  class_statuses        class_statuses[]
+  enrollment_statuses   enrollment_statuses[]
+  invoice_kinds         invoice_kinds[]
+  invoice_statuses      invoice_statuses[]
+  ledger_kinds          ledger_kinds[]
+  lesson_statuses       lesson_statuses[]
+  locales               locales[]
+  logbook_statuses      logbook_statuses[]
+  notification_channels notification_channels[]
+  notification_kinds    notification_kinds[]
+  notification_statuses notification_statuses[]
+  payment_methods       payment_methods[]
+  refund_statuses       refund_statuses[]
+  review_actions        review_actions[]
+  roles                 roles[]
 
   @@schema("app")
 }
@@ -437,6 +440,7 @@ model profiles {
   role                                     String
   preferred_locale                         String?
   created_at                               DateTime          @default(now()) @db.Timestamptz(6)
+  phone                                    String?
   app_settings                             app_settings[]
   attendance                               attendance[]
   audit_log                                audit_log[]
@@ -452,6 +456,7 @@ model profiles {
   logbook_reviews                          logbook_reviews[]
   logbooks_logbooks_approved_byToprofiles  logbooks[]        @relation("logbooks_approved_byToprofiles")
   logbooks_logbooks_submitted_byToprofiles logbooks[]        @relation("logbooks_submitted_byToprofiles")
+  notifications                            notifications[]
   users                                    users             @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   locales                                  locales?          @relation(fields: [preferred_locale], references: [code], onDelete: NoAction, onUpdate: NoAction)
   roles                                    roles             @relation(fields: [role], references: [code], onDelete: NoAction, onUpdate: NoAction)
@@ -1156,6 +1161,75 @@ model refunds {
   @@index([created_at, id], map: "refunds_created_idx")
   @@index([enrollment_id], map: "refunds_enrollment_idx")
   @@index([invoice_id], map: "refunds_invoice_idx")
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notification_channels {
+  code          String          @id
+  label_en      String
+  label_id      String
+  sort_order    Int             @default(0)
+  tone          String          @default("neutral")
+  is_enabled    Boolean         @default(true)
+  badge_tones   badge_tones     @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  notifications notifications[]
+
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notification_kinds {
+  code             String          @id
+  label_en         String
+  label_id         String
+  sort_order       Int             @default(0)
+  tone             String          @default("neutral")
+  default_channels String[]
+  badge_tones      badge_tones     @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  notifications    notifications[]
+
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notification_statuses {
+  code          String          @id
+  label_en      String
+  label_id      String
+  sort_order    Int             @default(0)
+  tone          String          @default("neutral")
+  badge_tones   badge_tones     @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  notifications notifications[]
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notifications {
+  id                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recipient_id          String                @db.Uuid
+  kind                  String
+  channel               String
+  payload               Json                  @default("{}")
+  status                String                @default("pending")
+  attempts              Int                   @default(0)
+  send_after            DateTime              @default(now()) @db.Timestamptz(6)
+  sent_at               DateTime?             @db.Timestamptz(6)
+  read_at               DateTime?             @db.Timestamptz(6)
+  error                 String?
+  dedupe_key            String?
+  created_at            DateTime              @default(now()) @db.Timestamptz(6)
+  notification_channels notification_channels @relation(fields: [channel], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  notification_kinds    notification_kinds    @relation(fields: [kind], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles              profiles              @relation(fields: [recipient_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  notification_statuses notification_statuses @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([dedupe_key, channel], map: "notifications_dedupe")
+  @@index([recipient_id, created_at(sort: Desc), id], map: "notifications_inbox_idx", where: raw("(channel = 'in_app'::text)"))
+  @@index([send_after], map: "notifications_pending_idx", where: raw("(status = 'pending'::text)"))
+  @@index([recipient_id], map: "notifications_recipient_idx")
   @@schema("app")
 }
 

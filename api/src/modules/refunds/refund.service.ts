@@ -5,6 +5,9 @@ import type { AuthUser } from '../../core/http/AuthUser.js';
 import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
 import { Money } from '../../domain/Money.js';
 import type { Clock } from '../../lib/clock.js';
+import type { NotificationService } from '../notifications/notification.service.js';
+import { outbox } from '../notifications/notifier.js';
+import { rp } from '../notifications/format.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
 import type { IEnrollmentRepository } from '../enrollments/enrollment.repository.js';
 import type { ILedgerRepository } from '../ledger/ledger.repository.js';
@@ -26,6 +29,7 @@ export interface IRefundHook {
 
 export class RefundService {
   hook: IRefundHook | undefined;
+  notifier: NotificationService | undefined;
 
   constructor(
     private readonly uow: IUnitOfWork<RefundRepos>,
@@ -95,8 +99,14 @@ export class RefundService {
       });
       const dto = toRefundDto((await refunds.find(refundId))!);
       await this.hook?.onRefund(dto, enrollment.student_id, repos);
+      await this.notifier?.queue(outbox(repos), 'refund_issued', [enrollment.student_id], {
+        number: dto.number,
+        amount: rp(dto.amount),
+        className: dto.className,
+      });
       return refundId;
     });
+    this.notifier?.flush();
     return toRefundDto((await this.uow.read(({ refunds }) => refunds.find(id)))!);
   }
 

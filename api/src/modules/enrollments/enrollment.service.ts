@@ -16,6 +16,10 @@ import type { IPackageRepository } from '../packages/package.repository.js';
 import { toPackageDto } from '../packages/package.mapper.js';
 import { PackageService } from '../packages/package.service.js';
 import type { SettingsService } from '../settings/settings.service.js';
+import type { NotificationService } from '../notifications/notification.service.js';
+import { outbox } from '../notifications/notifier.js';
+import { rp, wib } from '../notifications/format.js';
+
 import type { IEnrollmentRepository, StudentClassRow } from './enrollment.repository.js';
 import type { EnrollResponseDto, StudentClassDetailDto, StudentClassDto } from './enrollment.dto.js';
 import { toEnrollmentDto, toStudentClassDto } from './enrollment.mapper.js';
@@ -31,6 +35,8 @@ export interface EnrollmentRepos {
 }
 
 export class EnrollmentService {
+  notifier: NotificationService | undefined;
+
   constructor(
     private readonly uow: IUnitOfWork<EnrollmentRepos>,
     private readonly settings: SettingsService,
@@ -79,7 +85,8 @@ export class EnrollmentService {
     const now = this.clock.now();
     const seatHeldUntil = new Date(now.getTime() + holdHours * 3_600_000);
 
-    return this.uow.run(async ({ classes, enrollments, invoices, packages, audit }) => {
+    const result = await this.uow.run(async (repos) => {
+      const { classes, enrollments, invoices, packages, audit } = repos;
       await enrollments.expireUnpaidHolds(now);
       const cls = await classes.lock(classId);
       if (!cls || !cls.accepts_enrollment) throw new NotFoundError('Class not found.');
@@ -112,8 +119,16 @@ export class EnrollmentService {
         entityId: enrollment.id,
         after: { classId, invoice: invoice.number, amount: invoice.amount, hours },
       });
+      await this.notifier?.queue(outbox(repos), 'invoice_issued', [student.id], {
+        number: invoice.number,
+        className: cls.name,
+        amount: rp(invoice.amount),
+        dueAt: wib(invoice.due_at),
+      });
       return { enrollment: toEnrollmentDto(enrollment), invoice: toStudentInvoiceDto(invoice) };
     });
+    this.notifier?.flush();
+    return result;
   }
 
   /**
@@ -123,7 +138,8 @@ export class EnrollmentService {
   async topUp(student: AuthUser, enrollmentId: string, packageId: string): Promise<StudentInvoiceDto> {
     const now = this.clock.now();
     const holdDays = await this.settings.int('exhausted_hold_days');
-    return this.uow.run(async ({ enrollments, invoices, packages, classes, audit }) => {
+    const result = await this.uow.run(async (repos) => {
+      const { enrollments, invoices, packages, classes, audit } = repos;
       const enrollment = await enrollments.lock(enrollmentId);
       if (!enrollment || enrollment.student_id !== student.id)
         throw new NotFoundError('Enrollment not found.');
@@ -164,8 +180,16 @@ export class EnrollmentService {
         entityId: invoice.id,
         after: { hours, amount: invoice.amount },
       });
+      await this.notifier?.queue(outbox(repos), 'invoice_issued', [student.id], {
+        number: invoice.number,
+        className: cls.name,
+        amount: rp(invoice.amount),
+        dueAt: wib(invoice.due_at),
+      });
       return toStudentInvoiceDto(invoice);
     });
+    this.notifier?.flush();
+    return result;
   }
 
   /** One query for the packages of every card. */
