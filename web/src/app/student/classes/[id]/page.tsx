@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { BookOpen, CalendarClock, CalendarDays, ChevronRight, History, Hourglass } from 'lucide-react';
 import { Callout, Card, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
@@ -41,7 +42,11 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
       />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">
-          <CardTitle>{t('hours')}</CardTitle>
+          <CardTitle icon={<Hourglass />}>{t('hours')}</CardTitle>
+          <p className="num mb-2 text-3xl font-semibold tracking-tight">
+            {formatHours(detail.balanceMinutes, locale)}
+            <span className="ml-1 text-sm font-medium text-muted">/ {detail.packageHours} h</span>
+          </p>
           <HoursBar
             minutes={detail.balanceMinutes}
             ofMinutes={detail.packageHours * 60}
@@ -64,7 +69,7 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
           )}
         </Card>
         <Card className="lg:col-span-2">
-          <CardTitle>{t('upcoming')}</CardTitle>
+          <CardTitle icon={<CalendarClock />}>{t('upcoming')}</CardTitle>
           {upcoming.length === 0 ? (
             <p className="text-sm text-muted">
               {detail.status === 'exhausted' ? t('hiddenWhileExhausted') : t('noUpcoming')}
@@ -72,7 +77,8 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
           ) : (
             <ul className="flex flex-col gap-2 text-sm">
               {upcoming.map((l) => (
-                <li key={l.id}>
+                <li key={l.id} className="flex items-center gap-3 rounded-lg bg-canvas px-3 py-2">
+                  <CalendarClock className="size-4 text-navy/60" />
                   <DateTimeWIB iso={l.startsAt} endIso={l.endsAt} />
                 </li>
               ))}
@@ -80,9 +86,9 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
           )}
         </Card>
       </div>
-      <section className="mt-6 grid gap-4 lg:grid-cols-2">
+      <section className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardTitle>{t('logbooks')}</CardTitle>
+          <CardTitle icon={<BookOpen />}>{t('logbooks')}</CardTitle>
           {logbooks.length === 0 ? (
             <p className="text-sm text-muted">{t('noLogbooks')}</p>
           ) : (
@@ -91,9 +97,11 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
                 <li key={l.id}>
                   <Link
                     href={`/student/logbooks/${l.id}`}
-                    className="font-medium underline-offset-4 hover:underline"
+                    className="group flex items-center gap-3 rounded-lg border border-cloud px-3 py-2.5 transition-colors hover:border-navy/30 hover:bg-canvas"
                   >
-                    {formatMonth(l.month, locale)}
+                    <CalendarDays className="size-4 text-navy/60" />
+                    <span className="font-medium">{formatMonth(l.month, locale)}</span>
+                    <ChevronRight className="ml-auto size-4 text-navy/40 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </li>
               ))}
@@ -101,13 +109,16 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
           )}
         </Card>
         <Card>
-          <CardTitle>{t('pastLessons')}</CardTitle>
+          <CardTitle icon={<History />}>{t('pastLessons')}</CardTitle>
           {past.length === 0 ? (
             <p className="text-sm text-muted">{t('noPast')}</p>
           ) : (
             <ul className="flex flex-col gap-2 text-sm">
               {past.map((l) => (
-                <li key={l.id} className="flex flex-wrap items-center gap-2">
+                <li
+                  key={l.id}
+                  className="flex flex-wrap items-center gap-2 border-b border-cloud/70 pb-2 last:border-0 last:pb-0"
+                >
                   <DateTimeWIB iso={l.startsAt} endIso={l.endsAt} />
                   {l.status !== 'scheduled' && <StatusBadge group="lesson_statuses" code={l.status} />}
                   {l.attended !== null && (

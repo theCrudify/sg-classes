@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { buttonClass } from '@/components/ui/Button';
 import { Card, CardTitle } from '@/components/ui/Card';
+import { DateChip } from '@/components/ui/DateChip';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { Money } from '@/components/ui/Money';
 import { PageHeader, Stat } from '@/components/ui/States';
@@ -108,18 +109,9 @@ export default async function TutorHome() {
           ) : (
             <ul className="-mx-2 flex flex-col">
               {scheduled.slice(0, 5).map((l) => {
-                const d = new Date(l.startsAt);
-                const tz = { timeZone: 'Asia/Jakarta' } as const;
                 return (
                   <li key={l.id} className="flex items-center gap-4 rounded-lg px-2 py-2.5 hover:bg-canvas">
-                    <div className="flex w-12 shrink-0 flex-col items-center rounded-lg bg-navy py-1.5 text-white">
-                      <span className="text-[10px] font-semibold uppercase tracking-wide text-gold">
-                        {d.toLocaleDateString(locale, { ...tz, month: 'short' })}
-                      </span>
-                      <span className="num text-lg leading-none font-bold">
-                        {d.toLocaleDateString(locale, { ...tz, day: 'numeric' })}
-                      </span>
-                    </div>
+                    <DateChip iso={l.startsAt} locale={locale} />
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{l.className}</p>
                       <p className="text-sm text-muted">

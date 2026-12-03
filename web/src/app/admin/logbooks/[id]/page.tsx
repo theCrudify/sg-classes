@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Wallet } from 'lucide-react';
 import { Callout, Card, CardTitle } from '@/components/ui/Card';
+import { DateChip, timeRangeWIB } from '@/components/ui/DateChip';
+import { EntryView } from '@/features/logbooks/components/EntryView';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { Money } from '@/components/ui/Money';
 import { PageHeader } from '@/components/ui/States';
@@ -15,7 +18,6 @@ import { ReviewActions } from './ReviewActions';
 export default async function AdminLogbookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const t = await getTranslations('admin.review');
-  const tl = await getTranslations('logbook');
   const locale = await getLocale();
   const logbooks = await logbookService();
   const [lb, preview] = await Promise.all([
@@ -28,43 +30,34 @@ export default async function AdminLogbookPage({ params }: { params: Promise<{ i
   return (
     <>
       <PageHeader
-        title={`${lb.className} · ${formatMonth(lb.month, locale)}`}
+        eyebrow={lb.className}
+        title={formatMonth(lb.month, locale)}
         action={<StatusBadge group="logbook_statuses" code={lb.status} />}
       />
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="flex flex-col gap-4 lg:col-span-3">
           {lb.lessons.map(({ lesson, entry }) => (
-            <Card key={lesson.id} className="flex flex-col gap-2">
-              <p className="text-sm text-muted">
-                <DateTimeWIB iso={lesson.startsAt} endIso={lesson.endsAt} /> · {lesson.tutorName}
-              </p>
-              {entry ? (
-                <>
-                  <h2 className="font-semibold">{entry.topic}</h2>
-                  <dl className="grid gap-2 text-sm">
-                    <div>
-                      <dt className="font-medium">{tl('activities')}</dt>
-                      <dd className="whitespace-pre-line">{entry.activities}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-medium">{tl('observation')}</dt>
-                      <dd className="whitespace-pre-line">{entry.observation}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-medium">{tl('recommendation')}</dt>
-                      <dd className="whitespace-pre-line">{entry.recommendation}</dd>
-                    </div>
-                  </dl>
-                </>
-              ) : (
-                <p className="text-sm text-danger-strong">{t('noEntry')}</p>
-              )}
+            <Card key={lesson.id} className="flex gap-4">
+              <DateChip iso={lesson.startsAt} locale={locale} />
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
+                  <span className="num font-medium text-navy">
+                    {timeRangeWIB(lesson.startsAt, lesson.endsAt)}
+                  </span>
+                  ·<span>{lesson.tutorName}</span>
+                </p>
+                {entry ? (
+                  <EntryView entry={entry} />
+                ) : (
+                  <p className="text-sm text-danger-strong">{t('noEntry')}</p>
+                )}
+              </div>
             </Card>
           ))}
         </div>
-        <div className="flex flex-col gap-4 lg:col-span-2">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:col-span-2 lg:self-start">
           <Card>
-            <CardTitle>{t('earnings')}</CardTitle>
+            <CardTitle icon={<Wallet />}>{t('earnings')}</CardTitle>
             <Table caption={t('earnings')}>
               <thead>
                 <tr>
