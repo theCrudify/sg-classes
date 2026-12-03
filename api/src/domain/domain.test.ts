@@ -51,3 +51,35 @@ describe('SeatPolicy', () => {
     expect(SeatPolicy.isUnprofitableWhenFull(2, 150000, 100000)).toBe(false);
   });
 });
+
+import { WibMonth } from './WibMonth.js';
+import { LessonPolicy } from './LessonPolicy.js';
+
+describe('WibMonth', () => {
+  it('assigns an instant to its WIB month, not its UTC month', () => {
+    expect(WibMonth.of(new Date('2026-01-31T23:00:00Z')).key).toBe('2026-02');
+    expect(WibMonth.of(new Date('2026-01-31T16:59:59Z')).key).toBe('2026-01');
+  });
+
+  it('knows when a month has ended in WIB', () => {
+    const jan = WibMonth.parse('2026-01');
+    expect(jan.end.toISOString()).toBe('2026-01-31T17:00:00.000Z');
+    expect(jan.hasEnded(new Date('2026-01-31T16:59:00Z'))).toBe(false);
+    expect(jan.hasEnded(new Date('2026-01-31T17:00:00Z'))).toBe(true);
+    expect(WibMonth.parse('2026-12').next().key).toBe('2027-01');
+    expect(() => WibMonth.parse('2026-13')).toThrow(RangeError);
+  });
+});
+
+describe('LessonPolicy', () => {
+  const lesson = { starts_at: new Date('2026-01-05T07:00Z'), ends_at: new Date('2026-01-05T08:30Z') };
+  it('allows cancel before start and void after end only', () => {
+    expect(() => LessonPolicy.assertNotStarted(lesson, new Date('2026-01-05T06:59Z'))).not.toThrow();
+    expect(() => LessonPolicy.assertNotStarted(lesson, new Date('2026-01-05T07:00Z'))).toThrow(
+      expect.objectContaining({ code: 'LESSON_ALREADY_STARTED' }),
+    );
+    expect(() => LessonPolicy.assertEnded(lesson, new Date('2026-01-05T08:00Z'))).toThrow(
+      expect.objectContaining({ code: 'LESSON_NOT_ENDED' }),
+    );
+  });
+});
