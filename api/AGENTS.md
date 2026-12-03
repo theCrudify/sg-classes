@@ -10,7 +10,7 @@ You are a senior TypeScript backend engineer. Build `api/`, the REST API and dat
 
 - Node.js 22 LTS, TypeScript with `strict` and `noUncheckedIndexedAccess`, ESM.
 - Express 5. zod for input schemas. `@asteasolutions/zod-to-openapi` to serve OpenAPI 3.1 at `GET /api/v1/openapi.json`. npm run openapi:export writes the same document to api/openapi.json, which is committed. Pick versions of zod and zod-to-openapi that are compatible with each other.
-- `pg` (node-postgres) with parameterised SQL. No ORM, so every query stays readable and explainable.
+- Prisma ORM 7 (`prisma-client` generator) over the `@prisma/adapter-pg` driver adapter. `prisma/schema.prisma` is introspected from the SQL migrations (`npm run db:pull -w api`) and never edited by hand; `prisma migrate` is never used, because the migrations own CHECKs, partial uniques, the exclusion constraint and triggers that Prisma cannot express. Queries Prisma cannot write (`FOR UPDATE [SKIP LOCKED]`, advisory locks, `INSERT … SELECT … ON CONFLICT`, grouped reports) use `$queryRaw`/`$executeRaw` tagged templates, which stay parameterised. Decided by the human on 2026-12-03 (the brief does not constrain the data layer).
 - `jose` for JWT verification, `pino` for logs, `helmet`, and `cors` restricted to `WEB_ORIGIN`.
 - Supabase CLI for the local stack. supabase/ sits at the repo root, where reviewers look for schema and seed SQL, and the API owns it: `supabase/migrations`, `supabase/seed.sql`, pgTAP tests in `supabase/tests`.
 - Vitest + supertest for unit and integration tests. ESLint + Prettier. `npm run check` = typecheck + lint + tests.
@@ -40,8 +40,9 @@ sg-classes/
       config/env.ts          zod-validated env; crash on boot if invalid
       core/
         codes.generated.ts   typed codes from the reference tables (npm run gen:codes)
-        db/Database.ts       wraps the pg Pool; transaction(fn) hands fn a UnitOfWork
+        db/Database.ts       owns the one PrismaClient; transaction(fn) hands fn the transaction client
         db/UnitOfWork.ts     one transaction client, every repository bound to it
+      generated/prisma/      Prisma client, generated on install and build, not committed
         http/BaseController.ts   ok(), created(), forwards async errors
         errors/              AppError → ValidationError, NotFoundError, ConflictError, ForbiddenError; pgErrorMap
         middlewares/         requestId, authenticate, requireRole, validate(dto), errorHandler, notFound
@@ -72,7 +73,7 @@ Every request passes through the same layers. MVC maps onto them: the model is `
 | Request DTO + `validate` middleware | One zod schema per endpoint for body, params and query; coerces types, rejects unknown keys with `.strict()`, puts the typed result on `req.dto` | Business rules |
 | Controller (class) | Reads `req.dto` and `req.user`, calls one service method, maps the result to a response DTO, sets the status | SQL, rules, try/catch (BaseController forwards errors) |
 | Service (class) | Business rules, ownership checks, transactions through `UnitOfWork`, audit, domain objects | SQL, `req` or `res` |
-| Repository (class behind an interface) | Parameterised SQL scoped by the caller; returns typed rows | Rules, opening its own transaction |
+| Repository (class behind an interface) | Prisma queries (or parameterised `$queryRaw`) scoped by the caller; returns typed rows | Rules, opening its own transaction |
 | Response DTO + mapper | Allowlisted fields per role; ISO dates; integer rupiah | Spreading a database row |
 | Domain (pure classes) | Money math, WIB months, state machines, earnings, seat policy | I/O |
 
@@ -167,7 +168,7 @@ Dimas and Eka stay unenrolled, so a reviewer can take the last seat with Dimas a
 
 ### B9. Working rules
 
-- No `any`. No SQL outside repositories. No business rules in controllers, repositories or DTOs. No imports across api/ and web/; their only contract is HTTP plus api/openapi.json.
+- No `any`. No Prisma or SQL outside `core/db` and repositories. No business rules in controllers, repositories or DTOs. No imports across api/ and web/; their only contract is HTTP plus api/openapi.json.
 - Comments explain why, not what. Error messages are written for end users.
 - `.env` is never committed; `.env.example` lists every variable.
 - At the end of each phase, run `npm run check`, commit with a Conventional Commit message, then write five plain-language bullets for the human: what was built, why it was built that way, and what to be ready to explain.
@@ -188,7 +189,7 @@ OOP:
 - Value objects are immutable: `Money` and `Minutes` return new objects from arithmetic and reject non-integers.
 - State machines own transitions: `LogbookStateMachine.submit()` throws the right `ConflictError`, so services hold no `if (status === …)` chains.
 - Inheritance stays shallow: `BaseController` and `AppError` are the only base classes. Prefer composition. No abstraction without a reason in this brief: every pattern must earn a row in ARCHITECTURE.md's "why this pattern" table, and anything that cannot is removed.
-- ESLint blocks importing `pg` outside `core/db` and repositories, and importing a repository from a controller. Status codes come only from codes.generated.ts and tunable numbers only from SettingsService; a literal code or tunable number anywhere else fails review.
+- ESLint blocks importing `pg` or the generated Prisma client outside `core/db` and repositories, and importing a repository from a controller. Status codes come only from codes.generated.ts and tunable numbers only from SettingsService; a literal code or tunable number anywhere else fails review.
 
 Efficiency:
 

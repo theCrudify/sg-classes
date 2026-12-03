@@ -15,13 +15,13 @@ api/  (Express 5 app, MVC, Vercel project 2)
                                                               v                v
                                                   Response DTO + mapper     Domain classes (Money, WibMonth, state machines)
    |                      \--> NotificationDispatcher --> in-app / email (Resend) / WhatsApp provider
-   | SQL over pg (Supabase transaction pooler)
+   | Prisma over pg (Supabase transaction pooler)
    v
 Postgres, schema `app`: reference tables + app_settings (no ENUMs), constraints, exclusion, triggers, notification outbox
    <-- Supabase Data API: locked, no access
 ```
 
-One repo holds two separately built and deployed apps that share no code. Only the API's repositories touch Postgres, and the Data API is locked so no client can read tables around it.
+One repo holds two separately built and deployed apps that share no code. Only the API's repositories touch Postgres (through Prisma), and the Data API is locked so no client can read tables around it.
 
 ## Part A — Shared spec: context, roles, hard rules
 
