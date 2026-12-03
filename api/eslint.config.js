@@ -4,7 +4,7 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**'] },
+  { ignores: ['dist/**', 'node_modules/**', 'src/generated/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   prettier,
@@ -18,7 +18,7 @@ export default tseslint.config(
     },
   },
   {
-    // SQL stays in core/db and repositories (B11).
+    // Database access (Prisma and raw SQL) stays in core/db and repositories (B11).
     files: ['src/**/*.ts'],
     ignores: ['src/core/db/**', 'src/**/*.repository.ts', 'src/config/**'],
     rules: {
@@ -26,7 +26,13 @@ export default tseslint.config(
         'error',
         {
           paths: [{ name: 'pg', message: 'Only core/db and repositories may import pg.' }],
-          patterns: ['**/web/**'],
+          patterns: [
+            {
+              group: ['**/generated/prisma/*'],
+              message: 'Only core/db and repositories may use the Prisma client.',
+            },
+            { group: ['**/web/**'], message: 'api/ never imports from web/.' },
+          ],
         },
       ],
     },
@@ -43,7 +49,7 @@ export default tseslint.config(
               group: ['**/*.repository', '**/*.repository.js'],
               message: 'Controllers call services, never repositories.',
             },
-            '**/web/**',
+            { group: ['**/web/**'], message: 'api/ never imports from web/.' },
           ],
         },
       ],

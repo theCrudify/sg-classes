@@ -1,0 +1,549 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+  moduleFormat    = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["app", "auth"]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model app_settings {
+  key                 String              @id
+  value               Json
+  value_type          String
+  min_value           Decimal?            @db.Decimal
+  max_value           Decimal?            @db.Decimal
+  description         String
+  updated_by          String?             @db.Uuid
+  updated_at          DateTime            @default(now()) @db.Timestamptz(6)
+  profiles            profiles?           @relation(fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  setting_value_types setting_value_types @relation(fields: [value_type], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model audit_log {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actor_id   String?   @db.Uuid
+  action     String
+  entity     String
+  entity_id  String?   @db.Uuid
+  before     Json?
+  after      Json?
+  reason     String?
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  profiles   profiles? @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([created_at(sort: Desc), id], map: "audit_log_created_idx")
+  @@index([entity, created_at(sort: Desc), id], map: "audit_log_entity_idx")
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model badge_tones {
+  code                String                @id
+  class_statuses      class_statuses[]
+  enrollment_statuses enrollment_statuses[]
+  invoice_kinds       invoice_kinds[]
+  invoice_statuses    invoice_statuses[]
+  ledger_kinds        ledger_kinds[]
+  lesson_statuses     lesson_statuses[]
+  locales             locales[]
+  logbook_statuses    logbook_statuses[]
+  payment_methods     payment_methods[]
+  review_actions      review_actions[]
+  roles               roles[]
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model class_rates {
+  class_id     String    @id @db.Uuid
+  student_rate BigInt
+  tutor_rate   BigInt
+  updated_at   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_by   String?   @db.Uuid
+  classes      classes   @relation(fields: [class_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profiles     profiles? @relation(fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model class_statuses {
+  code               String      @id
+  label_en           String
+  label_id           String
+  sort_order         Int         @default(0)
+  tone               String      @default("neutral")
+  accepts_enrollment Boolean
+  badge_tones        badge_tones @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  classes            classes[]
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model classes {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  description    String           @default("")
+  tutor_id       String           @db.Uuid
+  capacity       Int
+  package_hours  Int
+  status         String           @default("active")
+  created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime         @default(now()) @db.Timestamptz(6)
+  class_rates    class_rates?
+  class_statuses class_statuses   @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles       profiles         @relation(fields: [tutor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments    enrollments[]
+  invoices       invoices[]
+  lessons        lessons[]
+  logbooks       logbooks[]
+  tutor_earnings tutor_earnings[]
+
+  @@index([created_at, id], map: "classes_created_idx")
+  @@index([tutor_id], map: "classes_tutor_idx")
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model enrollment_statuses {
+  code          String        @id
+  label_en      String
+  label_id      String
+  sort_order    Int           @default(0)
+  tone          String        @default("neutral")
+  is_live       Boolean
+  seat_expires  Boolean
+  grants_access Boolean
+  debits_hours  Boolean
+  badge_tones   badge_tones   @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  enrollments   enrollments[]
+
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model enrollments {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  class_id            String              @db.Uuid
+  student_id          String              @db.Uuid
+  status              String              @default("pending")
+  is_live             Boolean             @default(true)
+  activated_at        DateTime?           @db.Timestamptz(6)
+  seat_held_until     DateTime?           @db.Timestamptz(6)
+  ended_at            DateTime?           @db.Timestamptz(6)
+  created_at          DateTime            @default(now()) @db.Timestamptz(6)
+  classes             classes             @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollment_statuses enrollment_statuses @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles            profiles            @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  hour_ledger         hour_ledger[]
+  invoices            invoices?
+
+  @@unique([class_id, student_id], map: "enrollments_active_unique", where: raw("is_live"))
+  @@index([class_id, status], map: "enrollments_class_status_idx")
+  @@index([student_id], map: "enrollments_student_idx")
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model hour_ledger {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  enrollment_id String       @db.Uuid
+  kind          String
+  delta_minutes Int
+  rate_snapshot BigInt
+  invoice_id    String?      @db.Uuid
+  lesson_id     String?      @db.Uuid
+  note          String?
+  created_by    String?      @db.Uuid
+  created_at    DateTime     @default(now()) @db.Timestamptz(6)
+  profiles      profiles?    @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments   enrollments  @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices      invoices?    @relation(fields: [invoice_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ledger_kinds  ledger_kinds @relation(fields: [kind], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  lessons       lessons?     @relation(fields: [lesson_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([invoice_id, kind], map: "hour_ledger_invoice_once", where: raw("(invoice_id IS NOT NULL)"))
+  @@unique([enrollment_id, lesson_id, kind], map: "hour_ledger_lesson_once", where: raw("(lesson_id IS NOT NULL)"))
+  @@index([enrollment_id], map: "hour_ledger_enrollment_idx")
+  @@index([lesson_id], map: "hour_ledger_lesson_idx")
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model invoice_kinds {
+  code        String      @id
+  label_en    String
+  label_id    String
+  sort_order  Int         @default(0)
+  tone        String      @default("neutral")
+  badge_tones badge_tones @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  invoices    invoices[]
+
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model invoice_statuses {
+  code        String      @id
+  label_en    String
+  label_id    String
+  sort_order  Int         @default(0)
+  tone        String      @default("neutral")
+  is_open     Boolean
+  is_paid     Boolean
+  badge_tones badge_tones @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  invoices    invoices[]
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model invoices {
+  id                                     String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number                                 String           @unique
+  enrollment_id                          String           @unique(map: "invoices_one_open", where: raw("is_open")) @db.Uuid
+  student_id                             String           @db.Uuid
+  class_id                               String           @db.Uuid
+  kind                                   String
+  hours                                  Int
+  rate_snapshot                          BigInt
+  amount                                 BigInt
+  status                                 String           @default("unpaid")
+  is_open                                Boolean          @default(true)
+  issued_at                              DateTime         @default(now()) @db.Timestamptz(6)
+  due_at                                 DateTime         @db.Timestamptz(6)
+  paid_at                                DateTime?        @db.Timestamptz(6)
+  paid_by                                String?          @db.Uuid
+  payment_method                         String?
+  payment_ref                            String?
+  claimed_at                             DateTime?        @db.Timestamptz(6)
+  claim_ref                              String?
+  voided_at                              DateTime?        @db.Timestamptz(6)
+  void_reason                            String?
+  created_at                             DateTime         @default(now()) @db.Timestamptz(6)
+  hour_ledger                            hour_ledger[]
+  classes                                classes          @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments                            enrollments      @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoice_kinds                          invoice_kinds    @relation(fields: [kind], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles_invoices_paid_byToprofiles    profiles?        @relation("invoices_paid_byToprofiles", fields: [paid_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payment_methods                        payment_methods? @relation(fields: [payment_method], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  invoice_statuses                       invoice_statuses @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles_invoices_student_idToprofiles profiles         @relation("invoices_student_idToprofiles", fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([class_id], map: "invoices_class_idx")
+  @@index([created_at, id], map: "invoices_created_idx")
+  @@index([enrollment_id], map: "invoices_enrollment_idx")
+  @@index([status, due_at], map: "invoices_status_due_idx")
+  @@index([student_id], map: "invoices_student_idx")
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ledger_kinds {
+  code        String        @id
+  label_en    String
+  label_id    String
+  sort_order  Int           @default(0)
+  tone        String        @default("neutral")
+  hour_ledger hour_ledger[]
+  badge_tones badge_tones   @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model lesson_statuses {
+  code        String      @id
+  label_en    String
+  label_id    String
+  sort_order  Int         @default(0)
+  tone        String      @default("neutral")
+  is_active   Boolean
+  badge_tones badge_tones @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  lessons     lessons[]
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model lessons {
+  id                                    String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  class_id                              String           @db.Uuid
+  tutor_id                              String           @db.Uuid
+  starts_at                             DateTime         @db.Timestamptz(6)
+  ends_at                               DateTime         @db.Timestamptz(6)
+  month                                 DateTime         @db.Date
+  tutor_rate_snapshot                   BigInt
+  status                                String           @default("scheduled")
+  is_active                             Boolean          @default(true)
+  status_reason                         String?
+  settled_at                            DateTime?        @db.Timestamptz(6)
+  created_by                            String?          @db.Uuid
+  created_at                            DateTime         @default(now()) @db.Timestamptz(6)
+  hour_ledger                           hour_ledger[]
+  classes                               classes          @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profiles_lessons_created_byToprofiles profiles?        @relation("lessons_created_byToprofiles", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  lesson_statuses                       lesson_statuses  @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles_lessons_tutor_idToprofiles   profiles         @relation("lessons_tutor_idToprofiles", fields: [tutor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  logbook_entries                       logbook_entries?
+  tutor_earnings                        tutor_earnings?
+
+  @@index([class_id, month], map: "lessons_class_month_idx")
+  @@index([tutor_id, starts_at], map: "lessons_tutor_starts_idx")
+  @@index([ends_at], map: "lessons_unsettled_idx", where: raw("(settled_at IS NULL)"))
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model locales {
+  code        String      @id
+  label_en    String
+  label_id    String
+  sort_order  Int         @default(0)
+  tone        String      @default("neutral")
+  badge_tones badge_tones @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles    profiles[]
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model logbook_entries {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  logbook_id     String   @db.Uuid
+  lesson_id      String   @unique @db.Uuid
+  author_id      String   @db.Uuid
+  topic          String
+  activities     String
+  observation    String
+  recommendation String
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime @default(now()) @db.Timestamptz(6)
+  profiles       profiles @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  lessons        lessons  @relation(fields: [lesson_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  logbooks       logbooks @relation(fields: [logbook_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([logbook_id], map: "logbook_entries_logbook_idx")
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model logbook_reviews {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  logbook_id     String         @db.Uuid
+  admin_id       String         @db.Uuid
+  action         String
+  note           String?
+  entry_notes    Json           @default("{}")
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  review_actions review_actions @relation(fields: [action], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles       profiles       @relation(fields: [admin_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  logbooks       logbooks       @relation(fields: [logbook_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([logbook_id], map: "logbook_reviews_logbook_idx")
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model logbook_statuses {
+  code                String      @id
+  label_en            String
+  label_id            String
+  sort_order          Int         @default(0)
+  tone                String      @default("neutral")
+  tutor_can_edit      Boolean
+  locks_schedule      Boolean
+  visible_to_students Boolean
+  is_final            Boolean
+  badge_tones         badge_tones @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  logbooks            logbooks[]
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model logbooks {
+  id                                       String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  class_id                                 String            @db.Uuid
+  month                                    DateTime          @db.Date
+  status                                   String            @default("draft")
+  submitted_at                             DateTime?         @db.Timestamptz(6)
+  submitted_by                             String?           @db.Uuid
+  approved_at                              DateTime?         @db.Timestamptz(6)
+  approved_by                              String?           @db.Uuid
+  created_at                               DateTime          @default(now()) @db.Timestamptz(6)
+  logbook_entries                          logbook_entries[]
+  logbook_reviews                          logbook_reviews[]
+  profiles_logbooks_approved_byToprofiles  profiles?         @relation("logbooks_approved_byToprofiles", fields: [approved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  classes                                  classes           @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  logbook_statuses                         logbook_statuses  @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles_logbooks_submitted_byToprofiles profiles?         @relation("logbooks_submitted_byToprofiles", fields: [submitted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tutor_earnings                           tutor_earnings[]
+
+  @@unique([class_id, month], map: "logbooks_one_per_month")
+  @@index([status])
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model payment_methods {
+  code        String      @id
+  label_en    String
+  label_id    String
+  sort_order  Int         @default(0)
+  tone        String      @default("neutral")
+  is_enabled  Boolean     @default(true)
+  invoices    invoices[]
+  badge_tones badge_tones @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model profiles {
+  id                                       String            @id @db.Uuid
+  full_name                                String
+  email                                    String            @unique
+  role                                     String
+  preferred_locale                         String?
+  created_at                               DateTime          @default(now()) @db.Timestamptz(6)
+  app_settings                             app_settings[]
+  audit_log                                audit_log[]
+  class_rates                              class_rates[]
+  classes                                  classes[]
+  enrollments                              enrollments[]
+  hour_ledger                              hour_ledger[]
+  invoices_invoices_paid_byToprofiles      invoices[]        @relation("invoices_paid_byToprofiles")
+  invoices_invoices_student_idToprofiles   invoices[]        @relation("invoices_student_idToprofiles")
+  lessons_lessons_created_byToprofiles     lessons[]         @relation("lessons_created_byToprofiles")
+  lessons_lessons_tutor_idToprofiles       lessons[]         @relation("lessons_tutor_idToprofiles")
+  logbook_entries                          logbook_entries[]
+  logbook_reviews                          logbook_reviews[]
+  logbooks_logbooks_approved_byToprofiles  logbooks[]        @relation("logbooks_approved_byToprofiles")
+  logbooks_logbooks_submitted_byToprofiles logbooks[]        @relation("logbooks_submitted_byToprofiles")
+  users                                    users             @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  locales                                  locales?          @relation(fields: [preferred_locale], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  roles                                    roles             @relation(fields: [role], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  tutor_earnings                           tutor_earnings[]
+
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model review_actions {
+  code            String            @id
+  label_en        String
+  label_id        String
+  sort_order      Int               @default(0)
+  tone            String            @default("neutral")
+  logbook_reviews logbook_reviews[]
+  badge_tones     badge_tones       @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model roles {
+  code        String      @id
+  label_en    String
+  label_id    String
+  sort_order  Int         @default(0)
+  tone        String      @default("neutral")
+  profiles    profiles[]
+  badge_tones badge_tones @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model setting_value_types {
+  code         String         @id
+  app_settings app_settings[]
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tutor_earnings {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lesson_id   String   @unique(map: "tutor_earnings_once") @db.Uuid
+  logbook_id  String   @db.Uuid
+  tutor_id    String   @db.Uuid
+  class_id    String   @db.Uuid
+  minutes     Int
+  rate        BigInt
+  amount      BigInt
+  approved_at DateTime @default(now()) @db.Timestamptz(6)
+  classes     classes  @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  lessons     lessons  @relation(fields: [lesson_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  logbooks    logbooks @relation(fields: [logbook_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profiles    profiles @relation(fields: [tutor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([class_id], map: "tutor_earnings_class_idx")
+  @@index([logbook_id], map: "tutor_earnings_logbook_idx")
+  @@index([tutor_id, approved_at], map: "tutor_earnings_tutor_idx")
+  @@schema("app")
+}
+
+model identities {
+  id              String    @id @db.Uuid
+  user_id         String?   @db.Uuid
+  provider_id     String?
+  identity_data   Json?
+  provider        String?
+  last_sign_in_at DateTime? @db.Timestamptz(6)
+  created_at      DateTime? @db.Timestamptz(6)
+  updated_at      DateTime? @db.Timestamptz(6)
+  users           users?    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([provider_id, provider])
+  @@schema("auth")
+}
+
+model users {
+  instance_id                String?      @db.Uuid
+  id                         String       @id @db.Uuid
+  aud                        String?
+  role                       String?
+  email                      String?
+  encrypted_password         String?
+  email_confirmed_at         DateTime?    @db.Timestamptz(6)
+  raw_app_meta_data          Json?
+  raw_user_meta_data         Json?
+  created_at                 DateTime?    @db.Timestamptz(6)
+  updated_at                 DateTime?    @db.Timestamptz(6)
+  confirmation_token         String?
+  recovery_token             String?
+  email_change               String?
+  email_change_token_new     String?
+  email_change_token_current String?
+  phone_change               String?
+  phone_change_token         String?
+  reauthentication_token     String?
+  is_sso_user                Boolean?     @default(false)
+  banned_until               DateTime?    @db.Timestamptz(6)
+  profiles                   profiles?
+  identities                 identities[]
+
+  @@schema("auth")
+}
