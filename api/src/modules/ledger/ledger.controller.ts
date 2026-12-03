@@ -1,0 +1,23 @@
+import type { Request, Response } from 'express';
+import { BaseController } from '../../core/http/BaseController.js';
+import type { LedgerService } from './ledger.service.js';
+import type { ClassLedgerDto, ListStudentsDto, StudentIdDto } from './ledger.dto.js';
+
+export class LedgerController extends BaseController {
+  constructor(private readonly ledger: LedgerService) {
+    super();
+  }
+
+  students = async (req: Request, res: Response) => {
+    this.ok(res, await this.ledger.students(this.dto<ListStudentsDto>(req).query));
+  };
+
+  student = async (req: Request, res: Response) => {
+    this.ok(res, await this.ledger.student(this.dto<StudentIdDto>(req).params.id));
+  };
+
+  classLedger = async (req: Request, res: Response) => {
+    const { params, query } = this.dto<ClassLedgerDto>(req);
+    this.ok(res, await this.ledger.classLedger(this.user(req), params.classId, query));
+  };
+}
