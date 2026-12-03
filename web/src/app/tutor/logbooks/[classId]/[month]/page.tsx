@@ -12,6 +12,7 @@ import { ApiError } from '@/lib/api/ApiClient';
 import { formatMonth, isFuture, shiftMonth } from '@/lib/format/time';
 import { EntryForm } from './EntryForm';
 import { SubmitLogbook } from './SubmitLogbook';
+import { getFeatures } from '@/features/meta/meta.service';
 
 export default async function TutorLogbookPage({
   params,
@@ -26,6 +27,7 @@ export default async function TutorLogbookPage({
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
+  const features = await getFeatures();
   const latestReview = lb.reviews[0];
   const missingEnded = lb.submit.missing.filter((m) => m.ended).length;
   const missingUpcoming = lb.submit.missing.filter((m) => !m.ended).length;
@@ -71,7 +73,7 @@ export default async function TutorLogbookPage({
         </Card>
       ) : (
         <ol className="flex flex-col gap-4">
-          {lb.lessons.map(({ lesson, entry }) => {
+          {lb.lessons.map(({ lesson, entry, attendance }) => {
             const ended = !isFuture(lesson.endsAt);
             const note = latestReview?.entryNotes[lesson.id];
             return (
@@ -85,7 +87,12 @@ export default async function TutorLogbookPage({
                   </div>
                   {note && lb.status === 'changes_requested' && <Callout tone="danger">{note}</Callout>}
                   {ended ? (
-                    <EntryForm lessonId={lesson.id} entry={entry} readOnly={!lb.canEdit} />
+                    <EntryForm
+                      lessonId={lesson.id}
+                      entry={entry}
+                      readOnly={!lb.canEdit}
+                      roster={features.packages ? attendance : []}
+                    />
                   ) : (
                     <p className="text-sm text-muted">{t('afterEnd')}</p>
                   )}

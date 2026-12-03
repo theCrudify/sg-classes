@@ -6,10 +6,13 @@ import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { invoiceService } from '@/features/invoices/invoices.service';
 import { ClaimForm } from './ClaimForm';
+import { getFeatures } from '@/features/meta/meta.service';
+import { refundService } from '@/features/refunds/refunds.service';
 
 export default async function StudentInvoicesPage() {
   const t = await getTranslations('student.invoices');
-  const page = await (await invoiceService()).studentList();
+  const [page, features] = await Promise.all([(await invoiceService()).studentList(), getFeatures()]);
+  const refunds = features.refunds ? (await (await refundService()).studentList()).items : [];
   return (
     <>
       <PageHeader title={t('title')} />
@@ -62,6 +65,28 @@ export default async function StudentInvoicesPage() {
             </li>
           ))}
         </ul>
+      )}
+      {refunds.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-3 text-base font-semibold">{t('creditNotes')}</h2>
+          <ul className="flex flex-col gap-3">
+            {refunds.map((r) => (
+              <li key={r.id}>
+                <Card className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="num text-sm text-muted">{r.number}</p>
+                    <p className="font-semibold">{r.className}</p>
+                    <p className="text-sm">{t('refundLine', { hours: r.minutes / 60 })}</p>
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    <Money amount={r.amount} className="text-lg font-semibold" />
+                    <StatusBadge group="refund_statuses" code={r.status} />
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </>
   );

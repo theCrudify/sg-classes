@@ -8,6 +8,8 @@ import { Table, Td, Th, Tr } from '@/components/ui/Table';
 import { studentService } from '@/features/students/students.service';
 import { ApiError } from '@/lib/api/ApiClient';
 import { formatHours } from '@/lib/format/money';
+import { getFeatures } from '@/features/meta/meta.service';
+import { RefundButton } from './RefundButton';
 
 export default async function AdminStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -18,6 +20,7 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
+  const features = await getFeatures();
   return (
     <>
       <PageHeader title={s.fullName} />
@@ -29,6 +32,13 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
             <p className="num text-2xl font-semibold">
               {tc('hours', { hours: formatHours(e.balanceMinutes, locale) })}
             </p>
+            {features.refunds && e.balanceMinutes > 0 && (
+              <RefundButton
+                enrollmentId={e.enrollmentId}
+                className={e.className}
+                hoursLeft={e.balanceMinutes / 60}
+              />
+            )}
           </Card>
         ))}
       </div>

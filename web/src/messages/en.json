@@ -28,7 +28,8 @@
     "schedule": "Schedule",
     "earnings": "Earnings",
     "myClasses": "My classes",
-    "catalog": "Find a class"
+    "catalog": "Find a class",
+    "refunds": "Credit notes"
   },
   "login": {
     "title": "Sign in",
@@ -124,7 +125,14 @@
       "invoiceDue": "Invoice {number} due:",
       "payNow": "Pay now",
       "pendingInvoice": "Pay to start {className}:",
-      "dueBy": "due by"
+      "dueBy": "due by",
+      "topUp": "Top up",
+      "topUpTitle": "Top up your hours",
+      "topUpMessage": "Choose a package. You get an invoice at today's price; an automatic top-up not yet paid is replaced.",
+      "topUpConfirm": "Get invoice",
+      "topUpDone": "Top-up invoice ready.",
+      "choosePackage": "Package",
+      "packageOption": "{hours} hours · {price}"
     },
     "catalog": {
       "title": "Find a class",
@@ -137,7 +145,9 @@
       "confirmTitle": "Enroll in this class?",
       "confirmMessage": "You will get an invoice for {className}: {hours} hours, {amount}. Your seat is held for 48 hours while you pay.",
       "confirm": "Enroll and get invoice",
-      "done": "Enrolled. Your invoice is ready."
+      "done": "Enrolled. Your invoice is ready.",
+      "choosePackage": "Package",
+      "packageOption": "{hours} hours · {price}"
     },
     "invoices": {
       "title": "Invoices",
@@ -151,7 +161,9 @@
       "claim": "I've paid",
       "claimed": "Thanks. An admin will check your payment.",
       "claimedOn": "You told us you paid on",
-      "paidOn": "Paid on"
+      "paidOn": "Paid on",
+      "creditNotes": "Credit notes",
+      "refundLine": "{hours} h refunded"
     },
     "class": {
       "hours": "Hours",
@@ -169,7 +181,9 @@
       "noLedger": "No hours yet.",
       "when": "When",
       "what": "What",
-      "change": "Hours"
+      "change": "Hours",
+      "present": "Present",
+      "absent": "Absent"
     }
   },
   "logbook": {
@@ -179,7 +193,9 @@
     "recommendation": "Next steps",
     "save": "Save entry",
     "update": "Update entry",
-    "saved": "Entry saved."
+    "saved": "Entry saved.",
+    "attendance": "Attendance",
+    "attendanceHint": "Untick a student who was absent. Attendance is shown to them and the admin; it does not change hours charged."
   },
   "admin": {
     "classes": {
@@ -383,6 +399,35 @@
       "changed": "Last changed",
       "save": "Save",
       "saved": "Setting saved. It applies within a minute."
+    },
+    "packages": {
+      "title": "Packages",
+      "option": "{hours} h",
+      "hours": "Hours",
+      "add": "Offer package",
+      "attendance": "Attendance",
+      "noAttendance": "No ended lessons yet."
+    },
+    "refunds": {
+      "title": "Credit notes",
+      "empty": "No credit notes yet. Refund unused hours from a student's page.",
+      "number": "Credit note",
+      "student": "Student",
+      "hours": "Hours",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Actions",
+      "reason": "Reason",
+      "reference": "Transfer reference",
+      "refund": "Refund hours",
+      "refundTitle": "Refund unused hours of {className}",
+      "refundMessage": "{hours} h left. The credit note is priced at the latest package's rate and the hours leave the balance at once.",
+      "issue": "Issue credit note",
+      "issued": "Credit note issued.",
+      "markPaid": "Mark as paid out",
+      "markPaidTitle": "Mark this refund as paid out?",
+      "markPaidMessage": "{number} for {amount} is recorded as transferred to the student.",
+      "paidDone": "Refund marked as paid out."
     }
   },
   "tutor": {

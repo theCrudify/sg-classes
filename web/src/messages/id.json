@@ -28,7 +28,8 @@
     "schedule": "Jadwal",
     "earnings": "Honor",
     "myClasses": "Kelas saya",
-    "catalog": "Cari kelas"
+    "catalog": "Cari kelas",
+    "refunds": "Nota kredit"
   },
   "login": {
     "title": "Masuk",
@@ -124,7 +125,14 @@
       "invoiceDue": "Tagihan {number} jatuh tempo:",
       "payNow": "Bayar sekarang",
       "pendingInvoice": "Bayar untuk mulai {className}:",
-      "dueBy": "paling lambat"
+      "dueBy": "paling lambat",
+      "topUp": "Isi ulang",
+      "topUpTitle": "Isi ulang jam",
+      "topUpMessage": "Pilih paket. Tagihan dibuat dengan harga hari ini; isi ulang otomatis yang belum dibayar akan diganti.",
+      "topUpConfirm": "Buat tagihan",
+      "topUpDone": "Tagihan isi ulang sudah tersedia.",
+      "choosePackage": "Paket",
+      "packageOption": "{hours} jam · {price}"
     },
     "catalog": {
       "title": "Cari kelas",
@@ -137,7 +145,9 @@
       "confirmTitle": "Daftar ke kelas ini?",
       "confirmMessage": "Anda akan menerima tagihan untuk {className}: {hours} jam, {amount}. Kursi Anda ditahan 48 jam selama menunggu pembayaran.",
       "confirm": "Daftar dan buat tagihan",
-      "done": "Berhasil mendaftar. Tagihan Anda sudah tersedia."
+      "done": "Berhasil mendaftar. Tagihan Anda sudah tersedia.",
+      "choosePackage": "Paket",
+      "packageOption": "{hours} jam · {price}"
     },
     "invoices": {
       "title": "Tagihan",
@@ -151,7 +161,9 @@
       "claim": "Sudah bayar",
       "claimed": "Terima kasih. Admin akan memeriksa pembayaran Anda.",
       "claimedOn": "Anda melapor sudah bayar pada",
-      "paidOn": "Lunas pada"
+      "paidOn": "Lunas pada",
+      "creditNotes": "Nota kredit",
+      "refundLine": "{hours} jam direfund"
     },
     "class": {
       "hours": "Jam",
@@ -169,7 +181,9 @@
       "noLedger": "Belum ada jam.",
       "when": "Waktu",
       "what": "Keterangan",
-      "change": "Jam"
+      "change": "Jam",
+      "present": "Hadir",
+      "absent": "Tidak hadir"
     }
   },
   "logbook": {
@@ -179,7 +193,9 @@
     "recommendation": "Langkah berikutnya",
     "save": "Simpan catatan",
     "update": "Perbarui catatan",
-    "saved": "Catatan tersimpan."
+    "saved": "Catatan tersimpan.",
+    "attendance": "Kehadiran",
+    "attendanceHint": "Hapus centang siswa yang tidak hadir. Kehadiran terlihat oleh siswa dan admin; jam yang dipotong tidak berubah."
   },
   "admin": {
     "classes": {
@@ -383,6 +399,35 @@
       "changed": "Terakhir diubah",
       "save": "Simpan",
       "saved": "Tersimpan. Berlaku dalam satu menit."
+    },
+    "packages": {
+      "title": "Paket",
+      "option": "{hours} jam",
+      "hours": "Jam",
+      "add": "Tambah paket",
+      "attendance": "Kehadiran",
+      "noAttendance": "Belum ada pertemuan yang selesai."
+    },
+    "refunds": {
+      "title": "Nota kredit",
+      "empty": "Belum ada nota kredit. Refund jam yang belum terpakai dari halaman siswa.",
+      "number": "Nota kredit",
+      "student": "Siswa",
+      "hours": "Jam",
+      "amount": "Jumlah",
+      "status": "Status",
+      "actions": "Aksi",
+      "reason": "Alasan",
+      "reference": "Referensi transfer",
+      "refund": "Refund jam",
+      "refundTitle": "Refund jam {className} yang belum terpakai",
+      "refundMessage": "Sisa {hours} jam. Nota kredit dihitung dengan tarif paket terakhir dan jam langsung dikurangi dari saldo.",
+      "issue": "Terbitkan nota kredit",
+      "issued": "Nota kredit diterbitkan.",
+      "markPaid": "Tandai sudah dibayarkan",
+      "markPaidTitle": "Tandai refund ini sudah dibayarkan?",
+      "markPaidMessage": "{number} senilai {amount} dicatat sudah ditransfer ke siswa.",
+      "paidDone": "Refund ditandai sudah dibayarkan."
     }
   },
   "tutor": {

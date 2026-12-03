@@ -36,6 +36,22 @@ export class ClassService {
       this.api.http.POST('/admin/classes/{id}/preview-change', { params: { path: { id } }, body }),
     );
   }
+  packages(id: string) {
+    return ApiClient.unwrap(this.api.http.GET('/admin/classes/{id}/packages', { params: { path: { id } } }));
+  }
+  upsertPackage(id: string, hours: number, isActive: boolean) {
+    return ApiClient.unwrap(
+      this.api.http.POST('/admin/classes/{id}/packages', {
+        params: { path: { id } },
+        body: { hours, isActive },
+      }),
+    );
+  }
+  attendance(id: string) {
+    return ApiClient.unwrap(
+      this.api.http.GET('/admin/classes/{id}/attendance', { params: { path: { id } } }),
+    );
+  }
   update(id: string, body: ClassPatch) {
     return ApiClient.unwrap(this.api.http.PATCH('/admin/classes/{id}', { params: { path: { id } }, body }));
   }

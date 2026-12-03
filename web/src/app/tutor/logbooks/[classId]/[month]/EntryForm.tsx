@@ -9,16 +9,22 @@ import type { ActionResult } from '@/lib/api/errors';
 import { saveEntryAction } from '@/features/logbooks/logbooks.actions';
 
 type Entry = { topic: string; activities: string; observation: string; recommendation: string } | null;
+type Mark = { enrollmentId: string; studentName: string; present: boolean | null };
 
-/** Four required fields, one entry per ended lesson; a second save updates the same entry. */
+/**
+ * Four required fields, one entry per ended lesson; a second save updates the same entry.
+ * Attendance checkboxes are saved with the entry and never change what students are charged.
+ */
 export function EntryForm({
   lessonId,
   entry,
   readOnly,
+  roster,
 }: {
   lessonId: string;
   entry: Entry;
   readOnly: boolean;
+  roster: Mark[];
 }) {
   const t = useTranslations('logbook');
   const tv = useTranslations('validation');
@@ -47,6 +53,25 @@ export function EntryForm({
           />
         </Field>
       ))}
+      {roster.length > 0 && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-sm font-medium">{t('attendance')}</legend>
+          {roster.map((m) => (
+            <label key={m.enrollmentId} className="flex items-center gap-2 text-sm">
+              <input type="hidden" name={`roster:${m.enrollmentId}`} value="1" />
+              <input
+                type="checkbox"
+                name={`present:${m.enrollmentId}`}
+                defaultChecked={m.present !== false}
+                disabled={readOnly}
+                className="h-4 w-4 accent-navy"
+              />
+              {m.studentName}
+            </label>
+          ))}
+          <p className="text-xs text-muted">{t('attendanceHint')}</p>
+        </fieldset>
+      )}
       {err && !err.fieldErrors && <FormError error={err} />}
       {!readOnly && (
         <div>

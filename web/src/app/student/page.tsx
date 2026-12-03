@@ -10,14 +10,17 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { enrollmentService } from '@/features/enrollments/enrollments.service';
 import { invoiceService } from '@/features/invoices/invoices.service';
 import { formatHours } from '@/lib/format/money';
+import { getFeatures } from '@/features/meta/meta.service';
+import { TopUpButton } from './TopUpButton';
 
 export default async function StudentHome() {
   const t = await getTranslations('student.home');
   const tc = await getTranslations('common');
   const locale = await getLocale();
-  const [classes, invoices] = await Promise.all([
+  const [classes, invoices, features] = await Promise.all([
     (await enrollmentService()).myClasses(),
     (await invoiceService()).studentList(),
+    getFeatures(),
   ]);
   const unpaid = invoices.items.filter(
     (i) => i.status === 'unpaid' && !classes.some((c) => c.openInvoice?.id === i.id),
@@ -90,6 +93,14 @@ export default async function StudentHome() {
               {c.lowBalance && (
                 <Callout tone="danger">{c.balanceMinutes === 0 ? t('outOfHours') : t('lowBalance')}</Callout>
               )}
+              {features.packages &&
+                c.packages.length > 0 &&
+                (!c.openInvoice || c.openInvoice.kind === 'top_up') && (
+                  <TopUpButton
+                    enrollmentId={c.enrollmentId}
+                    packages={c.packages.filter((p) => p.isActive)}
+                  />
+                )}
               {c.openInvoice && (
                 <p className="text-sm">
                   {t('invoiceDue', { number: c.openInvoice.number })} <Money amount={c.openInvoice.amount} />{' '}

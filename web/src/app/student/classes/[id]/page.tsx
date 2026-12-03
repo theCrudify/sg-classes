@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Callout, Card, CardTitle } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { HoursBar } from '@/components/ui/HoursBar';
 import { EmptyState, PageHeader } from '@/components/ui/States';
@@ -107,6 +108,11 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
                 <li key={l.id} className="flex flex-wrap items-center gap-2">
                   <DateTimeWIB iso={l.startsAt} endIso={l.endsAt} />
                   {l.status !== 'scheduled' && <StatusBadge group="lesson_statuses" code={l.status} />}
+                  {l.attended !== null && (
+                    <Badge tone={l.attended ? 'success' : 'danger'}>
+                      {l.attended ? t('present') : t('absent')}
+                    </Badge>
+                  )}
                 </li>
               ))}
             </ul>

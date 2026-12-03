@@ -32,6 +32,20 @@ export async function updateClassAction(id: string, form: FormData): Promise<Act
   }, ['/admin/classes', `/admin/classes/${id}`]);
 }
 
+/** I1: offer or withdraw a package size. */
+export async function upsertPackageAction(
+  id: string,
+  _prev: ActionResult | null,
+  form: FormData,
+): Promise<ActionResult> {
+  const hours = Number(form.get('hours'));
+  if (!Number.isInteger(hours) || hours < 1 || hours > 200)
+    return { ok: false, error: { code: 'VALIDATION_FAILED', fieldErrors: { hours: ['positive'] } } };
+  return runAction(async () => {
+    await (await classService()).upsertPackage(id, hours, form.get('isActive') !== 'false');
+  }, [`/admin/classes/${id}`, '/student/catalog']);
+}
+
 export async function archiveClassAction(
   id: string,
   _prev: ActionResult | null,
