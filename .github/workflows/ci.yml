@@ -64,7 +64,18 @@ jobs:
         run: |
           if npm run -w api | grep -q 'openapi:export'; then npm run openapi:export -w api; fi
           if npm run -w api | grep -q 'gen:codes'; then npm run gen:codes -w api; fi
-          git diff --exit-code -- api/openapi.json api/src/core/codes.generated.ts
+          npm run db:pull -w api
+          git diff --exit-code -- api/openapi.json api/src/core/codes.generated.ts api/prisma/schema.prisma
+      - name: Upload regenerated files when stale
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regenerated
+          path: |
+            api/prisma/schema.prisma
+            api/openapi.json
+            api/src/core/codes.generated.ts
+          if-no-files-found: ignore
 
   web:
     needs: changes

@@ -1,40 +1,36 @@
-import pg from 'pg';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../../generated/prisma/client.js';
 
-export type Queryable = Pick<pg.PoolClient, 'query'>;
+/** A Prisma client or the transaction client handed to Database.transaction callbacks. */
+export type Tx = Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$extends'>;
 
-/** Wraps the pg Pool. Repositories receive a Queryable so they work inside or outside a transaction. */
+/**
+ * Owns the one Prisma client per process. The pg driver adapter keeps queries on unnamed
+ * statements, which Supabase's transaction pooler (port 6543) requires.
+ */
 export class Database {
-  readonly pool: pg.Pool;
+  readonly client: PrismaClient;
 
   constructor(connectionString: string, max: number) {
     const local = /localhost|127\.0\.0\.1/.test(connectionString);
-    this.pool = new pg.Pool({
+    const adapter = new PrismaPg({
       connectionString,
       max,
       ssl: local ? undefined : { rejectUnauthorized: false },
     });
+    this.client = new PrismaClient({ adapter });
   }
 
   async ping(): Promise<void> {
-    await this.pool.query('select 1');
+    await this.client.$queryRaw`select 1`;
   }
 
-  async transaction<T>(fn: (client: Queryable) => Promise<T>): Promise<T> {
-    const client = await this.pool.connect();
-    try {
-      await client.query('begin');
-      const result = await fn(client);
-      await client.query('commit');
-      return result;
-    } catch (err) {
-      await client.query('rollback').catch(() => undefined);
-      throw err;
-    } finally {
-      client.release();
-    }
+  /** Runs fn in one short transaction; repositories receive the transaction client. */
+  transaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+    return this.client.$transaction((tx) => fn(tx));
   }
 
   async close(): Promise<void> {
-    await this.pool.end();
+    await this.client.$disconnect();
   }
 }

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
@@ -15,10 +15,15 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run test",
     "seed:demo": "node scripts/run-sql.mjs ../supabase/seeds/demo.sql",
-    "seed:demo:reset": "node scripts/run-sql.mjs ../supabase/seeds/demo-reset.sql"
+    "seed:demo:reset": "node scripts/run-sql.mjs ../supabase/seeds/demo-reset.sql",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:pull": "prisma db pull && prisma generate"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
@@ -40,6 +45,7 @@
     "globals": "^17.15.0",
     "pino-pretty": "^13.2.0",
     "prettier": "^3.10.2",
+    "prisma": "^7.10.1",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
