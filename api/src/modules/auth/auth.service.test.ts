@@ -24,6 +24,8 @@ const ayu: ProfileRow = {
   full_name: 'Ayu Lestari',
   role: 'tutor',
   preferred_locale: null,
+  is_active: true,
+  must_change_password: false,
 };
 
 function setup() {

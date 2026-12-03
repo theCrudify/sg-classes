@@ -3,7 +3,7 @@
 import { parseForm, runAction } from '@/features/shared/action';
 import type { ActionResult } from '@/lib/api/errors';
 import { lessonService } from './lessons.service';
-import { LessonReasonSchema, ScheduleSchema } from './lessons.schema';
+import { ChangeSchema, LessonReasonSchema, ScheduleSchema } from './lessons.schema';
 
 const fields = (form: FormData) => Object.fromEntries(form.entries());
 
@@ -40,4 +40,26 @@ export async function adminVoidAction(_prev: ActionResult | null, form: FormData
   return runAction(async () => {
     await (await lessonService()).adminVoid(p.data.id, p.data.reason);
   }, ['/admin/classes', '/admin/students', '/admin']);
+}
+
+export async function rescheduleAction(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const p = parseForm(ChangeSchema, fields(form));
+  if (!p.ok) return p.result;
+  return runAction(async () => {
+    await (await lessonService()).reschedule(p.data.id, p.data.startsAt, p.data.endsAt);
+  }, ['/tutor', '/tutor/schedule']);
+}
+
+/** Admin: reschedule, or hand one lesson to a substitute tutor (D2). */
+export async function adminChangeLessonAction(
+  _prev: ActionResult | null,
+  form: FormData,
+): Promise<ActionResult> {
+  const p = parseForm(ChangeSchema, fields(form));
+  if (!p.ok) return p.result;
+  return runAction(async () => {
+    await (
+      await lessonService()
+    ).adminChange(p.data.id, { startsAt: p.data.startsAt, endsAt: p.data.endsAt, tutorId: p.data.tutorId });
+  }, ['/admin/classes']);
 }

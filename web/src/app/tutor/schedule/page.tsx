@@ -4,9 +4,10 @@ import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Table, Td, Th, Tr } from '@/components/ui/Table';
-import { tutorCancelAction } from '@/features/lessons/lessons.actions';
+import { rescheduleAction, tutorCancelAction } from '@/features/lessons/lessons.actions';
 import { lessonService } from '@/features/lessons/lessons.service';
-import { formatRange, isFuture, monthStartIso } from '@/lib/format/time';
+import { formatRange, isFuture, isoToWibLocal, monthStartIso } from '@/lib/format/time';
+import { RescheduleLesson } from './RescheduleLesson';
 import { CancelLesson } from './CancelLesson';
 import { ScheduleForm } from './ScheduleForm';
 
@@ -54,11 +55,20 @@ export default async function TutorSchedulePage() {
                 </Td>
                 <Td>
                   {l.status === 'scheduled' && isFuture(l.startsAt) && (
-                    <CancelLesson
-                      id={l.id}
-                      when={formatRange(l.startsAt, l.endsAt, locale)}
-                      action={tutorCancelAction}
-                    />
+                    <div className="flex flex-wrap gap-2">
+                      <RescheduleLesson
+                        id={l.id}
+                        when={formatRange(l.startsAt, l.endsAt, locale)}
+                        startsAt={isoToWibLocal(l.startsAt)}
+                        endsAt={isoToWibLocal(l.endsAt)}
+                        action={rescheduleAction}
+                      />
+                      <CancelLesson
+                        id={l.id}
+                        when={formatRange(l.startsAt, l.endsAt, locale)}
+                        action={tutorCancelAction}
+                      />
+                    </div>
                   )}
                 </Td>
               </Tr>

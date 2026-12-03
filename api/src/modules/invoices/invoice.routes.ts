@@ -6,6 +6,7 @@ import {
   AdminInvoice,
   AdminInvoicePage,
   ClaimRequest,
+  CreditBalance,
   ListAdminInvoicesRequest,
   ListStudentInvoicesRequest,
   MarkPaidRequest,
@@ -77,8 +78,17 @@ registry.registerPath({
   },
 });
 
+registry.registerPath({
+  method: 'get',
+  path: '/student/credit',
+  tags: ['Student'],
+  summary: 'Account credit available for the next invoice',
+  responses: { 200: { description: 'Balance', ...json(CreditBalance) }, ...errorResponses('FORBIDDEN') },
+});
+
 export function invoiceRoutes(r: RoleRouters, c: InvoiceController): void {
   r.student.get('/invoices', validate(ListStudentInvoicesRequest), c.studentList);
+  r.student.get('/credit', c.credit);
   r.student.post('/invoices/:id/claim', validate(ClaimRequest), c.claim);
   r.admin.get('/invoices', validate(ListAdminInvoicesRequest), c.adminList);
   r.admin.post('/invoices/:id/mark-paid', validate(MarkPaidRequest), c.markPaid);

@@ -15,9 +15,17 @@ export class RefundService {
   studentList() {
     return ApiClient.unwrap(this.api.http.GET('/student/refunds', { params: { query: { limit: 50 } } }));
   }
-  create(enrollmentId: string, minutes: number, reason: string) {
+  create(enrollmentId: string, minutes: number, reason: string, asCredit: boolean) {
     return ApiClient.unwrap(
       this.api.http.POST('/admin/enrollments/{id}/refunds', {
+        params: { path: { id: enrollmentId } },
+        body: { minutes, reason, asCredit },
+      }),
+    );
+  }
+  adjust(enrollmentId: string, minutes: number, reason: string) {
+    return ApiClient.unwrap(
+      this.api.http.POST('/admin/enrollments/{id}/adjustments', {
         params: { path: { id: enrollmentId } },
         body: { minutes, reason },
       }),

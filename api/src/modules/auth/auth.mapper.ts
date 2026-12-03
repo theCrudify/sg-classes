@@ -9,6 +9,7 @@ export function toAuthUser(row: ProfileRow): AuthUser {
     fullName: row.full_name,
     role: row.role,
     preferredLocale: row.preferred_locale,
+    mustChangePassword: row.must_change_password,
   };
 }
 
@@ -20,5 +21,6 @@ export function toMeDto(user: AuthUser): MeResponseDto {
     fullName: user.fullName,
     role: user.role,
     preferredLocale: user.preferredLocale,
+    mustChangePassword: user.mustChangePassword ?? false,
   };
 }

@@ -67,7 +67,12 @@ export default async function AdminInvoicesPage({
             {page.items.map((i) => (
               <Tr key={i.id}>
                 <Td>
-                  <span className="num">{i.number}</span>
+                  <a
+                    href={`/files/documents/invoice/${i.id}`}
+                    className="num underline-offset-4 hover:underline"
+                  >
+                    {i.number}
+                  </a>
                   <br />
                   <StatusBadge group="invoice_kinds" code={i.kind} />
                 </Td>

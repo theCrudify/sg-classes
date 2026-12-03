@@ -15,6 +15,9 @@ export class InvoiceService {
       this.api.http.GET('/student/invoices', { params: { query: { limit: 50, cursor } } }),
     );
   }
+  async credit(): Promise<number> {
+    return (await ApiClient.unwrap(this.api.http.GET('/student/credit'))).balance;
+  }
   claim(id: string, reference: string) {
     return ApiClient.unwrap(
       this.api.http.POST('/student/invoices/{id}/claim', { params: { path: { id } }, body: { reference } }),

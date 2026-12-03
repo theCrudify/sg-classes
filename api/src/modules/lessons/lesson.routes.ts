@@ -3,7 +3,9 @@ import { errorResponses, registry } from '../../core/openapi/registry.js';
 import type { RoleRouters } from '../../core/http/RoleRouters.js';
 import type { LessonController } from './lesson.controller.js';
 import {
+  AdminLessonChangeRequest,
   LessonReasonRequest,
+  RescheduleRequest,
   ListAdminLessonsRequest,
   ListTutorLessonsRequest,
   ScheduleLessonRequest,
@@ -74,10 +76,49 @@ registry.registerPath({
   },
 });
 
+registry.registerPath({
+  method: 'patch',
+  path: '/tutor/lessons/{id}',
+  tags: ['Tutor'],
+  summary: 'Reschedule before start',
+  request: { params: RescheduleRequest.params, body: json(RescheduleRequest.body) },
+  responses: {
+    200: { description: 'Lesson', ...json(StaffLesson) },
+    ...errorResponses(
+      'FORBIDDEN',
+      'NOT_FOUND',
+      'LESSON_OVERLAP',
+      'LESSON_ALREADY_STARTED',
+      'LOGBOOK_LOCKED',
+      'INVALID_LESSON_TIME',
+    ),
+  },
+});
+registry.registerPath({
+  method: 'patch',
+  path: '/admin/lessons/{id}',
+  tags: ['Admin'],
+  summary: 'Reschedule, or assign a substitute tutor to one lesson',
+  request: { params: AdminLessonChangeRequest.params, body: json(AdminLessonChangeRequest.body) },
+  responses: {
+    200: { description: 'Lesson', ...json(StaffLesson) },
+    ...errorResponses(
+      'FORBIDDEN',
+      'NOT_FOUND',
+      'LESSON_OVERLAP',
+      'LESSON_ALREADY_STARTED',
+      'LOGBOOK_LOCKED',
+      'INVALID_LESSON_TIME',
+    ),
+  },
+});
+
 export function lessonRoutes(r: RoleRouters, c: LessonController): void {
   r.tutor.get('/lessons', validate(ListTutorLessonsRequest), c.tutorList);
   r.tutor.post('/classes/:classId/lessons', validate(ScheduleLessonRequest), c.schedule);
   r.tutor.post('/lessons/:id/cancel', validate(LessonReasonRequest), c.cancel);
+  r.tutor.patch('/lessons/:id', validate(RescheduleRequest), c.reschedule);
+  r.admin.patch('/lessons/:id', validate(AdminLessonChangeRequest), c.adminChange);
   r.admin.get('/lessons', validate(ListAdminLessonsRequest), c.adminList);
   r.admin.post('/lessons/:id/cancel', validate(LessonReasonRequest), c.cancel);
   r.admin.post('/lessons/:id/void', validate(LessonReasonRequest), c.void);

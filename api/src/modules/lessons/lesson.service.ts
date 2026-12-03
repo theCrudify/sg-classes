@@ -1,6 +1,6 @@
 import { LESSON_STATUS, ROLE } from '../../core/codes.generated.js';
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
-import { ConflictError, NotFoundError } from '../../core/errors/AppError.js';
+import { AppError, ConflictError, NotFoundError, ValidationError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
 import { LessonPolicy } from '../../domain/LessonPolicy.js';
 import type { Clock } from '../../lib/clock.js';
@@ -108,6 +108,58 @@ export class LessonService {
           className: lesson.class_name,
           change: 'cancelled',
           when: wib(lesson.starts_at),
+        });
+      }
+    });
+    this.notifier?.flush();
+    return this.view(id);
+  }
+
+  /**
+   * D3 reschedule (tutor or admin) and D2 substitute (admin): before the lesson starts, under
+   * the same overlap and month-lock rules; enrolled students are told.
+   */
+  async change(
+    actor: AuthUser,
+    id: string,
+    patch: { startsAt?: Date; endsAt?: Date; tutorId?: string },
+  ): Promise<StaffLessonDto> {
+    await this.uow.run(async (repos) => {
+      const { lessons, classes, audit } = repos;
+      const lesson = await lessons.lock(id);
+      if (!lesson || !lesson.is_active || (actor.role !== ROLE.admin && lesson.tutor_id !== actor.id)) {
+        throw new NotFoundError('Lesson not found.');
+      }
+      const now = this.clock.now();
+      LessonPolicy.assertNotStarted(lesson, now);
+      const startsAt = patch.startsAt ?? lesson.starts_at;
+      const endsAt = patch.endsAt ?? lesson.ends_at;
+      if (endsAt <= startsAt)
+        throw new AppError('INVALID_LESSON_TIME', 'The end time must be after the start time.');
+      if (startsAt <= now)
+        throw new ConflictError('LESSON_ALREADY_STARTED', 'Move a lesson to a time that has not started.');
+      const tutorId = patch.tutorId ?? lesson.tutor_id;
+      if (tutorId !== lesson.tutor_id && !(await classes.isTutor(tutorId))) {
+        throw new ValidationError('Choose a tutor account.', {
+          fieldErrors: { 'body.tutorId': ['Choose a tutor account.'] },
+        });
+      }
+      await this.assertFree(lessons, tutorId, startsAt, endsAt, id);
+      await lessons.update(id, { starts_at: startsAt, ends_at: endsAt, tutor_id: tutorId });
+      await audit.record({
+        actorId: actor.id,
+        action: tutorId !== lesson.tutor_id ? 'lesson.substitute' : 'lesson.reschedule',
+        entity: 'lesson',
+        entityId: id,
+        before: { startsAt: lesson.starts_at, endsAt: lesson.ends_at, tutorId: lesson.tutor_id },
+        after: { startsAt, endsAt, tutorId },
+      });
+      const box = outbox(repos);
+      if (box) {
+        await this.notifier?.queue(box, 'lesson_changed', await box.classStudents(lesson.class_id), {
+          className: lesson.class_name,
+          change: tutorId !== lesson.tutor_id ? 'substitute' : 'rescheduled',
+          when: wib(startsAt),
         });
       }
     });

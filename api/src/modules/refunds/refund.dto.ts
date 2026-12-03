@@ -28,7 +28,14 @@ export type ListRefundsDto = RequestDto<typeof ListRefundsRequest>;
 export const CreateRefundRequest = {
   params: z.object({ id: z.uuid() }).strict(),
   body: z
-    .object({ minutes: z.number().int().min(15).max(24000), reason: z.string().trim().min(3).max(500) })
+    .object({
+      minutes: z.number().int().min(15).max(24000),
+      reason: z.string().trim().min(3).max(500),
+      asCredit: z
+        .boolean()
+        .default(false)
+        .describe('Keep as account credit for the next invoice instead of paying out'),
+    })
     .strict()
     .meta({ id: 'CreateRefundBody' }),
 };

@@ -7,4 +7,5 @@ export interface AuthUser {
   fullName: string;
   role: Role;
   preferredLocale: Locale | null;
+  mustChangePassword?: boolean;
 }

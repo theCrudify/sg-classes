@@ -14,6 +14,7 @@ import type { Clock } from '../../lib/clock.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
 import type { IEnrollmentRepository } from '../enrollments/enrollment.repository.js';
 import type { ILedgerRepository } from '../ledger/ledger.repository.js';
+import type { ICreditRepository } from '../ledger/credit.repository.js';
 import type { SettingsService } from '../settings/settings.service.js';
 import type { IInvoiceRepository, InvoiceRow } from './invoice.repository.js';
 import type {
@@ -28,6 +29,7 @@ export interface InvoiceRepos {
   invoices: IInvoiceRepository;
   enrollments: IEnrollmentRepository;
   ledger: ILedgerRepository;
+  credits: ICreditRepository;
   audit: IAuditRepository;
 }
 
@@ -72,6 +74,10 @@ export class InvoiceService {
         toAdminInvoiceDto,
       ),
     );
+  }
+
+  creditBalance(student: AuthUser): Promise<number> {
+    return this.uow.read(({ credits }) => credits.balance(student.id));
   }
 
   /** "I've paid": puts the invoice in the admin's verification queue; never changes status (D5). */
@@ -220,10 +226,18 @@ export class InvoiceService {
 
   async void(admin: AuthUser, id: string, reason: string): Promise<AdminInvoiceDto> {
     const now = this.clock.now();
-    await this.uow.run(async ({ invoices, enrollments, audit }) => {
+    await this.uow.run(async ({ invoices, enrollments, credits, audit }) => {
       const invoice = await requireInvoice(await invoices.lock(id));
       const status = InvoiceStateMachine.next(invoice.status, 'void');
       await invoices.update(id, { status, voided_at: now, void_reason: reason });
+      // Credit applied to a voided invoice goes back to the student's account.
+      if (invoice.credit_applied > 0n) {
+        await credits.insert({
+          studentId: invoice.student_id,
+          amount: invoice.credit_applied,
+          invoiceId: id,
+        });
+      }
       // Voiding the initial invoice of an unpaid enrollment releases the seat.
       const enrollment = await enrollments.lock(invoice.enrollment_id);
       if (invoice.kind === INVOICE_KIND.initial && enrollment?.status === ENROLLMENT_STATUS.pending) {

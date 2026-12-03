@@ -3,6 +3,7 @@ import { errorResponses, registry } from '../../core/openapi/registry.js';
 import type { RoleRouters } from '../../core/http/RoleRouters.js';
 import type { LedgerController } from './ledger.controller.js';
 import {
+  AdjustmentRequest,
   ClassLedgerRequest,
   LedgerPage,
   ListStudentsRequest,
@@ -44,8 +45,21 @@ registry.registerPath({
   },
 });
 
+registry.registerPath({
+  method: 'post',
+  path: '/admin/enrollments/{id}/adjustments',
+  tags: ['Admin'],
+  summary: 'Signed hour adjustment with a reason',
+  request: { params: AdjustmentRequest.params, body: json(AdjustmentRequest.body) },
+  responses: {
+    201: { description: 'Latest ledger rows', ...json(LedgerPage) },
+    ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
+  },
+});
+
 export function ledgerRoutes(r: RoleRouters, c: LedgerController): void {
   r.admin.get('/students', validate(ListStudentsRequest), c.students);
   r.admin.get('/students/:id', validate(StudentIdRequest), c.student);
+  r.admin.post('/enrollments/:id/adjustments', validate(AdjustmentRequest), c.adjust);
   r.student.get('/classes/:classId/ledger', validate(ClassLedgerRequest), c.classLedger);
 }

@@ -65,6 +65,22 @@ export const ScheduleLessonRequest = {
 };
 export type ScheduleLessonDto = RequestDto<typeof ScheduleLessonRequest>;
 
+export const RescheduleRequest = {
+  params: z.object({ id: z.uuid() }).strict(),
+  body: z.object({ startsAt: instant, endsAt: instant }).strict().meta({ id: 'RescheduleBody' }),
+};
+export type RescheduleDto = RequestDto<typeof RescheduleRequest>;
+
+export const AdminLessonChangeRequest = {
+  params: z.object({ id: z.uuid() }).strict(),
+  body: z
+    .object({ startsAt: instant.optional(), endsAt: instant.optional(), tutorId: z.uuid().optional() })
+    .strict()
+    .refine((b) => Object.keys(b).length > 0, { message: 'Nothing to change.' })
+    .meta({ id: 'AdminLessonChangeBody' }),
+};
+export type AdminLessonChangeDto = RequestDto<typeof AdminLessonChangeRequest>;
+
 export const LessonReasonRequest = {
   params: z.object({ id: z.uuid() }).strict(),
   body: z

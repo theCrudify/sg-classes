@@ -22,13 +22,19 @@ export class AuthService implements IProfileLookup {
     if (hit && hit.expiresAt > now) return hit.user;
 
     const row = await this.profiles.findById(userId);
-    if (!row) {
+    // A deactivated account can no longer use the API, even with a token issued earlier.
+    if (!row || !row.is_active) {
       this.cache.delete(userId);
       return null;
     }
     const user = toAuthUser(row);
     this.cache.set(userId, { user, expiresAt: now + PROFILE_TTL_MS });
     return user;
+  }
+
+  /** Forget a cached profile after its role, status or password flag changes. */
+  invalidate(userId: string): void {
+    this.cache.delete(userId);
   }
 
   async updateLocale(caller: AuthUser, locale: Locale): Promise<AuthUser> {

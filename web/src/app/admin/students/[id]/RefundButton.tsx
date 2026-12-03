@@ -42,6 +42,10 @@ export function RefundButton({
       <Field id={`rr-${enrollmentId}`} label={t('reason')}>
         <Textarea id={`rr-${enrollmentId}`} name="reason" required />
       </Field>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="asCredit" className="h-4 w-4 accent-navy" />
+        {t('asCredit')}
+      </label>
     </ConfirmDialog>
   );
 }

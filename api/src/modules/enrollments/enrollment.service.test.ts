@@ -61,6 +61,8 @@ function setup(opts: { taken?: number; live?: boolean; accepts?: boolean } = {})
         hours: i.hours,
         rate_snapshot: i.rate,
         amount: i.rate * BigInt(i.hours),
+        credit_applied: 0n,
+        amount_due: i.rate * BigInt(i.hours),
         status: 'unpaid',
         issued_at: now,
         due_at: i.dueAt,

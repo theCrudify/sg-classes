@@ -21,6 +21,10 @@ export class InvoiceController extends BaseController {
     );
   };
 
+  credit = async (req: Request, res: Response) => {
+    this.ok(res, { balance: await this.invoices.creditBalance(this.user(req)) });
+  };
+
   claim = async (req: Request, res: Response) => {
     const { params, body } = this.dto<ClaimDto>(req);
     this.ok(res, await this.invoices.claim(this.user(req), params.id, body.reference));

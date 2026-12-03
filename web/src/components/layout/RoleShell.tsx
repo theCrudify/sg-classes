@@ -29,6 +29,9 @@ export async function RoleShell({
           </span>
           <NotificationBell />
           <LanguageSwitcher />
+          <a href="/account/password" className="text-sm text-muted underline-offset-4 hover:underline">
+            {t('password')}
+          </a>
           <form action={logoutAction}>
             <button type="submit" className="text-sm text-muted underline-offset-4 hover:underline">
               {t('signOut')}

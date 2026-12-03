@@ -11,6 +11,7 @@ import { rp } from '../notifications/format.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
 import type { IEnrollmentRepository } from '../enrollments/enrollment.repository.js';
 import type { ILedgerRepository } from '../ledger/ledger.repository.js';
+import type { ICreditRepository } from '../ledger/credit.repository.js';
 import type { IRefundRepository } from './refund.repository.js';
 import type { RefundDto } from './refund.dto.js';
 import { toRefundDto } from './refund.mapper.js';
@@ -19,6 +20,7 @@ export interface RefundRepos {
   refunds: IRefundRepository;
   enrollments: IEnrollmentRepository;
   ledger: ILedgerRepository;
+  credits?: ICreditRepository;
   audit: IAuditRepository;
 }
 
@@ -46,7 +48,13 @@ export class RefundService {
    * I1 (B5 improvements 1): refund unused minutes at the latest paid package's rate, as a
    * credit note, with the ledger reversal in the same transaction. Balance 0 ends the enrollment.
    */
-  async refund(admin: AuthUser, enrollmentId: string, minutes: number, reason: string): Promise<RefundDto> {
+  async refund(
+    admin: AuthUser,
+    enrollmentId: string,
+    minutes: number,
+    reason: string,
+    asCredit = false,
+  ): Promise<RefundDto> {
     const now = this.clock.now();
     const id = await this.uow.run(async (repos) => {
       const { refunds, enrollments, ledger, audit } = repos;
@@ -82,6 +90,11 @@ export class RefundService {
         note: reason,
         createdBy: admin.id,
       });
+      if (asCredit && repos.credits) {
+        // Kept as account credit: applied automatically to the student's next invoice (I1).
+        await repos.credits.insert({ studentId: enrollment.student_id, amount: amount.toBigInt(), refundId });
+        await refunds.markPaid(refundId, REFUND_STATUS.paid, admin.id, 'ACCOUNT_CREDIT', now);
+      }
       if (balance - minutes === 0) {
         await enrollments.update(enrollmentId, {
           status: ENROLLMENT_STATUS.ended,

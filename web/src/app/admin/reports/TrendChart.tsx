@@ -13,6 +13,8 @@ import {
 } from 'recharts';
 import { formatRupiah } from '@/lib/format/money';
 
+const compact = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
+
 // Series colours are theme tokens (CSS variables), never raw hex (C1, C7).
 const COLORS = {
   revenue: 'var(--color-navy)',
@@ -35,7 +37,7 @@ export function TrendChart({
           <CartesianGrid stroke="var(--color-cloud)" vertical={false} />
           <XAxis dataKey="month" tick={{ fill: 'var(--color-muted)', fontSize: 12 }} />
           <YAxis
-            tickFormatter={(v: number) => `${Math.round(v / 1_000_000)} jt`}
+            tickFormatter={(v: number) => compact.format(v)}
             tick={{ fill: 'var(--color-muted)', fontSize: 12 }}
             width={48}
           />

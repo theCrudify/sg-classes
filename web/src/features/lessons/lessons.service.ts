@@ -27,6 +27,14 @@ export class LessonService {
       }),
     );
   }
+  reschedule(id: string, startsAt: string, endsAt: string) {
+    return ApiClient.unwrap(
+      this.api.http.PATCH('/tutor/lessons/{id}', { params: { path: { id } }, body: { startsAt, endsAt } }),
+    );
+  }
+  adminChange(id: string, body: { startsAt?: string; endsAt?: string; tutorId?: string }) {
+    return ApiClient.unwrap(this.api.http.PATCH('/admin/lessons/{id}', { params: { path: { id } }, body }));
+  }
   tutorCancel(id: string, reason: string) {
     return ApiClient.unwrap(
       this.api.http.POST('/tutor/lessons/{id}/cancel', { params: { path: { id } }, body: { reason } }),

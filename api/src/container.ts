@@ -46,6 +46,14 @@ import { PayoutController } from './modules/payouts/payout.controller.js';
 import { CostRepository } from './modules/costs/cost.repository.js';
 import { CostService } from './modules/costs/cost.service.js';
 import { CostController } from './modules/costs/cost.controller.js';
+import { CreditRepository } from './modules/ledger/credit.repository.js';
+import { DocumentRepository } from './modules/documents/document.repository.js';
+import { DocumentService } from './modules/documents/document.service.js';
+import { DocumentController } from './modules/documents/document.controller.js';
+import { UserRepository } from './modules/users/user.repository.js';
+import { UserService } from './modules/users/user.service.js';
+import { UserController } from './modules/users/user.controller.js';
+import { SupabaseAdmin } from './lib/SupabaseAdmin.js';
 import { EarningsRepository } from './modules/earnings/earnings.repository.js';
 import { EarningsService } from './modules/earnings/earnings.service.js';
 import { EarningsController } from './modules/earnings/earnings.controller.js';
@@ -70,6 +78,8 @@ function repositories(tx: Tx) {
     audit: new AuditRepository(tx),
     classes: new ClassRepository(tx),
     costs: new CostRepository(tx),
+    credits: new CreditRepository(tx),
+    documents: new DocumentRepository(tx),
     enrollments: new EnrollmentRepository(tx),
     invoices: new InvoiceRepository(tx),
     earnings: new EarningsRepository(tx),
@@ -83,6 +93,7 @@ function repositories(tx: Tx) {
     lessons: new LessonRepository(tx),
     settlement: new SettlementRepository(tx),
     settings: new SettingsRepository(tx),
+    users: new UserRepository(tx),
   };
 }
 
@@ -139,6 +150,10 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
       notifications: new NotificationController(notifications),
       payouts: new PayoutController(payouts),
       costs: new CostController(new CostService(uow)),
+      documents: new DocumentController(new DocumentService(uow)),
+      users: new UserController(
+        new UserService(uow, new SupabaseAdmin(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY), authService),
+      ),
       earnings: new EarningsController(earnings),
       logbooks: new LogbookController(logbooks),
       reports: new ReportController(reports),

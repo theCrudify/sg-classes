@@ -10,6 +10,7 @@ import { ApiError } from '@/lib/api/ApiClient';
 import { formatHours } from '@/lib/format/money';
 import { getFeatures } from '@/features/meta/meta.service';
 import { RefundButton } from './RefundButton';
+import { AdjustButton } from './AdjustButton';
 
 export default async function AdminStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -32,6 +33,7 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
             <p className="num text-2xl font-semibold">
               {tc('hours', { hours: formatHours(e.balanceMinutes, locale) })}
             </p>
+            <AdjustButton enrollmentId={e.enrollmentId} className={e.className} />
             {features.refunds && e.balanceMinutes > 0 && (
               <RefundButton
                 enrollmentId={e.enrollmentId}

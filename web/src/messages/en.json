@@ -13,7 +13,8 @@
     "hours": "{hours} h",
     "hoursLeft": "{hours} of {total} h left",
     "none": "—",
-    "wib": "WIB"
+    "wib": "WIB",
+    "password": "Password"
   },
   "nav": {
     "home": "Home",
@@ -32,7 +33,8 @@
     "refunds": "Credit notes",
     "payouts": "Payouts",
     "reports": "Reports",
-    "costs": "Costs"
+    "costs": "Costs",
+    "users": "Accounts"
   },
   "login": {
     "title": "Sign in",
@@ -49,7 +51,9 @@
     "tooShort": "Write a little more.",
     "invalid": "This value is not valid.",
     "endBeforeStart": "The end must be after the start.",
-    "positive": "Enter a number above zero."
+    "positive": "Enter a number above zero.",
+    "passwordRules": "Use at least 10 characters with letters and numbers.",
+    "passwordMismatch": "The two passwords do not match."
   },
   "errors": {
     "VALIDATION_FAILED": "Some fields need fixing.",
@@ -166,7 +170,13 @@
       "claimedOn": "You told us you paid on",
       "paidOn": "Paid on",
       "creditNotes": "Credit notes",
-      "refundLine": "{hours} h refunded"
+      "refundLine": "{hours} h refunded",
+      "creditBalance": "Account credit for your next invoice:",
+      "creditApplied": "Credit applied",
+      "amountDue": "to pay",
+      "downloadInvoice": "Invoice (PDF)",
+      "downloadReceipt": "Receipt (PDF)",
+      "downloadCreditNote": "PDF"
     },
     "class": {
       "hours": "Hours",
@@ -430,7 +440,8 @@
       "markPaid": "Mark as paid out",
       "markPaidTitle": "Mark this refund as paid out?",
       "markPaidMessage": "{number} for {amount} is recorded as transferred to the student.",
-      "paidDone": "Refund marked as paid out."
+      "paidDone": "Refund marked as paid out.",
+      "asCredit": "Keep as account credit for the student's next invoice instead of paying out"
     },
     "payouts": {
       "title": "Payouts",
@@ -483,6 +494,42 @@
       "perClass": "Per class, all time",
       "class": "Class",
       "help": "Forecast uses lessons already scheduled next month: tutor cost at each lesson's rate, revenue at each active student's package rate."
+    },
+    "adjust": {
+      "adjust": "Adjust hours",
+      "title": "Adjust hours of {className}",
+      "message": "A ledger row the student sees, with your reason. Use minus to remove hours.",
+      "hours": "Hours (+ or −)",
+      "hint": "Quarter hours, e.g. 1 or -0.5",
+      "reason": "Reason",
+      "confirm": "Post adjustment",
+      "done": "Hours adjusted."
+    },
+    "users": {
+      "title": "Accounts",
+      "help": "There is no sign-up. New accounts get a one-time password and must choose their own at first sign-in.",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "WhatsApp number",
+      "role": "Role",
+      "roles": {
+        "student": "Student",
+        "tutor": "Tutor"
+      },
+      "create": "Create account",
+      "created": "Account created. Give this one-time password to the person:",
+      "status": "Status",
+      "actions": "Actions",
+      "active": "Active",
+      "inactive": "Deactivated",
+      "mustChange": "Must change password",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "deactivateTitle": "Deactivate {name}?",
+      "deactivateMessage": "They can no longer sign in. Their invoices, lessons and logbooks stay.",
+      "reactivateTitle": "Reactivate {name}?",
+      "reactivateMessage": "They can sign in again with their password.",
+      "changed": "Account updated."
     }
   },
   "tutor": {
@@ -515,7 +562,14 @@
       "cancelTitle": "Cancel this lesson?",
       "cancelMessage": "{when} is cancelled. Students are not charged and no earnings are posted.",
       "cancelled": "Lesson cancelled.",
-      "reason": "Reason"
+      "reason": "Reason",
+      "reschedule": "Reschedule",
+      "change": "Reschedule or substitute",
+      "rescheduleTitle": "Move this lesson",
+      "rescheduleMessage": "{when}. Students are told about the new time. Times are in WIB.",
+      "save": "Save",
+      "rescheduled": "Lesson updated.",
+      "tutor": "Tutor (substitute for this lesson only)"
     },
     "class": {
       "logbook": "This month's logbook",
@@ -588,5 +642,13 @@
       "refund_issued": "Credit note {number} for {className}: {amount}.",
       "payout_paid": "Your {month} payout of {amount} was paid."
     }
+  },
+  "account": {
+    "title": "Change password",
+    "firstSignIn": "Welcome, {name}. Choose your own password to continue.",
+    "newPassword": "New password",
+    "rules": "At least 10 characters, with letters and numbers.",
+    "confirm": "Repeat new password",
+    "save": "Save password"
   }
 }
