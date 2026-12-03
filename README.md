@@ -6,7 +6,7 @@ Group class enrollment and billing for Star Generation: students prepay hour pac
 
 ## Try it live
 
-Not deployed yet (see [Deploy](#deploy)). Every account below works locally after `npm run setup`.
+Not deployed yet: the hosted Supabase project and the two Vercel projects are the first next step (see [Deploy](#deploy) and DECISIONS.md). Every account below works locally after `npm run setup`, and CI runs the whole app on every pull request.
 
 | Email                   | Password       | Role                    |
 | ----------------------- | -------------- | ----------------------- |
@@ -18,6 +18,18 @@ Not deployed yet (see [Deploy](#deploy)). Every account below works locally afte
 | `student.eka@sg.test`   | `StarGen#2026` | Student (Eka Wijaya)    |
 
 There is no sign-up; sign-ups are disabled at the provider.
+
+## What it does
+
+- **Students** enroll in a class (choosing a package size), get an invoice with a 48-hour seat hold, report a transfer, see hours left, upcoming lessons, attendance, approved logbooks, credit notes and account credit, and download invoices and receipts.
+- **Tutors** schedule, backfill, reschedule or cancel lessons in WIB, write one logbook entry per ended lesson with attendance, submit the month, and see every lesson's earning status, payouts and payslips.
+- **Admins** create classes with live unit economics, mark payments, revert or void them, review logbooks beside the exact earnings approval will post, refund unused hours, adjust hours, generate payouts, record overhead, and read margin, forecast and trends — in English or Bahasa Indonesia, with an audit log of every money and approval action.
+
+| Admin dashboard                                                  | Student home (375px, ID)                                  |
+| ---------------------------------------------------------------- | --------------------------------------------------------- |
+| ![Admin dashboard](docs/screenshots/admin-dashboard-1280-en.png) | ![Student home](docs/screenshots/student-home-375-id.png) |
+| **Tutor schedule**                                               | **Reports (ID)**                                          |
+| ![Tutor schedule](docs/screenshots/tutor-schedule-1280-en.png)   | ![Reports](docs/screenshots/admin-reports-1280-id.png)    |
 
 ## Run locally from a fresh clone
 
@@ -62,7 +74,9 @@ supabase test db       # pgTAP: constraints and triggers by direct SQL
 npm run e2e -w web     # Playwright happy path + screenshots (needs api and web running)
 ```
 
-The API's integration tests sign in with the seeded accounts through Supabase Auth and cover the Part E scenarios; a visibility test deep-scans every tutor and student response for forbidden money fields, and a query-count test proves lists stay constant from 1 to 50 rows.
+All 48 Part E scenarios are automated: 47 in `api/` (Vitest + supertest, signing in with the seeded accounts through Supabase Auth in CI) and scenario 28 in `web/`. A visibility test deep-scans every tutor and student response for forbidden money fields, a query-count test proves lists stay constant from 1 to 50 rows, 55 pgTAP tests attack the constraints and triggers by direct SQL, and the Playwright happy path runs the quick tour and screenshots each role's pages at 375px and 1280px in both languages.
+
+Optional notification channels: set `RESEND_API_KEY` and `EMAIL_FROM` (email) or `WHATSAPP_API_URL` and `WHATSAPP_API_KEY` (WhatsApp) in `api/.env`; without them those channels stay disabled and in-app notifications still work.
 
 ## Project structure
 

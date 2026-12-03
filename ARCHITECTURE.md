@@ -34,6 +34,13 @@ erDiagram
   logbooks ||--o{ logbook_reviews : reviewed_in
   lessons ||--o| tutor_earnings : "once, on approval"
   profiles ||--o{ audit_log : acts
+  classes ||--o{ class_packages : offers
+  lessons ||--o{ attendance : marks
+  enrollments ||--o{ refunds : "credit notes"
+  profiles ||--o{ account_credits : "credit ledger"
+  profiles ||--o{ tutor_payouts : "paid monthly"
+  classes ||--o{ class_costs : overhead
+  profiles ||--o{ notifications : outbox
 ```
 
 Statuses (`enrollment_statuses`, `invoice_statuses`, `lesson_statuses`, `logbook_statuses` …) are reference tables with behaviour flags (`is_live`, `is_open`, `is_active`, `tutor_can_edit`, `is_final` …), not ENUMs. Tunable numbers live in `app_settings`.
