@@ -35,14 +35,30 @@ export function TrendChart({
       <ResponsiveContainer>
         <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
           <CartesianGrid stroke="var(--color-cloud)" vertical={false} />
-          <XAxis dataKey="month" tick={{ fill: 'var(--color-muted)', fontSize: 12 }} />
+          <XAxis
+            dataKey="month"
+            axisLine={false}
+            tickLine={false}
+            tick={{ fill: 'var(--color-muted)', fontSize: 12 }}
+          />
           <YAxis
             tickFormatter={(v: number) => compact.format(v)}
             tick={{ fill: 'var(--color-muted)', fontSize: 12 }}
             width={48}
+            axisLine={false}
+            tickLine={false}
           />
-          <Tooltip formatter={(v) => formatRupiah(Number(v))} />
-          <Legend />
+          <Tooltip
+            formatter={(v) => formatRupiah(Number(v))}
+            cursor={{ fill: 'var(--color-canvas)' }}
+            contentStyle={{ borderRadius: 8, borderColor: 'var(--color-cloud)', fontSize: 13 }}
+          />
+          <Legend
+            iconType="circle"
+            iconSize={8}
+            wrapperStyle={{ fontSize: 13, paddingTop: 8 }}
+            formatter={(value: string) => <span className="text-navy">{value}</span>}
+          />
           <Bar dataKey="revenue" name={labels.revenue} fill={COLORS.revenue} radius={[3, 3, 0, 0]} />
           <Bar dataKey="tutorCost" name={labels.tutorCost} fill={COLORS.tutorCost} radius={[3, 3, 0, 0]} />
           <Bar dataKey="overhead" name={labels.overhead} fill={COLORS.overhead} radius={[3, 3, 0, 0]} />

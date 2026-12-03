@@ -14,7 +14,8 @@
     "hoursLeft": "Sisa {hours} dari {total} jam",
     "none": "—",
     "wib": "WIB",
-    "password": "Kata sandi"
+    "password": "Kata sandi",
+    "menu": "Menu"
   },
   "nav": {
     "home": "Beranda",
@@ -34,7 +35,15 @@
     "payouts": "Pembayaran honor",
     "reports": "Laporan",
     "costs": "Biaya",
-    "users": "Akun"
+    "users": "Akun",
+    "groups": {
+      "overview": "Ringkasan",
+      "teaching": "Pengajaran",
+      "money": "Keuangan",
+      "system": "Sistem",
+      "learning": "Belajar",
+      "work": "Pekerjaan"
+    }
   },
   "login": {
     "title": "Masuk",
@@ -43,7 +52,16 @@
     "password": "Kata sandi",
     "submit": "Masuk",
     "failed": "Email dan kata sandi tidak cocok dengan akun mana pun.",
-    "noSignup": "Akun dibuat oleh Star Generation. Tidak ada pendaftaran mandiri."
+    "noSignup": "Akun dibuat oleh Star Generation. Tidak ada pendaftaran mandiri.",
+    "heroTitle": "Kelas kelompok, tanpa",
+    "heroAccent": "spreadsheet.",
+    "heroBody": "Pendaftaran, tagihan, logbook dan honor tutor di satu tempat, untuk admin, tutor dan siswa.",
+    "point1Title": "Jam yang bisa dipercaya",
+    "point1Body": "Setiap jam yang dibeli dan dipakai tercatat, jadi tidak perlu bertanya sisa berapa.",
+    "point2Title": "Logbook yang bisa dibaca orang tua",
+    "point2Body": "Tutor menulis tiap pertemuan; admin menyetujui sebelum dibagikan.",
+    "point3Title": "Honor yang jelas",
+    "point3Body": "Tutor melihat setiap pertemuan yang akan dibayar, sebelum gajian."
   },
   "validation": {
     "required": "Kolom ini wajib diisi.",
@@ -139,7 +157,15 @@
       "topUpConfirm": "Buat tagihan",
       "topUpDone": "Tagihan isi ulang sudah tersedia.",
       "choosePackage": "Paket",
-      "packageOption": "{hours} jam · {price}"
+      "packageOption": "{hours} jam · {price}",
+      "hello": "Selamat datang kembali",
+      "greeting": "Halo, {name}",
+      "summaryHours": "Sisa jam",
+      "summaryDue": "Perlu dibayar",
+      "nothingDue": "Semua lunas",
+      "emptyHint": "Lihat kelas yang dibuka, pilih paket, dan tagihan langsung terbit.",
+      "hoursUnit": "jam paket",
+      "openClass": "Buka kelas"
     },
     "catalog": {
       "title": "Cari kelas",
@@ -154,7 +180,8 @@
       "confirm": "Daftar dan buat tagihan",
       "done": "Berhasil mendaftar. Tagihan Anda sudah tersedia.",
       "choosePackage": "Paket",
-      "packageOption": "{hours} jam · {price}"
+      "packageOption": "{hours} jam · {price}",
+      "subtitle": "Kelas yang masih ada kursi. Daftar untuk mendapat tagihan; kursi Anda ditahan 48 jam."
     },
     "invoices": {
       "title": "Tagihan",
@@ -340,7 +367,17 @@
       "earnedMargin": "Terpakai",
       "marginHelp": "Margin = tagihan lunas − honor tutor yang disetujui, sesuai brief. Margin terpakai hanya menghitung jam yang sudah dipakai, agar jam prabayar tidak dianggap untung.",
       "lowHoursTitle": "Sisa jam menipis",
-      "noneLow": "Tidak ada siswa yang hampir habis jam."
+      "noneLow": "Tidak ada siswa yang hampir habis jam.",
+      "eyebrow": "Dasbor",
+      "greeting": "Senang bertemu lagi, {name}",
+      "subtitle": "Jam, tagihan, review dan margin di semua kelas.",
+      "newClass": "Kelas baru",
+      "revenueHint": "Dari Rp{revenue} yang dibayar",
+      "openInvoices": "Tagihan terbuka yang perlu ditagih",
+      "claimsHint": "Siswa melapor sudah bayar",
+      "logbooksHint": "Sudah diajukan, menunggu Anda",
+      "allClasses": "Semua kelas",
+      "lowHoursHint": "Siswa di bawah batas isi ulang"
     },
     "students": {
       "title": "Siswa",
@@ -411,7 +448,8 @@
       "range": "Rentang",
       "changed": "Terakhir diubah",
       "save": "Simpan",
-      "saved": "Tersimpan. Berlaku dalam satu menit."
+      "saved": "Tersimpan. Berlaku dalam satu menit.",
+      "subtitle": "Aturan bisnis yang dipakai aplikasi. Perubahan berlaku mulai sekarang dan tercatat di log audit."
     },
     "packages": {
       "title": "Paket",
@@ -542,7 +580,16 @@
       "noLessons": "Belum ada jadwal. Tambahkan pertemuan.",
       "needsEntries": "Logbook yang perlu diisi",
       "allWritten": "Semua pertemuan yang selesai sudah ada catatannya.",
-      "missing": "{count} catatan belum diisi"
+      "missing": "{count} catatan belum diisi",
+      "eyebrow": "Ruang kerja tutor",
+      "greeting": "Halo, {name}",
+      "subtitle": "Pertemuan berikutnya, logbook yang perlu diisi, dan honor Anda bulan ini.",
+      "upcomingLabel": "Pertemuan mendatang",
+      "upcomingHint": "Terjadwal mulai hari ini",
+      "toWrite": "Catatan belum diisi",
+      "toWriteHint": "Pertemuan selesai tanpa catatan",
+      "newLesson": "Jadwalkan pertemuan",
+      "write": "Isi"
     },
     "schedule": {
       "title": "Jadwal",
@@ -584,7 +631,9 @@
     },
     "logbooks": {
       "title": "Logbook",
-      "empty": "Belum ada kelas yang ditugaskan kepada Anda."
+      "empty": "Belum ada kelas yang ditugaskan kepada Anda.",
+      "current": "Bulan ini",
+      "subtitle": "Isi satu catatan per pertemuan, lalu ajukan bulan tersebut untuk ditinjau."
     },
     "logbook": {
       "wholeClass": "Seluruh siswa di kelas membaca logbook ini. Tulis tentang kelompok; jangan tulis catatan pribadi tentang satu siswa.",

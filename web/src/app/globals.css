@@ -6,7 +6,9 @@
   --color-navy-strong: #24324d; /* pressed and hover on navy */
   --color-gold: #f1c019; /* accent, highlights, active states (background or border, never text on light) */
   --color-gold-soft: #fdf3cc; /* callout and accent badge background */
-  --color-surface: #fafdff; /* page and card background */
+  --color-surface: #fafdff; /* card background */
+  --color-canvas: #f3f6f9; /* subtle fills only (table headers, hovers), never under muted text */
+  --color-navy-deep: #1f2b43; /* sidebar */
   --color-white: #ffffff;
   --color-cloud: #e0e2e7; /* borders */
   --color-muted: #6e7585; /* muted text */
@@ -17,6 +19,8 @@
   --color-danger-soft: #ffe7e5;
   --color-danger-strong: #c41a0d; /* danger text on light surfaces (AA) */
   --radius-card: 6px;
+  --shadow-card: 0 1px 2px rgb(47 63 95 / 0.06), 0 8px 24px -12px rgb(47 63 95 / 0.18);
+  --shadow-pop: 0 12px 40px -12px rgb(31 43 67 / 0.35);
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
 }
 

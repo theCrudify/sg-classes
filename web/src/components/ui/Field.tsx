@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { cn } from './cn';
 
 const control =
-  'w-full rounded-[var(--radius-card)] border border-cloud bg-white px-3 py-2 text-sm text-navy placeholder:text-muted aria-[invalid=true]:border-danger';
+  'w-full rounded-[var(--radius-card)] border border-cloud bg-white px-3 py-2 text-sm text-navy shadow-xs transition-colors placeholder:text-muted/80 hover:border-navy/30 focus-visible:border-navy aria-[invalid=true]:border-danger';
 
 /** Every input has a visible label; errors render in place and are announced (C4, C6). */
 export function Field({
@@ -20,7 +20,7 @@ export function Field({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
       {children}

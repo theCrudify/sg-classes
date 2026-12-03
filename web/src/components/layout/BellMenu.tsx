@@ -22,7 +22,7 @@ export function BellMenu({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={t('label', { count: unread })}
-        className="relative rounded-[var(--radius-card)] border border-cloud bg-white px-2 py-1 text-sm"
+        className="relative grid size-9 place-items-center rounded-full border border-cloud bg-surface text-navy shadow-xs transition-colors hover:border-navy/30"
       >
         <svg
           aria-hidden
@@ -42,7 +42,7 @@ export function BellMenu({
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-[var(--radius-card)] border border-cloud bg-white shadow-lg">
+        <div className="absolute right-0 z-40 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-[var(--radius-card)] border border-cloud bg-surface shadow-[var(--shadow-pop)]">
           {items.length === 0 ? (
             <p className="p-4 text-sm text-muted">{t('empty')}</p>
           ) : (

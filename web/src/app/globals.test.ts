@@ -19,6 +19,8 @@ function contrast(a: string, b: string): number {
 describe('theme contrast (WCAG AA)', () => {
   it.each([
     ['navy', 'surface'],
+    ['navy', 'canvas'],
+    ['white', 'navy-deep'],
     ['navy', 'white'],
     ['navy', 'gold'],
     ['navy', 'gold-soft'],

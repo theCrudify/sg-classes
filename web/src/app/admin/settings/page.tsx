@@ -11,7 +11,7 @@ export default async function AdminSettingsPage() {
   const items = await (await settingsService()).list();
   return (
     <>
-      <PageHeader title={t('title')} />
+      <PageHeader title={t('title')} description={t('subtitle')} />
       <Table caption={t('title')}>
         <thead>
           <tr>
@@ -25,8 +25,8 @@ export default async function AdminSettingsPage() {
           {items.map((s) => (
             <Tr key={s.key}>
               <Td>
-                <code className="text-xs">{s.key}</code>
-                <span className="block text-xs text-muted">{s.description}</span>
+                <span className="block font-semibold">{s.description}</span>
+                <code className="text-xs text-muted">{s.key}</code>
               </Td>
               <Td>
                 <SettingRow
@@ -39,9 +39,10 @@ export default async function AdminSettingsPage() {
               </Td>
               <Td className="num text-xs">{s.minValue !== null ? `${s.minValue}–${s.maxValue}` : '—'}</Td>
               <Td className="text-xs">
-                {s.updatedByName ?? '—'}
-                <br />
-                <DateTimeWIB iso={s.updatedAt} dateOnly />
+                <span className="block font-medium">{s.updatedByName ?? '—'}</span>
+                <span className="text-muted">
+                  <DateTimeWIB iso={s.updatedAt} dateOnly />
+                </span>
               </Td>
             </Tr>
           ))}

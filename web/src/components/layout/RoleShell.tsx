@@ -1,44 +1,41 @@
 import type { ReactNode } from 'react';
-import { getTranslations } from 'next-intl/server';
-import { Sidebar, type NavItem } from '@/components/ui/Sidebar';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { Sidebar, type NavGroup } from '@/components/ui/Sidebar';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { logoutAction } from '@/features/auth/auth.actions';
+import { codeLabel } from '@/features/meta/meta.service';
 import type { Me } from '@/lib/api/session';
 import { NotificationBell } from './NotificationBell';
 
-/** One shell for every role: sidebar, header with name, language and sign-out, one content width. */
+/** One shell for every role: sidebar, a slim header with the bell and language, one content width. */
 export async function RoleShell({
   me,
-  nav,
+  groups,
   home,
   children,
 }: {
   me: Me;
-  nav: NavItem[];
+  groups: NavGroup[];
   home: string;
   children: ReactNode;
 }) {
-  const t = await getTranslations('common');
+  const [t, locale] = await Promise.all([getTranslations('common'), getLocale()]);
+  const role = await codeLabel('roles', me.role, locale);
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <Sidebar items={nav} home={home} />
+      <Sidebar
+        groups={groups}
+        home={home}
+        user={{ name: me.fullName, role }}
+        labels={{ password: t('password'), signOut: t('signOut'), menu: t('menu') }}
+        logout={logoutAction}
+      />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-end gap-3 border-b border-cloud bg-white px-4 py-3 sm:px-6">
-          <span className="text-sm">
-            <span className="font-medium">{me.fullName}</span>
-          </span>
+        <header className="sticky top-0 z-20 flex items-center justify-end gap-3 border-b border-cloud/70 bg-surface/80 px-4 py-3 backdrop-blur sm:px-8 md:top-0">
           <NotificationBell />
           <LanguageSwitcher />
-          <a href="/account/password" className="text-sm text-muted underline-offset-4 hover:underline">
-            {t('password')}
-          </a>
-          <form action={logoutAction}>
-            <button type="submit" className="text-sm text-muted underline-offset-4 hover:underline">
-              {t('signOut')}
-            </button>
-          </form>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8">{children}</main>
       </div>
     </div>
   );
