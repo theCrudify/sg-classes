@@ -15,7 +15,18 @@
     "none": "—",
     "wib": "WIB",
     "password": "Kata sandi",
-    "menu": "Menu"
+    "menu": "Menu",
+    "table": {
+      "search": "Cari…",
+      "perPage": "Baris",
+      "number": "No.",
+      "noMatch": "Tidak ada yang cocok dengan “{query}”.",
+      "empty": "Tidak ada baris",
+      "range": "{from}–{to} dari {total}",
+      "pagination": "Halaman",
+      "previous": "Halaman sebelumnya",
+      "next": "Halaman berikutnya"
+    }
   },
   "nav": {
     "home": "Beranda",

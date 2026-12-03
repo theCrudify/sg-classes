@@ -15,7 +15,18 @@
     "none": "—",
     "wib": "WIB",
     "password": "Password",
-    "menu": "Menu"
+    "menu": "Menu",
+    "table": {
+      "search": "Search…",
+      "perPage": "Rows",
+      "number": "No.",
+      "noMatch": "Nothing matches “{query}”.",
+      "empty": "No rows",
+      "range": "{from}–{to} of {total}",
+      "pagination": "Pages",
+      "previous": "Previous page",
+      "next": "Next page"
+    }
   },
   "nav": {
     "home": "Home",
