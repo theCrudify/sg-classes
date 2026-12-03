@@ -18,6 +18,7 @@ export function toStudentClassDto(r: StudentClassRow, lowBalanceMinutes: number)
     className: r.class_name,
     description: r.description,
     tutorName: r.tutor_name,
+    packageHours: r.package_hours,
     status: r.status,
     balanceMinutes: r.balance_minutes,
     lowBalance: r.balance_minutes < lowBalanceMinutes,

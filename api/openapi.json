@@ -896,6 +896,9 @@
           "tutorName": {
             "type": "string"
           },
+          "packageHours": {
+            "type": "integer"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -964,6 +967,7 @@
           "className",
           "description",
           "tutorName",
+          "packageHours",
           "status",
           "balanceMinutes",
           "lowBalance",
@@ -991,6 +995,9 @@
           },
           "tutorName": {
             "type": "string"
+          },
+          "packageHours": {
+            "type": "integer"
           },
           "status": {
             "type": "string",
@@ -1066,6 +1073,7 @@
           "className",
           "description",
           "tutorName",
+          "packageHours",
           "status",
           "balanceMinutes",
           "lowBalance",

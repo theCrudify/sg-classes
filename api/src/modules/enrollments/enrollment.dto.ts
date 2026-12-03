@@ -32,6 +32,7 @@ export const StudentClass = z
     className: z.string(),
     description: z.string(),
     tutorName: z.string(),
+    packageHours: z.number().int(),
     status: z.enum(ENROLLMENT_STATUS),
     balanceMinutes: z.number().int(),
     lowBalance: z.boolean(),
