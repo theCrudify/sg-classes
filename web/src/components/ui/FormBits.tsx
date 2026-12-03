@@ -28,7 +28,7 @@ export function FormError({ error }: { error?: ActionError }) {
   return (
     <p
       role="alert"
-      className="rounded-[var(--radius-card)] border-l-4 border-danger bg-danger-soft px-3 py-2 text-sm"
+      className="rounded-[var(--radius-control)] border-l-[3px] border-danger bg-danger-soft/80 px-3 py-2 text-sm text-navy ring-1 ring-inset ring-danger/20"
     >
       {t(error.code, error.values ?? {})}
     </p>

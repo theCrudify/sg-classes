@@ -31,11 +31,20 @@ export async function RoleShell({
         logout={logoutAction}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-end gap-3 border-b border-cloud/70 bg-surface/80 px-4 py-2 backdrop-blur sm:px-6 lg:px-8 md:top-0">
-          <NotificationBell />
-          <LanguageSwitcher />
+        <header className="sticky top-13 z-20 flex h-13 items-center justify-between gap-3 border-b border-cloud bg-white/90 px-4 backdrop-blur-md sm:px-6 md:top-0 lg:px-8">
+          <div className="flex items-center gap-2 text-xs text-muted">
+            <span className="rounded-[var(--radius-control)] border border-cloud bg-canvas px-2 py-0.5 font-medium text-navy">
+              {role}
+            </span>
+            <span className="hidden sm:inline">·</span>
+            <span className="hidden truncate sm:inline">{me.fullName}</span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <NotificationBell />
+            <LanguageSwitcher />
+          </div>
         </header>
-        <main className="w-full max-w-screen-2xl flex-1 px-4 py-5 sm:px-6 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

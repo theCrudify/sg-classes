@@ -2,7 +2,6 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import { Languages } from 'lucide-react';
 import { setLocaleAction } from '@/features/me/me.actions';
 import { cn } from './cn';
 
@@ -15,9 +14,8 @@ export function LanguageSwitcher() {
     <div
       role="group"
       aria-label={t('language')}
-      className="inline-flex items-center gap-1 rounded-full border border-cloud bg-surface p-1 text-xs shadow-xs"
+      className="inline-flex h-8 items-center rounded-[var(--radius-control)] border border-cloud bg-canvas p-0.5 text-xs"
     >
-      <Languages aria-hidden className="ml-1.5 size-3.5 text-muted" />
       {(['en', 'id'] as const).map((l) => (
         <button
           key={l}
@@ -26,8 +24,8 @@ export function LanguageSwitcher() {
           aria-pressed={locale === l}
           onClick={() => start(() => setLocaleAction(l))}
           className={cn(
-            'rounded-full px-2.5 py-1 font-semibold transition-colors',
-            locale === l ? 'bg-navy text-white' : 'text-muted hover:text-navy',
+            'h-full rounded-[4px] px-2.5 font-semibold transition-colors',
+            locale === l ? 'bg-white text-navy shadow-2xs' : 'text-muted hover:text-navy',
           )}
         >
           {l === 'en' ? 'EN' : 'ID'}

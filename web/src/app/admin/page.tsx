@@ -1,19 +1,10 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import {
-  AlertTriangle,
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  GraduationCap,
-  Hourglass,
-  Receipt,
-  Wallet,
-} from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Plus } from 'lucide-react';
 import { buttonClass } from '@/components/ui/Button';
-import { Card, CardTitle } from '@/components/ui/Card';
+import { Card } from '@/components/ui/Card';
 import { Money } from '@/components/ui/Money';
-import { PageHeader, Stat } from '@/components/ui/States';
+import { PageHeader, Stat, StatStrip } from '@/components/ui/States';
 import { DataTable } from '@/components/ui/DataTable';
 import { reportService } from '@/features/reports/reports.service';
 import { getMe } from '@/lib/api/session';
@@ -38,48 +29,44 @@ export default async function AdminDashboard() {
         description={t('subtitle')}
         action={
           <Link href="/admin/classes/new" className={buttonClass('primary')}>
-            <GraduationCap />
+            <Plus />
             {t('newClass')}
           </Link>
         }
       />
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatStrip className="mb-6">
         <Stat
           emphasis
-          icon={<Wallet />}
           label={t('margin')}
           value={<Money amount={totals.margin} />}
           hint={t('revenueHint', { revenue: new Intl.NumberFormat('id-ID').format(totals.revenue) })}
         />
         <Stat
-          icon={<Receipt />}
           label={t('unpaid', { count: d.unpaidInvoices.count })}
           value={<Money amount={d.unpaidInvoices.total} />}
           href="/admin/invoices?filter=unpaid"
           hint={t('openInvoices')}
         />
         <Stat
-          icon={<CheckCircle2 />}
           label={t('claims')}
           value={d.claimsToVerify}
           href="/admin/invoices?filter=claimed"
           hint={t('claimsHint')}
         />
         <Stat
-          icon={<BookOpen />}
           label={t('logbooks')}
           value={d.logbooksAwaitingReview}
           href="/admin/logbooks?status=submitted"
           hint={t('logbooksHint')}
         />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">{t('classes')}</h2>
+      </StatStrip>
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <section className="lg:col-span-2">
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="text-[15px] font-semibold tracking-tight text-navy">{t('classes')}</h2>
             <Link
               href="/admin/classes"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-navy hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-navy hover:underline"
             >
               {t('allClasses')} <ArrowRight className="size-3.5" />
             </Link>
@@ -98,11 +85,11 @@ export default async function AdminDashboard() {
               id: c.classId,
               values: [c.className, c.seatsTaken, c.revenue, c.margin, c.earnedMargin],
               cells: [
-                <Link key="n" href={`/admin/classes/${c.classId}`} className="font-semibold hover:underline">
+                <Link key="n" href={`/admin/classes/${c.classId}`} className="font-medium hover:underline">
                   {c.className}
                 </Link>,
-                <div key="s" className="flex items-center gap-2">
-                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-cloud/70">
+                <div key="s" className="flex items-center gap-2.5">
+                  <div className="h-1.5 w-14 overflow-hidden rounded-full bg-canvas ring-1 ring-inset ring-cloud">
                     <div
                       className="h-full rounded-full bg-navy"
                       style={{
@@ -124,42 +111,45 @@ export default async function AdminDashboard() {
               ],
             }))}
           />
-          <p className="mt-3 text-xs leading-relaxed text-muted">{t('marginHelp')}</p>
-        </div>
-        <Card>
-          <CardTitle icon={<Hourglass />} description={t('lowHoursHint')}>
-            {t('lowHoursTitle')}
-          </CardTitle>
-          {d.lowBalance.length === 0 ? (
-            <div className="flex items-center gap-2 rounded-[var(--radius-card)] bg-success-soft px-3 py-2.5 text-sm text-success-strong">
-              <CheckCircle2 className="size-4" />
-              {t('noneLow')}
-            </div>
-          ) : (
-            <ul className="flex flex-col divide-y divide-cloud/70">
-              {d.lowBalance.map((s) => (
-                <li
-                  key={`${s.studentId}-${s.classId}`}
-                  className="flex items-center justify-between gap-3 py-3 first:pt-0"
-                >
-                  <Link href={`/admin/students/${s.studentId}`} className="min-w-0 hover:underline">
-                    <span className="block truncate text-sm font-semibold">{s.studentName}</span>
-                    <span className="block truncate text-xs text-muted">{s.className}</span>
-                  </Link>
-                  <span
-                    className={cn(
-                      'num inline-flex items-center gap-1 text-sm font-semibold',
-                      s.balanceMinutes === 0 && 'text-danger-strong',
-                    )}
+          <p className="mt-2.5 text-xs leading-relaxed text-muted">{t('marginHelp')}</p>
+        </section>
+        <section>
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="text-[15px] font-semibold tracking-tight text-navy">{t('lowHoursTitle')}</h2>
+          </div>
+          <Card>
+            <p className="mb-4 text-xs leading-relaxed text-muted">{t('lowHoursHint')}</p>
+            {d.lowBalance.length === 0 ? (
+              <div className="flex items-center gap-2 rounded-[var(--radius-control)] bg-success-soft px-3 py-2.5 text-xs font-medium text-success-strong ring-1 ring-inset ring-success/25">
+                <CheckCircle2 className="size-4 shrink-0" />
+                {t('noneLow')}
+              </div>
+            ) : (
+              <ul className="flex flex-col divide-y divide-cloud">
+                {d.lowBalance.map((s) => (
+                  <li
+                    key={`${s.studentId}-${s.classId}`}
+                    className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                   >
-                    {s.balanceMinutes === 0 && <AlertTriangle className="size-3.5" />}
-                    {tc('hours', { hours: formatHours(s.balanceMinutes, locale) })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+                    <Link href={`/admin/students/${s.studentId}`} className="min-w-0 hover:underline">
+                      <span className="block truncate text-sm font-medium text-navy">{s.studentName}</span>
+                      <span className="block truncate text-xs text-muted">{s.className}</span>
+                    </Link>
+                    <span
+                      className={cn(
+                        'num inline-flex items-center gap-1 text-xs font-semibold',
+                        s.balanceMinutes === 0 ? 'text-danger-strong' : 'text-navy',
+                      )}
+                    >
+                      {s.balanceMinutes === 0 && <AlertTriangle className="size-3.5" />}
+                      {tc('hours', { hours: formatHours(s.balanceMinutes, locale) })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </section>
       </div>
     </>
   );

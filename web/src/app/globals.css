@@ -2,25 +2,26 @@
 
 /* Star Generation theme (C4). The only file with raw hex values. */
 @theme {
-  --color-navy: #2f3f5f; /* primary text, sidebar, primary buttons */
-  --color-navy-strong: #24324d; /* pressed and hover on navy */
+  --color-navy: #2f3f5f; /* brief: primary text, sidebar, primary buttons */
+  --color-navy-strong: #26334d; /* pressed and hover on navy */
   --color-gold: #f1c019; /* accent, highlights, active states (background or border, never text on light) */
-  --color-gold-soft: #fdf3cc; /* callout and accent badge background */
-  --color-surface: #fafdff; /* card background */
-  --color-canvas: #f3f6f9; /* subtle fills only (table headers, hovers), never under muted text */
-  --color-navy-deep: #1f2b43; /* sidebar */
+  --color-gold-soft: #fef6d8; /* callout and accent badge background */
+  --color-surface: #fafdff; /* brief: cards and page background */
+  --color-canvas: #edf1f6; /* subtle fills (table headers, recessed strips, hovers) */
+  --color-navy-deep: #2f3f5f; /* sidebar: the brief puts navy on the sidebar */
   --color-white: #ffffff;
-  --color-cloud: #e0e2e7; /* borders */
-  --color-muted: #6e7585; /* muted text */
+  --color-cloud: #e0e2e7; /* brief: borders */
+  --color-muted: #6e7585; /* brief: muted text */
   --color-success: #0ab848; /* Paid, Approved */
-  --color-success-soft: #e3f7ea;
+  --color-success-soft: #e6f7ec;
   --color-success-strong: #067a30; /* success text on light surfaces (AA) */
   --color-danger: #ff2819; /* destructive, errors */
-  --color-danger-soft: #ffe7e5;
-  --color-danger-strong: #c41a0d; /* danger text on light surfaces (AA) */
-  --radius-card: 6px;
-  --shadow-card: 0 1px 2px rgb(47 63 95 / 0.06), 0 8px 24px -12px rgb(47 63 95 / 0.18);
-  --shadow-pop: 0 12px 40px -12px rgb(31 43 67 / 0.35);
+  --color-danger-soft: #fdebe9;
+  --color-danger-strong: #bf1b0e; /* danger text on light surfaces (AA) */
+  --radius-card: 6px; /* brief: 6px on cards */
+  --radius-control: 6px;
+  --shadow-card: 0 1px 2px rgb(47 63 95 / 0.04), 0 1px 1px rgb(47 63 95 / 0.03);
+  --shadow-pop: 0 16px 36px -12px rgb(47 63 95 / 0.22), 0 4px 12px -4px rgb(47 63 95 / 0.08);
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
 }
 
@@ -29,14 +30,26 @@
     color: var(--color-navy);
     background: var(--color-surface);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   :focus-visible {
     outline: 2px solid var(--color-gold);
     outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-gold-soft);
+    color: var(--color-navy);
   }
 }
 
 @utility num {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+@utility ledger-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
 }

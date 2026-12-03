@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { buttonClass } from '@/components/ui/Button';
 import { cn } from '@/components/ui/cn';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -31,13 +30,19 @@ export default async function AdminLogbooksPage({
       <PageHeader
         title={t('title')}
         filters={
-          <nav className="flex flex-wrap gap-2" aria-label={t('filter')}>
+          <nav
+            className="inline-flex flex-wrap items-center gap-0.5 rounded-[var(--radius-control)] border border-cloud bg-canvas p-0.5"
+            aria-label={t('filter')}
+          >
             {FILTERS.map((f) => (
               <Link
                 key={f}
                 href={`?status=${f}`}
                 aria-current={f === status ? 'page' : undefined}
-                className={cn(buttonClass('ghost', 'sm'), f === status && 'border-gold bg-gold-soft')}
+                className={cn(
+                  'rounded-[4px] px-2.5 py-1 text-xs font-medium transition-colors',
+                  f === status ? 'bg-white shadow-2xs' : 'opacity-75 hover:opacity-100',
+                )}
               >
                 <StatusBadge group="logbook_statuses" code={f} />
               </Link>

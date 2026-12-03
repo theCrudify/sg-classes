@@ -39,7 +39,7 @@ export function LoginForm() {
       {state && !state.ok && state.error.code !== 'VALIDATION_FAILED' && (
         <p
           role="alert"
-          className="rounded-[var(--radius-card)] border-l-4 border-danger bg-danger-soft px-3 py-2 text-sm"
+          className="rounded-[var(--radius-control)] border-l-[3px] border-danger bg-danger-soft/80 px-3 py-2 text-sm text-navy ring-1 ring-inset ring-danger/20"
         >
           {t('failed')}
         </p>
@@ -47,7 +47,9 @@ export function LoginForm() {
       {state && !state.ok && state.error.code === 'VALIDATION_FAILED' && !state.error.fieldErrors && (
         <FormError error={state.error} />
       )}
-      <SubmitButton>{t('submit')}</SubmitButton>
+      <div className="pt-1 [&_button]:w-full">
+        <SubmitButton>{t('submit')}</SubmitButton>
+      </div>
     </form>
   );
 }

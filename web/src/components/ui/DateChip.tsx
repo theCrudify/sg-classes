@@ -1,17 +1,17 @@
 const TZ = { timeZone: 'Asia/Jakarta' } as const;
 
-/** Month, day and weekday of a WIB instant, as a compact navy block. */
+/** Month, day and weekday of a WIB instant, styled as a crisp calendar leaf. */
 export function DateChip({ iso, locale }: { iso: string; locale: string }) {
   const d = new Date(iso);
   return (
-    <div className="flex w-14 shrink-0 flex-col items-center self-start rounded-lg bg-navy py-2 text-white">
-      <span className="text-[10px] font-semibold tracking-wide text-gold uppercase">
+    <div className="flex w-14 shrink-0 flex-col items-center self-start overflow-hidden rounded-[var(--radius-control)] border border-cloud bg-white text-center shadow-2xs">
+      <span className="w-full bg-navy py-0.5 text-[10px] font-semibold tracking-wider text-gold uppercase">
         {d.toLocaleDateString(locale, { ...TZ, month: 'short' })}
       </span>
-      <span className="num text-xl leading-none font-bold">
+      <span className="num pt-1.5 text-lg leading-none font-bold text-navy">
         {d.toLocaleDateString(locale, { ...TZ, day: 'numeric' })}
       </span>
-      <span className="mt-0.5 text-[10px] text-white/70">
+      <span className="pt-0.5 pb-1.5 text-[10px] font-medium text-muted">
         {d.toLocaleDateString(locale, { ...TZ, weekday: 'short' })}
       </span>
     </div>

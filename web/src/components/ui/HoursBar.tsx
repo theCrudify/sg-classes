@@ -16,7 +16,7 @@ export function HoursBar({
   return (
     <div className="flex flex-col gap-1.5">
       <div
-        className="h-2.5 w-full overflow-hidden rounded-full bg-cloud/70"
+        className="h-2 w-full overflow-hidden rounded-full bg-canvas ring-1 ring-inset ring-cloud"
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}

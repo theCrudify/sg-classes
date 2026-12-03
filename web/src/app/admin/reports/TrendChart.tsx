@@ -51,17 +51,40 @@ export function TrendChart({
           <Tooltip
             formatter={(v) => formatRupiah(Number(v))}
             cursor={{ fill: 'var(--color-canvas)' }}
-            contentStyle={{ borderRadius: 8, borderColor: 'var(--color-cloud)', fontSize: 13 }}
+            contentStyle={{
+              borderRadius: 6,
+              borderColor: 'var(--color-cloud)',
+              boxShadow: 'var(--shadow-pop)',
+              fontSize: 12,
+            }}
           />
           <Legend
-            iconType="circle"
+            iconType="square"
             iconSize={8}
-            wrapperStyle={{ fontSize: 13, paddingTop: 8 }}
+            wrapperStyle={{ fontSize: 12, paddingTop: 12 }}
             formatter={(value: string) => <span className="text-navy">{value}</span>}
           />
-          <Bar dataKey="revenue" name={labels.revenue} fill={COLORS.revenue} radius={[3, 3, 0, 0]} />
-          <Bar dataKey="tutorCost" name={labels.tutorCost} fill={COLORS.tutorCost} radius={[3, 3, 0, 0]} />
-          <Bar dataKey="overhead" name={labels.overhead} fill={COLORS.overhead} radius={[3, 3, 0, 0]} />
+          <Bar
+            dataKey="revenue"
+            name={labels.revenue}
+            fill={COLORS.revenue}
+            barSize={22}
+            radius={[3, 3, 0, 0]}
+          />
+          <Bar
+            dataKey="tutorCost"
+            name={labels.tutorCost}
+            fill={COLORS.tutorCost}
+            barSize={22}
+            radius={[3, 3, 0, 0]}
+          />
+          <Bar
+            dataKey="overhead"
+            name={labels.overhead}
+            fill={COLORS.overhead}
+            barSize={22}
+            radius={[3, 3, 0, 0]}
+          />
           <Line
             type="monotone"
             dataKey="margin"

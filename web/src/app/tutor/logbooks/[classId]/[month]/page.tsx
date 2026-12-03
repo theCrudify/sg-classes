@@ -11,6 +11,7 @@ import { DateChip, timeRangeWIB } from '@/components/ui/DateChip';
 import { logbookService } from '@/features/logbooks/logbooks.service';
 import { ApiError } from '@/lib/api/ApiClient';
 import { formatMonth, isFuture, shiftMonth } from '@/lib/format/time';
+import { EntryView } from '@/features/logbooks/components/EntryView';
 import { EntryForm } from './EntryForm';
 import { SubmitLogbook } from './SubmitLogbook';
 import { getFeatures } from '@/features/meta/meta.service';
@@ -96,11 +97,11 @@ export default async function TutorLogbookPage({
           {reason && !(lb.submit.allowed && lb.id) && <p className="max-w-xs text-xs text-muted">{reason}</p>}
           {lb.submit.allowed && lb.id ? (
             <SubmitLogbook id={lb.id} count={lb.lessons.length} />
-          ) : (
+          ) : lb.canEdit ? (
             <Button variant="accent" disabled>
               {t('submit')}
             </Button>
-          )}
+          ) : null}
         </div>
       </Card>
       <div className="mb-4 flex flex-col gap-3">
@@ -137,7 +138,9 @@ export default async function TutorLogbookPage({
                   </div>
                   <div className="flex flex-col gap-3 md:border-l md:border-cloud md:pl-5">
                     {note && lb.status === 'changes_requested' && <Callout tone="danger">{note}</Callout>}
-                    {isEnded ? (
+                    {!lb.canEdit && entry ? (
+                      <EntryView entry={entry} />
+                    ) : isEnded ? (
                       <EntryForm
                         lessonId={lesson.id}
                         entry={entry}

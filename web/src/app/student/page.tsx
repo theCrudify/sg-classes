@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { ArrowRight, CalendarClock, Clock, GraduationCap, Receipt, Search } from 'lucide-react';
+import { ArrowRight, CalendarClock, GraduationCap, Receipt, Search } from 'lucide-react';
 import { buttonClass } from '@/components/ui/Button';
 import { Callout, Card } from '@/components/ui/Card';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { HoursBar } from '@/components/ui/HoursBar';
 import { Money } from '@/components/ui/Money';
-import { EmptyState } from '@/components/ui/States';
+import { EmptyState, PageHeader, Stat, StatStrip } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { enrollmentService } from '@/features/enrollments/enrollments.service';
 import { invoiceService } from '@/features/invoices/invoices.service';
@@ -36,67 +36,43 @@ export default async function StudentHome() {
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="relative overflow-hidden rounded-[var(--radius-card)] bg-navy-deep p-5 text-white shadow-[var(--shadow-pop)] sm:p-6">
-        <div aria-hidden className="absolute -right-16 -top-24 size-72 rounded-full bg-gold/15 blur-3xl" />
-        <div className="relative flex flex-wrap items-start justify-between gap-6">
-          <div>
-            <p className="text-sm text-white/60">{t('hello')}</p>
-            <h1 className="mt-1 text-[28px] font-semibold tracking-tight">
-              {t('greeting', { name: firstName })}
-            </h1>
-          </div>
+      <PageHeader
+        eyebrow={t('hello')}
+        title={t('greeting', { name: firstName })}
+        action={
           <Link href="/student/catalog" className={buttonClass('accent')}>
             <Search />
             {t('findClass')}
           </Link>
-        </div>
-        <dl className="relative mt-6 grid gap-6 sm:grid-cols-3">
-          <div className="flex items-start gap-3">
-            <span className="grid size-10 place-items-center rounded-[var(--radius-card)] bg-white/10 text-gold">
-              <Clock className="size-5" />
+        }
+      />
+      <StatStrip>
+        <Stat
+          emphasis
+          label={t('summaryHours')}
+          value={tc('hours', { hours: formatHours(totalMinutes, locale) })}
+        />
+        <Stat
+          label={t('nextLesson')}
+          value={
+            <span className="text-base font-semibold">
+              {next?.nextLessonAt ? <DateTimeWIB iso={next.nextLessonAt} /> : t('noUpcoming')}
             </span>
-            <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-white/50">
-                {t('summaryHours')}
-              </dt>
-              <dd className="num mt-1 text-2xl font-semibold">
-                {tc('hours', { hours: formatHours(totalMinutes, locale) })}
-              </dd>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <span className="grid size-10 place-items-center rounded-[var(--radius-card)] bg-white/10 text-gold">
-              <CalendarClock className="size-5" />
-            </span>
-            <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-white/50">
-                {t('nextLesson')}
-              </dt>
-              <dd className="mt-1 text-sm font-medium">
-                {next?.nextLessonAt ? <DateTimeWIB iso={next.nextLessonAt} /> : t('noUpcoming')}
-              </dd>
-              {next && <dd className="text-xs text-white/60">{next.className}</dd>}
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <span className="grid size-10 place-items-center rounded-[var(--radius-card)] bg-white/10 text-gold">
-              <Receipt className="size-5" />
-            </span>
-            <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-white/50">
-                {t('summaryDue')}
-              </dt>
-              <dd className="mt-1 text-2xl font-semibold">
-                {dueTotal > 0 ? (
-                  <Money amount={dueTotal} />
-                ) : (
-                  <span className="text-base font-medium text-white/70">{t('nothingDue')}</span>
-                )}
-              </dd>
-            </div>
-          </div>
-        </dl>
-      </section>
+          }
+          hint={next?.className}
+        />
+        <Stat
+          label={t('summaryDue')}
+          value={
+            dueTotal > 0 ? (
+              <Money amount={dueTotal} />
+            ) : (
+              <span className="text-base font-semibold">{t('nothingDue')}</span>
+            )
+          }
+          href={dueTotal > 0 ? '/student/invoices' : undefined}
+        />
+      </StatStrip>
 
       {pendingStart.map((i) => (
         <Callout key={i.id} icon={<Receipt />}>
@@ -131,9 +107,6 @@ export default async function StudentHome() {
               <Card key={c.enrollmentId} className="flex flex-col gap-5 p-0 sm:p-0">
                 <div className="flex items-start justify-between gap-3 border-b border-cloud/70 px-5 pb-4 pt-5">
                   <div className="flex items-start gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-card)] bg-navy text-gold">
-                      <GraduationCap className="size-5" />
-                    </span>
                     <div>
                       <h3 className="font-semibold leading-tight">
                         <Link href={`/student/classes/${c.classId}`} className="hover:underline">

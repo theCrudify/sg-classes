@@ -82,11 +82,11 @@ export function Sidebar({
     .join('');
 
   const nav = (
-    <nav aria-label="Main" className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-4">
+    <nav aria-label="Main" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
       {groups.map((g, i) => (
         <div key={g.label ?? i}>
           {g.label && (
-            <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-white/40">
               {g.label}
             </p>
           )}
@@ -101,21 +101,20 @@ export function Sidebar({
                     onClick={() => setOpen(false)}
                     aria-current={on ? 'page' : undefined}
                     className={cn(
-                      'group flex items-center gap-3 rounded-[var(--radius-card)] px-3 py-1.5 text-sm transition-colors',
+                      'group relative flex items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 text-[13px] transition-colors',
                       on
-                        ? 'bg-white/10 font-semibold text-white'
-                        : 'text-white/70 hover:bg-white/5 hover:text-white',
+                        ? 'bg-white/[0.08] font-medium text-white before:absolute before:inset-y-1.5 before:left-0 before:w-[2.5px] before:rounded-r before:bg-gold'
+                        : 'text-white/65 hover:bg-white/[0.04] hover:text-white',
                     )}
                   >
                     <Icon
                       className={cn(
-                        'size-4 shrink-0',
-                        on ? 'text-gold' : 'text-white/50 group-hover:text-white/80',
+                        'size-4 shrink-0 transition-colors',
+                        on ? 'text-gold' : 'text-white/45 group-hover:text-white/80',
                       )}
                       aria-hidden
                     />
-                    {item.label}
-                    {on && <span aria-hidden className="ml-auto size-1.5 rounded-full bg-gold" />}
+                    <span className="truncate">{item.label}</span>
                   </Link>
                 </li>
               );
@@ -127,30 +126,30 @@ export function Sidebar({
   );
 
   const userCard = (
-    <div className="border-t border-white/10 p-3">
-      <div className="flex items-center gap-3 rounded-[var(--radius-card)] px-2 py-2">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold text-sm font-bold text-navy">
+    <div className="border-t border-white/[0.08] p-3">
+      <div className="flex items-center gap-2.5 px-2 py-1.5">
+        <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-control)] bg-white/[0.08] text-xs font-semibold text-gold ring-1 ring-inset ring-white/15">
           {initials}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-white">{user.name}</span>
-          <span className="block text-xs text-white/50">{user.role}</span>
+          <span className="block truncate text-[13px] font-medium text-white">{user.name}</span>
+          <span className="block text-[11px] text-white/45">{user.role}</span>
         </span>
       </div>
-      <div className="mt-1 flex gap-1">
+      <div className="mt-1.5 grid grid-cols-2 gap-1">
         <Link
           href="/account/password"
-          className="flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-card)] px-2 py-1.5 text-xs text-white/70 hover:bg-white/5 hover:text-white"
+          className="flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-white/[0.08] px-2 py-1.5 text-xs text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white"
         >
-          <KeyRound className="size-3.5" aria-hidden />
+          <KeyRound className="size-3.5 text-white/50" aria-hidden />
           {labels.password}
         </Link>
-        <form action={logout} className="flex-1">
+        <form action={logout}>
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-[var(--radius-card)] px-2 py-1.5 text-xs text-white/70 hover:bg-white/5 hover:text-white"
+            className="flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-white/[0.08] px-2 py-1.5 text-xs text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white"
           >
-            <LogOut className="size-3.5" aria-hidden />
+            <LogOut className="size-3.5 text-white/50" aria-hidden />
             {labels.signOut}
           </button>
         </form>
@@ -159,11 +158,11 @@ export function Sidebar({
   );
 
   const brand = (
-    <Link href={home} className="flex items-center gap-2.5 px-5 py-5">
-      <Image src="/brand/star-generation-mark.png" alt="" width={30} height={30} priority />
-      <span className="leading-tight">
-        <span className="block text-sm font-bold tracking-wide text-white">STAR GENERATION</span>
-        <span className="block text-[11px] text-white/50">Classes</span>
+    <Link href={home} className="flex h-13 items-center gap-2.5 border-b border-white/[0.08] px-4">
+      <Image src="/brand/star-generation-mark.png" alt="" width={26} height={26} priority />
+      <span className="flex items-baseline gap-1.5 leading-none">
+        <span className="text-[14px] font-semibold tracking-tight text-white">Star Generation</span>
+        <span className="text-[11px] font-medium text-gold/85">Classes</span>
       </span>
     </Link>
   );
@@ -171,13 +170,16 @@ export function Sidebar({
   return (
     <>
       {/* Phones: a top bar and a drawer. */}
-      <div className="sticky top-0 z-30 flex items-center justify-between bg-navy-deep px-2 md:hidden">
-        {brand}
+      <div className="sticky top-0 z-30 flex h-13 items-center justify-between border-b border-white/10 bg-navy-deep pr-2 md:hidden">
+        <Link href={home} className="flex items-center gap-2.5 px-4 py-2">
+          <Image src="/brand/star-generation-mark.png" alt="" width={24} height={24} priority />
+          <span className="text-sm font-semibold tracking-tight text-white">Star Generation</span>
+        </Link>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label={labels.menu}
-          className="grid size-10 place-items-center rounded-[var(--radius-card)] text-white hover:bg-white/10"
+          className="grid size-9 place-items-center rounded-[var(--radius-control)] text-white hover:bg-white/10"
         >
           <Menu className="size-5" />
         </button>
@@ -187,17 +189,20 @@ export function Sidebar({
           <button
             type="button"
             aria-label={labels.menu}
-            className="absolute inset-0 bg-navy-deep/60"
+            className="absolute inset-0 bg-navy-deep/65 backdrop-blur-[1px]"
             onClick={() => setOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-navy-deep shadow-[var(--shadow-pop)]">
-            <div className="flex items-center justify-between pr-2">
-              {brand}
+          <aside className="absolute inset-y-0 left-0 flex w-68 flex-col bg-navy-deep shadow-[var(--shadow-pop)]">
+            <div className="flex h-13 items-center justify-between border-b border-white/[0.08] pr-2">
+              <Link href={home} onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-4">
+                <Image src="/brand/star-generation-mark.png" alt="" width={24} height={24} priority />
+                <span className="text-sm font-semibold tracking-tight text-white">Star Generation</span>
+              </Link>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={labels.menu}
-                className="grid size-10 place-items-center rounded-[var(--radius-card)] text-white hover:bg-white/10"
+                className="grid size-9 place-items-center rounded-[var(--radius-control)] text-white hover:bg-white/10"
               >
                 <X className="size-5" />
               </button>
@@ -208,7 +213,7 @@ export function Sidebar({
         </div>
       )}
       {/* Desktop: a fixed column. */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-navy-deep md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-navy/15 bg-navy-deep md:flex">
         {brand}
         {nav}
         {userCard}

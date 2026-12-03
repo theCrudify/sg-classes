@@ -26,14 +26,14 @@ export function Dialog({
       ref={ref}
       onClose={onClose}
       aria-labelledby="dialog-title"
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-[var(--radius-card)] border border-cloud bg-white p-0 text-navy backdrop:bg-navy/40"
+      className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-[var(--radius-card)] border border-cloud bg-white p-0 text-navy shadow-[var(--shadow-pop)] backdrop:bg-navy-deep/45"
     >
-      <div className="flex flex-col gap-4 p-6">
-        <h2 id="dialog-title" className="text-lg font-semibold">
+      <div className="border-b border-cloud bg-canvas/35 px-5 py-3.5">
+        <h2 id="dialog-title" className="text-base font-semibold tracking-tight text-navy">
           {title}
         </h2>
-        {children}
       </div>
+      <div className="flex flex-col gap-4 p-5">{children}</div>
     </dialog>
   );
 }
