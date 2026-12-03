@@ -176,7 +176,10 @@
     "topic": "Topik",
     "activities": "Kegiatan",
     "observation": "Observasi tutor",
-    "recommendation": "Langkah berikutnya"
+    "recommendation": "Langkah berikutnya",
+    "save": "Simpan catatan",
+    "update": "Perbarui catatan",
+    "saved": "Catatan tersimpan."
   },
   "admin": {
     "classes": {
@@ -199,7 +202,11 @@
       "archiveMessage": "Kelas keluar dari katalog dan hanya bisa dibaca. Riwayat, tagihan dan honor tetap tersimpan.",
       "reopenTitle": "Buka lagi kelas ini?",
       "reopenMessage": "Kelas kembali ke katalog dan bisa diubah lagi.",
-      "statusChanged": "Kelas diperbarui."
+      "statusChanged": "Kelas diperbarui.",
+      "revenue": "Pendapatan (lunas)",
+      "tutorCost": "Honor tutor",
+      "margin": "Margin",
+      "earnedMargin": "Margin terpakai"
     },
     "classForm": {
       "name": "Nama kelas",
@@ -271,6 +278,196 @@
       "revertTitle": "Batalkan pembayaran ini?",
       "revertMessage": "{number} kembali belum dibayar dan {hours} jam ditarik kembali. Hanya bisa jika jam itu belum terpakai.",
       "reverted": "Pembayaran dibatalkan."
+    },
+    "lessons": {
+      "title": "Pertemuan",
+      "empty": "Tidak ada pertemuan dalam tiga bulan terakhir.",
+      "when": "Waktu",
+      "tutor": "Tutor",
+      "status": "Status",
+      "actions": "Aksi",
+      "reason": "Alasan",
+      "cancel": "Batalkan",
+      "cancelTitle": "Batalkan pertemuan ini?",
+      "cancelMessage": "{when} dibatalkan. Tidak ada yang dipotong jam dan tidak ada honor.",
+      "cancelled": "Pertemuan dibatalkan.",
+      "void": "Hapus",
+      "voidTitle": "Hapus pertemuan ini?",
+      "voidMessage": "{when} dihapus: jam dikembalikan ke maksimal {students} siswa dan catatan drafnya dihapus.",
+      "voided": "Pertemuan dihapus."
+    },
+    "dashboard": {
+      "title": "Dasbor",
+      "unpaid": "{count} tagihan belum dibayar",
+      "claims": "Pembayaran perlu dicek",
+      "logbooks": "Logbook perlu ditinjau",
+      "lowHours": "Siswa hampir habis jam",
+      "classes": "Kelas",
+      "class": "Kelas",
+      "seats": "Kursi",
+      "revenue": "Pendapatan",
+      "tutorCost": "Honor tutor",
+      "margin": "Margin",
+      "earnedMargin": "Terpakai",
+      "marginHelp": "Margin = tagihan lunas − honor tutor yang disetujui, sesuai brief. Margin terpakai hanya menghitung jam yang sudah dipakai, agar jam prabayar tidak dianggap untung.",
+      "lowHoursTitle": "Sisa jam menipis",
+      "noneLow": "Tidak ada siswa yang hampir habis jam."
+    },
+    "students": {
+      "title": "Siswa",
+      "empty": "Belum ada siswa.",
+      "student": "Siswa",
+      "classes": "Sisa jam per kelas",
+      "notEnrolled": "Belum terdaftar",
+      "more": "Tampilkan lagi",
+      "ledger": "Riwayat jam",
+      "when": "Waktu",
+      "class": "Kelas",
+      "what": "Keterangan",
+      "change": "Jam"
+    },
+    "logbooks": {
+      "title": "Logbook",
+      "filter": "Saring status",
+      "empty": "Tidak ada yang perlu ditinjau.",
+      "class": "Kelas",
+      "month": "Bulan",
+      "tutor": "Tutor",
+      "entries": "Catatan",
+      "status": "Status"
+    },
+    "review": {
+      "noEntry": "Belum ada catatan untuk pertemuan ini.",
+      "earnings": "Pratinjau honor",
+      "date": "Tanggal",
+      "minutes": "Menit",
+      "rate": "Honor / jam",
+      "amount": "Jumlah",
+      "total": "Total",
+      "approve": "Setujui",
+      "approveTitle": "Setujui logbook ini?",
+      "approveMessage": "Siswa bisa membacanya, logbook terkunci, dan honor tutor {total} dicatat untuk {lessons} pertemuan. Menyetujui lagi tidak menambah honor.",
+      "approved": "Logbook disetujui.",
+      "requestChanges": "Minta revisi",
+      "requestTitle": "Kembalikan untuk revisi",
+      "requestMessage": "Tutor mengubah tulisannya sendiri lalu mengajukan ulang. Admin tidak pernah mengubah tulisan tutor.",
+      "note": "Yang perlu diperbaiki",
+      "entryNote": "Catatan untuk {lesson} (opsional)",
+      "send": "Kirim ke tutor",
+      "sent": "Dikembalikan ke tutor."
+    },
+    "tutors": {
+      "title": "Honor tutor",
+      "total": "Disetujui bulan ini",
+      "empty": "Belum ada honor yang disetujui di bulan ini.",
+      "tutor": "Tutor",
+      "lessons": "Pertemuan",
+      "minutes": "Menit",
+      "amount": "Jumlah"
+    },
+    "audit": {
+      "title": "Log audit",
+      "empty": "Belum ada catatan.",
+      "when": "Waktu",
+      "who": "Oleh",
+      "action": "Aksi",
+      "details": "Rincian",
+      "system": "Sistem",
+      "more": "Tampilkan lagi"
+    },
+    "settings": {
+      "title": "Pengaturan",
+      "setting": "Pengaturan",
+      "value": "Nilai",
+      "range": "Rentang",
+      "changed": "Terakhir diubah",
+      "save": "Simpan",
+      "saved": "Tersimpan. Berlaku dalam satu menit."
+    }
+  },
+  "tutor": {
+    "home": {
+      "title": "Beranda",
+      "approved": "Disetujui {month}",
+      "pending": "Menunggu bulan ini",
+      "next": "Pertemuan berikutnya",
+      "schedule": "Jadwal",
+      "noLessons": "Belum ada jadwal. Tambahkan pertemuan.",
+      "needsEntries": "Logbook yang perlu diisi",
+      "allWritten": "Semua pertemuan yang selesai sudah ada catatannya.",
+      "missing": "{count} catatan belum diisi"
+    },
+    "schedule": {
+      "title": "Jadwal",
+      "new": "Tambah pertemuan",
+      "class": "Kelas",
+      "start": "Mulai",
+      "end": "Selesai",
+      "add": "Tambah pertemuan",
+      "scheduled": "Pertemuan ditambahkan.",
+      "noClasses": "Anda belum punya kelas aktif.",
+      "rules": "Waktu dalam WIB. Pertemuan 30–240 menit dengan kelipatan 15 menit. Waktu lampau mencatat pertemuan yang lupa ditambahkan, selama logbook bulan itu masih draf.",
+      "empty": "Belum ada pertemuan. Tambahkan yang pertama di atas.",
+      "when": "Waktu",
+      "status": "Status",
+      "actions": "Aksi",
+      "cancel": "Batalkan pertemuan",
+      "cancelTitle": "Batalkan pertemuan ini?",
+      "cancelMessage": "{when} dibatalkan. Siswa tidak dipotong jam dan tidak ada honor.",
+      "cancelled": "Pertemuan dibatalkan.",
+      "reason": "Alasan"
+    },
+    "class": {
+      "logbook": "Logbook bulan ini",
+      "rate": "Honor Anda per jam",
+      "students": "Siswa",
+      "package": "Paket",
+      "hours": "{hours} jam",
+      "roster": "Siswa",
+      "noStudents": "Belum ada siswa.",
+      "lessons": "Pertemuan Anda",
+      "noLessons": "Belum ada pertemuan."
+    },
+    "logbooks": {
+      "title": "Logbook",
+      "empty": "Belum ada kelas yang ditugaskan kepada Anda."
+    },
+    "logbook": {
+      "wholeClass": "Seluruh siswa di kelas membaca logbook ini. Tulis tentang kelompok; jangan tulis catatan pribadi tentang satu siswa.",
+      "changesRequested": "{name} meminta revisi:",
+      "noLessons": "Belum ada pertemuan di bulan ini.",
+      "written": "Sudah diisi",
+      "needsEntry": "Perlu diisi",
+      "upcoming": "Akan datang",
+      "afterEnd": "Catatan bisa ditulis setelah pertemuan selesai.",
+      "submit": "Ajukan untuk disetujui",
+      "submitTitle": "Ajukan logbook ini?",
+      "submitMessage": "{count} pertemuan dikirim ke admin untuk disetujui. Anda tidak bisa mengubahnya kecuali admin meminta revisi.",
+      "submitted": "Logbook diajukan.",
+      "reasonNotClassTutor": "Hanya tutor kelas saat ini yang mengajukan bulan ini.",
+      "reasonLocked": "Logbook ini sudah diajukan atau disetujui.",
+      "reasonMonth": "Logbook bisa diajukan setelah bulan berakhir.",
+      "reasonEmpty": "Isi minimal satu catatan dulu.",
+      "reasonMissing": "{count} pertemuan belum ada catatannya atau belum selesai."
+    },
+    "earnings": {
+      "title": "Honor",
+      "approved": "Disetujui bulan ini",
+      "pending": "Menunggu bulan ini",
+      "allTime": "Total disetujui",
+      "empty": "Tidak ada pertemuan di bulan ini.",
+      "lesson": "Pertemuan",
+      "class": "Kelas",
+      "minutes": "Menit",
+      "rate": "Honor / jam",
+      "amount": "Jumlah",
+      "status": "Status",
+      "statuses": {
+        "upcoming": "Akan datang",
+        "awaiting_entry": "Perlu catatan",
+        "awaiting_approval": "Menunggu persetujuan",
+        "approved": "Disetujui"
+      }
     }
   }
 }

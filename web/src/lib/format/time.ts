@@ -76,3 +76,14 @@ export function shiftMonth(key: string, delta: number): string {
 export function isFuture(iso: string): boolean {
   return new Date(iso).getTime() > Date.now();
 }
+
+/** Now as ISO (server render time). */
+export function nowIso(): string {
+  return new Date().toISOString();
+}
+
+/** The first instant of the WIB month `offset` months from now, as ISO. */
+export function monthStartIso(offset = 0): string {
+  const key = shiftMonth(currentMonthKey(), offset);
+  return new Date(`${key}-01T00:00:00+07:00`).toISOString();
+}
