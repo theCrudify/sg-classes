@@ -59,7 +59,7 @@ export default async function TutorHome() {
           </Link>
         }
       />
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           emphasis
           icon={<Wallet />}
@@ -88,7 +88,7 @@ export default async function TutorHome() {
           hint={t('toWriteHint')}
         />
       </div>
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardTitle
             icon={<Clock />}

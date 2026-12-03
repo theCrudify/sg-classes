@@ -5,7 +5,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        'rounded-[var(--radius-card)] border border-cloud/80 bg-white p-5 shadow-[var(--shadow-card)] sm:p-6',
+        'rounded-[var(--radius-card)] border border-cloud/80 bg-white p-4 shadow-[var(--shadow-card)] sm:p-5',
         className,
       )}
       {...props}
@@ -25,7 +25,7 @@ export function CardTitle({
   description?: ReactNode;
 }) {
   return (
-    <div className="mb-5 flex items-start justify-between gap-4">
+    <div className="mb-4 flex items-start justify-between gap-4">
       <div className="flex items-start gap-3">
         {icon && (
           <span className="mt-0.5 grid size-8 place-items-center rounded-[var(--radius-card)] bg-gold-soft text-navy [&_svg]:size-4">

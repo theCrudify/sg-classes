@@ -35,8 +35,8 @@ export default async function StudentHome() {
   const firstName = me?.fullName.split(' ')[0] ?? '';
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="relative overflow-hidden rounded-[var(--radius-card)] bg-navy-deep p-6 text-white shadow-[var(--shadow-pop)] sm:p-8">
+    <div className="flex flex-col gap-5">
+      <section className="relative overflow-hidden rounded-[var(--radius-card)] bg-navy-deep p-5 text-white shadow-[var(--shadow-pop)] sm:p-6">
         <div aria-hidden className="absolute -right-16 -top-24 size-72 rounded-full bg-gold/15 blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-6">
           <div>
@@ -50,7 +50,7 @@ export default async function StudentHome() {
             {t('findClass')}
           </Link>
         </div>
-        <dl className="relative mt-8 grid gap-6 sm:grid-cols-3">
+        <dl className="relative mt-6 grid gap-6 sm:grid-cols-3">
           <div className="flex items-start gap-3">
             <span className="grid size-10 place-items-center rounded-[var(--radius-card)] bg-white/10 text-gold">
               <Clock className="size-5" />
@@ -126,7 +126,7 @@ export default async function StudentHome() {
             }
           />
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {classes.map((c) => (
               <Card key={c.enrollmentId} className="flex flex-col gap-5 p-0 sm:p-0">
                 <div className="flex items-start justify-between gap-3 border-b border-cloud/70 px-5 pb-4 pt-5">
