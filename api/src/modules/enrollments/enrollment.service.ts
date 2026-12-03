@@ -1,4 +1,4 @@
-import { INVOICE_KIND, INVOICE_STATUS } from '../../core/codes.generated.js';
+import { INVOICE_KIND, INVOICE_STATUS, NOTIFICATION_KIND } from '../../core/codes.generated.js';
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { ConflictError, NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
@@ -119,7 +119,7 @@ export class EnrollmentService {
         entityId: enrollment.id,
         after: { classId, invoice: invoice.number, amount: invoice.amount, hours },
       });
-      await this.notifier?.queue(outbox(repos), 'invoice_issued', [student.id], {
+      await this.notifier?.queue(outbox(repos), NOTIFICATION_KIND.invoice_issued, [student.id], {
         number: invoice.number,
         className: cls.name,
         amount: rp(invoice.amount),
@@ -180,7 +180,7 @@ export class EnrollmentService {
         entityId: invoice.id,
         after: { hours, amount: invoice.amount },
       });
-      await this.notifier?.queue(outbox(repos), 'invoice_issued', [student.id], {
+      await this.notifier?.queue(outbox(repos), NOTIFICATION_KIND.invoice_issued, [student.id], {
         number: invoice.number,
         className: cls.name,
         amount: rp(invoice.amount),

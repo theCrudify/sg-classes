@@ -1,4 +1,4 @@
-import { PAYOUT_STATUS, ROLE } from '../../core/codes.generated.js';
+import { PAYOUT_STATUS, ROLE, NOTIFICATION_KIND } from '../../core/codes.generated.js';
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { ConflictError, NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
@@ -71,7 +71,7 @@ export class PayoutService {
         entityId: id,
         after: { reference, net: payout.net },
       });
-      await this.notifier?.queue(outbox(repos), 'payout_paid', [payout.tutor_id], {
+      await this.notifier?.queue(outbox(repos), NOTIFICATION_KIND.payout_paid, [payout.tutor_id], {
         month: WibMonth.fromDateKey(payout.month).key,
         amount: rp(payout.net),
       });

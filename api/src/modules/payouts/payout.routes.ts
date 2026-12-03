@@ -1,3 +1,4 @@
+import { ROLE } from '../../core/codes.generated.js';
 import { Router, type RequestHandler } from 'express';
 import { validate } from '../../core/middlewares/validate.js';
 import { requireRole } from '../../core/middlewares/requireRole.js';
@@ -70,6 +71,12 @@ export function payoutRoutes(r: RoleRouters, c: PayoutController, gate: RequestH
   r.admin.post('/payouts/:id/mark-paid', gate, validate(MarkPayoutPaidRequest), c.markPaid);
   r.tutor.get('/payouts', gate, c.tutorList);
   const shared = Router();
-  shared.get('/payouts/:id/slip.pdf', gate, requireRole('tutor', 'admin'), validate(PayoutIdRequest), c.slip);
+  shared.get(
+    '/payouts/:id/slip.pdf',
+    gate,
+    requireRole(ROLE.tutor, ROLE.admin),
+    validate(PayoutIdRequest),
+    c.slip,
+  );
   return shared;
 }

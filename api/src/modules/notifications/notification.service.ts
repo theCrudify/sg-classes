@@ -1,4 +1,8 @@
-import type { NotificationChannel, NotificationKind } from '../../core/codes.generated.js';
+import {
+  NOTIFICATION_KIND,
+  type NotificationChannel,
+  type NotificationKind,
+} from '../../core/codes.generated.js';
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
@@ -102,7 +106,7 @@ export class NotificationService {
       for (const i of await notifications.dueInvoices(now, dueHours)) {
         await this.queue(
           notifications,
-          'invoice_due',
+          NOTIFICATION_KIND.invoice_due,
           [i.student_id],
           { number: i.number, className: i.class_name, amount: rp(i.amount), dueAt: wib(i.due_at) },
           { dedupeKey: `invoice_due:${i.id}` },
@@ -112,7 +116,7 @@ export class NotificationService {
       for (const l of await notifications.lessonsSoon(now, lessonHours)) {
         await this.queue(
           notifications,
-          'lesson_tomorrow',
+          NOTIFICATION_KIND.lesson_tomorrow,
           [l.student_id],
           { className: l.class_name, when: wib(l.starts_at) },
           { dedupeKey: `lesson:${l.lesson_id}` },
@@ -137,9 +141,12 @@ export class NotificationService {
         amount: rp(i.amount),
         dueAt: wib(i.due_at),
       };
-      await this.queue(repo, 'invoice_issued', [i.student_id], payload);
+      await this.queue(repo, NOTIFICATION_KIND.invoice_issued, [i.student_id], payload);
       if (alsoLowBalance)
-        await this.queue(repo, 'low_balance', [i.student_id], { className: i.class_name, hours: '< 3' });
+        await this.queue(repo, NOTIFICATION_KIND.low_balance, [i.student_id], {
+          className: i.class_name,
+          hours: '< 3',
+        });
     }
   }
 

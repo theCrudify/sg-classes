@@ -1,7 +1,7 @@
 import { EarningsCalculator } from '../../domain/EarningsCalculator.js';
 import { Minutes } from '../../domain/Minutes.js';
 import type { EarningLineRow, StatementRow, TutorReportRow } from './earnings.repository.js';
-import type { EarningsPreviewDto, StatementLineDto } from './earnings.dto.js';
+import { EARNING_STATUS, type EarningsPreviewDto, type StatementLineDto } from './earnings.dto.js';
 
 export function toEarningLine(r: EarningLineRow): EarningsPreviewDto['lines'][number] {
   const minutes = Minutes.between(r.starts_at, r.ends_at).value;
@@ -21,12 +21,12 @@ export function toStatementLine(r: StatementRow, now: Date): StatementLineDto {
   const minutes = Minutes.between(r.starts_at, r.ends_at).value;
   const status =
     r.earned !== null
-      ? 'approved'
+      ? EARNING_STATUS.approved
       : r.ends_at.getTime() > now.getTime()
-        ? 'upcoming'
+        ? EARNING_STATUS.upcoming
         : r.has_entry
-          ? 'awaiting_approval'
-          : 'awaiting_entry';
+          ? EARNING_STATUS.awaiting_approval
+          : EARNING_STATUS.awaiting_entry;
   return {
     lessonId: r.lesson_id,
     className: r.class_name,

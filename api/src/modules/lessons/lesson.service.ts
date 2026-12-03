@@ -1,4 +1,4 @@
-import { LESSON_STATUS, ROLE } from '../../core/codes.generated.js';
+import { LESSON_STATUS, ROLE, NOTIFICATION_KIND } from '../../core/codes.generated.js';
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { AppError, ConflictError, NotFoundError, ValidationError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
@@ -104,11 +104,16 @@ export class LessonService {
       });
       const box = outbox(repos);
       if (box) {
-        await this.notifier?.queue(box, 'lesson_changed', await box.classStudents(lesson.class_id), {
-          className: lesson.class_name,
-          change: 'cancelled',
-          when: wib(lesson.starts_at),
-        });
+        await this.notifier?.queue(
+          box,
+          NOTIFICATION_KIND.lesson_changed,
+          await box.classStudents(lesson.class_id),
+          {
+            className: lesson.class_name,
+            change: 'cancelled',
+            when: wib(lesson.starts_at),
+          },
+        );
       }
     });
     this.notifier?.flush();
@@ -156,11 +161,16 @@ export class LessonService {
       });
       const box = outbox(repos);
       if (box) {
-        await this.notifier?.queue(box, 'lesson_changed', await box.classStudents(lesson.class_id), {
-          className: lesson.class_name,
-          change: tutorId !== lesson.tutor_id ? 'substitute' : 'rescheduled',
-          when: wib(startsAt),
-        });
+        await this.notifier?.queue(
+          box,
+          NOTIFICATION_KIND.lesson_changed,
+          await box.classStudents(lesson.class_id),
+          {
+            className: lesson.class_name,
+            change: tutorId !== lesson.tutor_id ? 'substitute' : 'rescheduled',
+            when: wib(startsAt),
+          },
+        );
       }
     });
     this.notifier?.flush();

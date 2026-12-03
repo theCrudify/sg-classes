@@ -1,4 +1,4 @@
-import { REVIEW_ACTION } from '../../core/codes.generated.js';
+import { REVIEW_ACTION, NOTIFICATION_KIND, LOGBOOK_STATUS } from '../../core/codes.generated.js';
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { ConflictError, NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
@@ -74,7 +74,7 @@ export class LogbookService {
         classId,
         className: cls.name,
         month: month.key,
-        status: logbook?.status ?? 'draft',
+        status: logbook?.status ?? LOGBOOK_STATUS.draft,
         canEdit,
         isClassTutor,
         submit: {
@@ -215,10 +215,15 @@ export class LogbookService {
       // Students learn the logbook is readable only now, never its content before approval (A6).
       const box = outbox(repos);
       if (box) {
-        await this.notifier?.queue(box, 'logbook_approved', await box.classStudents(logbook.class_id), {
-          className: logbook.class_name,
-          month: WibMonth.fromDateKey(logbook.month).key,
-        });
+        await this.notifier?.queue(
+          box,
+          NOTIFICATION_KIND.logbook_approved,
+          await box.classStudents(logbook.class_id),
+          {
+            className: logbook.class_name,
+            month: WibMonth.fromDateKey(logbook.month).key,
+          },
+        );
       }
       return posted;
     });
@@ -238,11 +243,16 @@ export class LogbookService {
       const logbook = await logbooks.lock(id);
       if (!logbook) throw new NotFoundError('Logbook not found.');
       const status = LogbookStateMachine.requestChanges(logbook.status);
-      await this.notifier?.queue(outbox(repos), 'changes_requested', [logbook.class_tutor_id], {
-        className: logbook.class_name,
-        month: WibMonth.fromDateKey(logbook.month).key,
-        note,
-      });
+      await this.notifier?.queue(
+        outbox(repos),
+        NOTIFICATION_KIND.changes_requested,
+        [logbook.class_tutor_id],
+        {
+          className: logbook.class_name,
+          month: WibMonth.fromDateKey(logbook.month).key,
+          note,
+        },
+      );
       await logbooks.setStatus(id, { status });
       await logbooks.addReview({
         logbookId: id,

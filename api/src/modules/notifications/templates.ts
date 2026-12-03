@@ -1,11 +1,11 @@
-import type { NotificationKind } from '../../core/codes.generated.js';
+import { LOCALE, type Locale, type NotificationKind } from '../../core/codes.generated.js';
 
 type Payload = Record<string, string | number>;
 type Template = { subject: string; text: string };
 
 // Email and WhatsApp text in the recipient's language; payloads are already formatted
 // (Rupiah, WIB) and follow the A6 matrix, so templates only place values.
-const TEMPLATES: Record<'en' | 'id', Record<NotificationKind, Template>> = {
+const TEMPLATES: Record<Locale, Record<NotificationKind, Template>> = {
   en: {
     invoice_issued: {
       subject: 'Invoice {number}',
@@ -69,7 +69,7 @@ const TEMPLATES: Record<'en' | 'id', Record<NotificationKind, Template>> = {
 };
 
 export function render(kind: NotificationKind, payload: Payload, locale: string | null): Template {
-  const t = TEMPLATES[locale === 'id' ? 'id' : 'en'][kind];
+  const t = TEMPLATES[locale === LOCALE.id ? LOCALE.id : LOCALE.en][kind];
   const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(payload[k] ?? ''));
   return { subject: fill(t.subject), text: fill(t.text) };
 }

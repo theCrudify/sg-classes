@@ -1,3 +1,4 @@
+import { ROLE } from '../codes.generated.js';
 import { Router } from 'express';
 import { requireRole } from '../middlewares/requireRole.js';
 
@@ -13,8 +14,8 @@ export function createRoleRouters(): RoleRouters {
   const admin = Router();
   const tutor = Router();
   const student = Router();
-  admin.use(requireRole('admin'));
-  tutor.use(requireRole('tutor'));
-  student.use(requireRole('student'));
+  admin.use(requireRole(ROLE.admin));
+  tutor.use(requireRole(ROLE.tutor));
+  student.use(requireRole(ROLE.student));
   return { any: Router(), admin, tutor, student };
 }
