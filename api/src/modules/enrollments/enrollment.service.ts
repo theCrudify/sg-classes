@@ -8,14 +8,18 @@ import type { IClassRepository } from '../classes/class.repository.js';
 import type { IInvoiceRepository } from '../invoices/invoice.repository.js';
 import { toStudentInvoiceDto } from '../invoices/invoice.mapper.js';
 import type { SettingsService } from '../settings/settings.service.js';
+import type { ILessonRepository } from '../lessons/lesson.repository.js';
+import { toLessonDto } from '../lessons/lesson.mapper.js';
+import type { SettlementService } from '../ledger/settlement.service.js';
 import type { IEnrollmentRepository } from './enrollment.repository.js';
-import type { EnrollResponseDto } from './enrollment.dto.js';
-import { toEnrollmentDto } from './enrollment.mapper.js';
+import type { EnrollResponseDto, StudentClassDetailDto, StudentClassDto } from './enrollment.dto.js';
+import { toEnrollmentDto, toStudentClassDto } from './enrollment.mapper.js';
 
 export interface EnrollmentRepos {
   classes: IClassRepository;
   enrollments: IEnrollmentRepository;
   invoices: IInvoiceRepository;
+  lessons: ILessonRepository;
   audit: IAuditRepository;
 }
 
@@ -24,7 +28,35 @@ export class EnrollmentService {
     private readonly uow: IUnitOfWork<EnrollmentRepos>,
     private readonly settings: SettingsService,
     private readonly clock: Clock,
+    private readonly settlement?: SettlementService,
   ) {}
+
+  /** Paid classes only, each with hours left, next lesson and any invoice due (A3.5). */
+  async myClasses(student: AuthUser): Promise<StudentClassDto[]> {
+    await this.settlement?.settleDue();
+    const low = await this.settings.int('low_balance_minutes');
+    const rows = await this.uow.read(({ enrollments }) =>
+      enrollments.listAccessible(student.id, this.clock.now()),
+    );
+    return rows.map((r) => toStudentClassDto(r, low));
+  }
+
+  /** Lessons and balance for a paid class; upcoming lessons stay hidden while out of hours (D3). */
+  async myClass(student: AuthUser, classId: string): Promise<StudentClassDetailDto> {
+    await this.settlement?.settleDue();
+    const low = await this.settings.int('low_balance_minutes');
+    const now = this.clock.now();
+    return this.uow.read(async ({ enrollments, lessons }) => {
+      const [row] = await enrollments.listAccessible(student.id, now, classId);
+      if (!row) throw new NotFoundError('Class not found.');
+      const list = await lessons.list(
+        { classId, startsBefore: row.debits_hours ? undefined : now },
+        undefined,
+        100,
+      );
+      return { ...toStudentClassDto(row, low), lessons: list.map(toLessonDto) };
+    });
+  }
 
   /**
    * B5.1. Pre-checks give friendly answers; the unique index and the capacity trigger still

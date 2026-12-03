@@ -16,8 +16,10 @@ import type {
   ClassPatchDto,
   CreateClassDto,
   ListClassesDto,
+  TutorClassDetailDto,
+  TutorClassDto,
 } from './class.dto.js';
-import { toAdminClassDto, toCatalogDto } from './class.mapper.js';
+import { toAdminClassDto, toCatalogDto, toTutorClassDto } from './class.mapper.js';
 
 export interface ClassRepos {
   classes: IClassRepository;
@@ -48,6 +50,28 @@ export class ClassService {
     return this.uow.read(async ({ classes }) => {
       const rows = await classes.list({ onlyOpen: true }, decodeCursor(query.cursor), query.limit + 1);
       return toPage(rows, query.limit, toCatalogDto);
+    });
+  }
+
+  /** Classes assigned to the tutor now; past classes stay reachable only through their own lessons. */
+  tutorClasses(tutor: AuthUser, query: ListClassesDto['query']): Promise<Page<TutorClassDto>> {
+    return this.uow.read(async ({ classes }) => {
+      const rows = await classes.list(
+        { onlyOpen: false, tutorId: tutor.id },
+        decodeCursor(query.cursor),
+        query.limit + 1,
+      );
+      return toPage(rows, query.limit, toTutorClassDto);
+    });
+  }
+
+  async tutorClass(tutor: AuthUser, id: string): Promise<TutorClassDetailDto> {
+    return this.uow.read(async ({ classes }) => {
+      const row = await classes.findById(id);
+      // Another tutor's class does not exist for this caller (404, never 403).
+      if (!row || row.tutor_id !== tutor.id) throw new NotFoundError('Class not found.');
+      const roster = await classes.roster(id);
+      return { ...toTutorClassDto(row), roster: roster.map((s) => ({ fullName: s.full_name })) };
     });
   }
 

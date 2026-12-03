@@ -108,3 +108,27 @@ export const ChangeImpact = z
   })
   .meta({ id: 'ClassChangeImpact' });
 export type ChangeImpactDto = z.infer<typeof ChangeImpact>;
+
+/** Tutors see their own rate and roster names only: never the student rate or revenue (A6). */
+export const TutorClass = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    description: z.string(),
+    capacity: z.number().int(),
+    packageHours: z.number().int(),
+    status: z.enum(CLASS_STATUS),
+    tutorRate: z.number().int(),
+    seatsTaken: z.number().int(),
+  })
+  .meta({ id: 'TutorClass' });
+export type TutorClassDto = z.infer<typeof TutorClass>;
+export const TutorClassPage = pageSchema(TutorClass, 'TutorClassPage');
+export const TutorClassDetail = TutorClass.extend({
+  roster: z.array(z.object({ fullName: z.string() })),
+}).meta({
+  id: 'TutorClassDetail',
+});
+export type TutorClassDetailDto = z.infer<typeof TutorClassDetail>;
+export const TutorClassRequest = { params: z.object({ classId: z.uuid() }).strict() };
+export type TutorClassRequestDto = RequestDto<typeof TutorClassRequest>;

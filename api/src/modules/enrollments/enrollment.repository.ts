@@ -24,6 +24,23 @@ export interface EnrollmentChange {
   ended_at?: Date | null;
 }
 
+/** A student's class card: enrollment, balance, next lesson and any open invoice, in one row. */
+export interface StudentClassRow {
+  enrollment_id: string;
+  class_id: string;
+  class_name: string;
+  description: string;
+  tutor_name: string;
+  status: EnrollmentStatus;
+  debits_hours: boolean;
+  activated_at: Date | null;
+  seat_held_until: Date | null;
+  balance_minutes: number;
+  next_lesson_at: Date | null;
+  open_invoice: { id: string; number: string; amount: number; dueAt: string; kind: string } | null;
+  created_at: Date;
+}
+
 export interface IEnrollmentRepository {
   findLive(classId: string, studentId: string): Promise<EnrollmentRow | null>;
   insertPending(classId: string, studentId: string, seatHeldUntil: Date): Promise<EnrollmentRow>;
@@ -31,6 +48,10 @@ export interface IEnrollmentRepository {
   update(id: string, change: EnrollmentChange): Promise<void>;
   /** D3: unpaid initial invoices past due are voided and their pending enrollment ends. */
   expireUnpaidHolds(now: Date): Promise<number>;
+  /** Paid classes only (A3.5): enrollments whose status grants access. */
+  listAccessible(studentId: string, now: Date, classId?: string): Promise<StudentClassRow[]>;
+  /** The student's latest enrollment in a class, whatever its status (for ended-enrollment logbooks). */
+  findLatest(classId: string, studentId: string): Promise<EnrollmentRow | null>;
 }
 
 const columns = {
@@ -75,6 +96,34 @@ export class EnrollmentRepository implements IEnrollmentRepository {
 
   async update(id: string, change: EnrollmentChange): Promise<void> {
     await this.db.enrollments.update({ where: { id }, data: change });
+  }
+
+  listAccessible(studentId: string, now: Date, classId?: string): Promise<StudentClassRow[]> {
+    return this.db.$queryRaw<StudentClassRow[]>`
+      select e.id as enrollment_id, e.class_id, c.name as class_name, c.description, t.full_name as tutor_name,
+             e.status, s.debits_hours, e.activated_at, e.seat_held_until, e.created_at,
+             (select coalesce(sum(h.delta_minutes), 0) from app.hour_ledger h where h.enrollment_id = e.id)::int as balance_minutes,
+             case when s.debits_hours then (
+               select min(l.starts_at) from app.lessons l
+               where l.class_id = e.class_id and l.is_active and l.starts_at > ${now}) end as next_lesson_at,
+             (select json_build_object('id', i.id, 'number', i.number, 'amount', i.amount, 'dueAt', i.due_at, 'kind', i.kind)
+              from app.invoices i where i.enrollment_id = e.id and i.is_open) as open_invoice
+      from app.enrollments e
+      join app.enrollment_statuses s on s.code = e.status
+      join app.classes c on c.id = e.class_id
+      join app.profiles t on t.id = c.tutor_id
+      where e.student_id = ${studentId}::uuid and s.grants_access
+        and (${classId ?? null}::uuid is null or e.class_id = ${classId ?? null}::uuid)
+      order by e.created_at desc
+      limit 100`;
+  }
+
+  async findLatest(classId: string, studentId: string): Promise<EnrollmentRow | null> {
+    return (await this.db.enrollments.findFirst({
+      where: { class_id: classId, student_id: studentId },
+      orderBy: { created_at: 'desc' },
+      select: columns,
+    })) as EnrollmentRow | null;
   }
 
   async expireUnpaidHolds(now: Date): Promise<number> {

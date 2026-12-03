@@ -74,7 +74,7 @@ function setup(opts: { taken?: number; live?: boolean; accepts?: boolean } = {})
   const audit = new FakeAudit();
   const clock = new FixedClock(now);
   const service = new EnrollmentService(
-    new FakeUnitOfWork({ classes, enrollments, invoices: invoiceRepo, audit }),
+    new FakeUnitOfWork({ classes, enrollments, invoices: invoiceRepo, lessons: {} as never, audit }),
     fakeSettings({}, clock),
     clock,
   );

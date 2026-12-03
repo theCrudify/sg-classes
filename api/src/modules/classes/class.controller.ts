@@ -1,7 +1,13 @@
 import type { Request, Response } from 'express';
 import { BaseController } from '../../core/http/BaseController.js';
 import type { ClassService } from './class.service.js';
-import type { CreateClassDto, GetClassDto, ListClassesDto, UpdateClassDto } from './class.dto.js';
+import type {
+  CreateClassDto,
+  GetClassDto,
+  ListClassesDto,
+  TutorClassRequestDto,
+  UpdateClassDto,
+} from './class.dto.js';
 
 export class ClassController extends BaseController {
   constructor(private readonly classes: ClassService) {
@@ -32,6 +38,17 @@ export class ClassController extends BaseController {
   update = async (req: Request, res: Response) => {
     const { params, body } = this.dto<UpdateClassDto>(req);
     this.ok(res, await this.classes.update(this.user(req), params.id, body));
+  };
+
+  tutorClasses = async (req: Request, res: Response) => {
+    this.ok(res, await this.classes.tutorClasses(this.user(req), this.dto<ListClassesDto>(req).query));
+  };
+
+  tutorClass = async (req: Request, res: Response) => {
+    this.ok(
+      res,
+      await this.classes.tutorClass(this.user(req), this.dto<TutorClassRequestDto>(req).params.classId),
+    );
   };
 
   tutors = async (_req: Request, res: Response) => {

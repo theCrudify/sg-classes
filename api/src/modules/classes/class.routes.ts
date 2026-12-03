@@ -10,6 +10,9 @@ import {
   CreateClassRequest,
   GetClassRequest,
   ListClassesRequest,
+  TutorClassDetail,
+  TutorClassPage,
+  TutorClassRequest,
   TutorList,
   UpdateClassRequest,
 } from './class.dto.js';
@@ -87,6 +90,26 @@ registry.registerPath({
   responses: { 200: { description: 'Tutors', ...json(TutorList) }, ...errorResponses('FORBIDDEN') },
 });
 
+registry.registerPath({
+  method: 'get',
+  path: '/tutor/classes',
+  tags: ['Tutor'],
+  summary: 'Assigned classes with the tutor rate',
+  request: { query: ListClassesRequest.query },
+  responses: { 200: { description: 'Page', ...json(TutorClassPage) }, ...errorResponses('FORBIDDEN') },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/tutor/classes/{classId}',
+  tags: ['Tutor'],
+  summary: 'Class detail and roster names',
+  request: { params: TutorClassRequest.params },
+  responses: {
+    200: { description: 'Class', ...json(TutorClassDetail) },
+    ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
+  },
+});
+
 export function classRoutes(r: RoleRouters, c: ClassController): void {
   r.student.get('/catalog', validate(ListClassesRequest), c.catalog);
   r.admin.get('/classes', validate(ListClassesRequest), c.list);
@@ -95,4 +118,6 @@ export function classRoutes(r: RoleRouters, c: ClassController): void {
   r.admin.patch('/classes/:id', validate(UpdateClassRequest), c.update);
   r.admin.post('/classes/:id/preview-change', validate(UpdateClassRequest), c.previewChange);
   r.admin.get('/tutors', c.tutors);
+  r.tutor.get('/classes', validate(ListClassesRequest), c.tutorClasses);
+  r.tutor.get('/classes/:classId', validate(TutorClassRequest), c.tutorClass);
 }
