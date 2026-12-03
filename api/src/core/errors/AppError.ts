@@ -1,40 +1,40 @@
+import { ERROR_STATUS, type ErrorCode } from './errorCodes.js';
+
 export class AppError extends Error {
+  readonly status: number;
+
   constructor(
-    readonly code: string,
-    readonly status: number,
+    readonly code: ErrorCode,
     message: string,
     readonly details: Record<string, unknown> = {},
   ) {
     super(message);
+    this.status = ERROR_STATUS[code];
   }
 }
 
 export class ValidationError extends AppError {
   constructor(message = 'Some fields are invalid.', details: Record<string, unknown> = {}) {
-    super('VALIDATION_FAILED', 400, message, details);
+    super('VALIDATION_FAILED', message, details);
   }
 }
 
 export class NotFoundError extends AppError {
   constructor(message = 'Not found.') {
-    super('NOT_FOUND', 404, message);
+    super('NOT_FOUND', message);
   }
 }
 
 export class ForbiddenError extends AppError {
   constructor(message = 'You do not have access to this area.') {
-    super('FORBIDDEN', 403, message);
+    super('FORBIDDEN', message);
   }
 }
 
 export class UnauthenticatedError extends AppError {
   constructor(message = 'Please sign in again.') {
-    super('UNAUTHENTICATED', 401, message);
+    super('UNAUTHENTICATED', message);
   }
 }
 
-export class ConflictError extends AppError {
-  constructor(code: string, message: string, details: Record<string, unknown> = {}) {
-    super(code, 409, message, details);
-  }
-}
+export class ConflictError extends AppError {}
