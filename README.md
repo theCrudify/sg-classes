@@ -44,6 +44,19 @@ npm run dev     # api on http://localhost:4000, web on http://localhost:3000
 
 `supabase db reset` starts over from the migrations and the base seed. `web/.env.local` holds `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `API_URL`; `api/.env` is described in [`api/.env.example`](api/.env.example).
 
+### Without Docker (local Postgres)
+
+If Docker is not available, run the app against a local PostgreSQL 16+ and a small stand-in for Supabase Auth (`scripts/local/auth.mjs`: password sign-in, refresh, logout and the admin endpoints the app uses; sign-ups stay refused):
+
+```bash
+npm ci
+node scripts/local/setup.mjs   # user-owned Postgres on :54329 (no sudo), schema + seed, writes api/.env and web/.env.local
+node scripts/local/auth.mjs    # login server on :54321 — keep it running
+npm run dev                    # api :4000, web :3000
+```
+
+`node scripts/local/setup.mjs` again resets the database to the base seed; `node scripts/local/setup.mjs --start` only starts Postgres after a reboot. Data lives in `../.sg-pgdata`, outside the repo.
+
 ## Quick tour (about 5 minutes, base seed)
 
 1. Sign in as **Citra**, then **Dimas**: _Find a class_ → _Enroll_ on Math Olympiad — Group A. Each gets an Rp1.800.000 invoice and a 48-hour seat hold.
