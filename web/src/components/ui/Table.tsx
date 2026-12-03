@@ -1,9 +1,22 @@
 import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react';
 import { cn } from './cn';
 
-export function Table({ children, caption }: { children: ReactNode; caption?: string }) {
+export function Table({
+  children,
+  caption,
+  flush,
+}: {
+  children: ReactNode;
+  caption?: string;
+  flush?: boolean;
+}) {
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-cloud/80 bg-white shadow-[var(--shadow-card)]">
+    <div
+      className={cn(
+        'overflow-x-auto bg-white',
+        !flush && 'rounded-[var(--radius-card)] border border-cloud shadow-[var(--shadow-card)]',
+      )}
+    >
       <table className="w-full border-collapse text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
         {children}
@@ -21,7 +34,7 @@ export function Th({
     <th
       scope="col"
       className={cn(
-        'border-b border-cloud bg-canvas px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-navy/70 first:pl-5 last:pr-5',
+        'border-b border-cloud bg-canvas/65 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-muted first:pl-5 last:pr-5',
         numeric && 'text-right',
         className,
       )}
@@ -38,7 +51,7 @@ export function Td({
   return (
     <td
       className={cn(
-        'border-b border-cloud/70 px-4 py-3 align-middle first:pl-5 last:pr-5',
+        'border-b border-cloud/75 px-4 py-3 align-middle text-navy first:pl-5 last:pr-5',
         numeric && 'num text-right',
         className,
       )}
@@ -48,5 +61,5 @@ export function Td({
 }
 
 export function Tr(props: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className="transition-colors hover:bg-canvas/60 last:[&>td]:border-b-0" {...props} />;
+  return <tr className="transition-colors hover:bg-canvas/45 last:[&>td]:border-b-0" {...props} />;
 }

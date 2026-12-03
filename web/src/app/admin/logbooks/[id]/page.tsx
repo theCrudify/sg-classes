@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Wallet } from 'lucide-react';
 import { Callout, Card, CardTitle } from '@/components/ui/Card';
 import { DateChip, timeRangeWIB } from '@/components/ui/DateChip';
 import { EntryView } from '@/features/logbooks/components/EntryView';
@@ -34,14 +33,14 @@ export default async function AdminLogbookPage({ params }: { params: Promise<{ i
         title={formatMonth(lb.month, locale)}
         action={<StatusBadge group="logbook_statuses" code={lb.status} />}
       />
-      <div className="grid gap-4 lg:grid-cols-5">
+      <div className="grid gap-5 lg:grid-cols-5">
         <div className="flex flex-col gap-4 lg:col-span-3">
           {lb.lessons.map(({ lesson, entry }) => (
             <Card key={lesson.id} className="flex gap-4">
               <DateChip iso={lesson.startsAt} locale={locale} />
               <div className="flex min-w-0 flex-1 flex-col gap-3">
-                <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
-                  <span className="num font-medium text-navy">
+                <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+                  <span className="num font-semibold text-navy">
                     {timeRangeWIB(lesson.startsAt, lesson.endsAt)}
                   </span>
                   ·<span>{lesson.tutorName}</span>
@@ -49,16 +48,18 @@ export default async function AdminLogbookPage({ params }: { params: Promise<{ i
                 {entry ? (
                   <EntryView entry={entry} />
                 ) : (
-                  <p className="text-sm text-danger-strong">{t('noEntry')}</p>
+                  <p className="text-sm font-medium text-danger-strong">{t('noEntry')}</p>
                 )}
               </div>
             </Card>
           ))}
         </div>
-        <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:col-span-2 lg:self-start">
-          <Card>
-            <CardTitle icon={<Wallet />}>{t('earnings')}</CardTitle>
-            <Table caption={t('earnings')}>
+        <div className="flex flex-col gap-4 lg:sticky lg:top-18 lg:col-span-2 lg:self-start">
+          <Card className="overflow-hidden p-0">
+            <div className="px-5 pt-4 pb-1">
+              <CardTitle>{t('earnings')}</CardTitle>
+            </div>
+            <Table caption={t('earnings')} flush>
               <thead>
                 <tr>
                   <Th>{t('date')}</Th>
@@ -83,7 +84,7 @@ export default async function AdminLogbookPage({ params }: { params: Promise<{ i
                     </Td>
                   </Tr>
                 ))}
-                <Tr>
+                <Tr className="bg-canvas/50">
                   <Td className="font-semibold">{t('total')}</Td>
                   <Td />
                   <Td />

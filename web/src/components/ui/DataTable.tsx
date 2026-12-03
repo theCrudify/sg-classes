@@ -68,11 +68,11 @@ export function DataTable({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="overflow-hidden rounded-[var(--radius-card)] border border-cloud bg-white shadow-[var(--shadow-card)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cloud px-4 py-2.5 sm:px-5">
         <label className="relative w-full max-w-xs">
           <span className="sr-only">{t('search')}</span>
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted" />
           <input
             type="search"
             value={query}
@@ -81,10 +81,10 @@ export function DataTable({
               setPage(0);
             }}
             placeholder={t('search')}
-            className="h-9 w-full rounded-[var(--radius-card)] border border-cloud bg-white pr-3 pl-9 text-sm shadow-xs outline-none hover:border-navy/30 focus:border-navy"
+            className="h-8 w-full rounded-[var(--radius-control)] border border-cloud bg-surface/60 pr-3 pl-8 text-xs text-navy outline-none transition-colors placeholder:text-muted/80 hover:border-navy/30 focus:border-navy focus:bg-white"
           />
         </label>
-        <label className="flex items-center gap-2 text-sm text-muted">
+        <label className="flex items-center gap-2 text-xs text-muted">
           {t('perPage')}
           <select
             value={size}
@@ -92,7 +92,7 @@ export function DataTable({
               setSize(Number(e.target.value));
               setPage(0);
             }}
-            className="h-9 rounded-[var(--radius-card)] border border-cloud bg-white px-2 text-sm text-navy"
+            className="h-8 rounded-[var(--radius-control)] border border-cloud bg-white px-2 text-xs font-medium text-navy transition-colors hover:border-navy/30"
           >
             {SIZES.map((s) => (
               <option key={s} value={s}>
@@ -102,7 +102,7 @@ export function DataTable({
           </select>
         </label>
       </div>
-      <Table caption={caption}>
+      <Table caption={caption} flush>
         <thead>
           <tr>
             <Th className="w-12">{t('number')}</Th>
@@ -122,7 +122,7 @@ export function DataTable({
                       type="button"
                       onClick={() => toggle(i)}
                       className={cn(
-                        'inline-flex items-center gap-1 uppercase hover:text-navy',
+                        'inline-flex items-center gap-1 uppercase transition-colors hover:text-navy',
                         active && 'text-navy',
                       )}
                     >
@@ -138,14 +138,14 @@ export function DataTable({
         <tbody>
           {slice.length === 0 ? (
             <tr>
-              <Td colSpan={columns.length + 1} className="py-8 text-center text-muted">
+              <Td colSpan={columns.length + 1} className="py-10 text-center text-sm text-muted">
                 {t('noMatch', { query })}
               </Td>
             </tr>
           ) : (
             slice.map((r, i) => (
               <Tr key={r.id}>
-                <Td className="num text-muted">{start + i + 1}</Td>
+                <Td className="num text-xs text-muted">{start + i + 1}</Td>
                 {r.cells.map((cell, j) => (
                   <Td key={j} numeric={columns[j]?.numeric}>
                     {cell}
@@ -156,7 +156,7 @@ export function DataTable({
           )}
         </tbody>
       </Table>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cloud bg-canvas/35 px-4 py-2.5 text-xs text-muted sm:px-5">
         <span className="num">
           {shown.length === 0
             ? t('empty')
@@ -168,9 +168,9 @@ export function DataTable({
             onClick={() => setPage(current - 1)}
             disabled={current === 0}
             aria-label={t('previous')}
-            className="grid size-8 place-items-center rounded-lg border border-cloud bg-white text-navy disabled:opacity-40"
+            className="grid size-7 place-items-center rounded-[var(--radius-control)] border border-cloud bg-white text-navy transition-colors hover:bg-canvas disabled:opacity-40"
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-3.5" />
           </button>
           {Array.from({ length: pages }, (_, p) => p)
             .filter((p) => p === 0 || p === pages - 1 || Math.abs(p - current) <= 1)
@@ -182,8 +182,10 @@ export function DataTable({
                   onClick={() => setPage(p)}
                   aria-current={p === current ? 'page' : undefined}
                   className={cn(
-                    'num grid h-8 min-w-8 place-items-center rounded-lg border px-2 text-sm',
-                    p === current ? 'border-navy bg-navy text-white' : 'border-cloud bg-white text-navy',
+                    'num grid h-7 min-w-7 place-items-center rounded-[var(--radius-control)] border px-2 text-xs font-medium transition-colors',
+                    p === current
+                      ? 'border-navy bg-navy text-white'
+                      : 'border-cloud bg-white text-navy hover:bg-canvas',
                   )}
                 >
                   {p + 1}
@@ -195,9 +197,9 @@ export function DataTable({
             onClick={() => setPage(current + 1)}
             disabled={current >= pages - 1}
             aria-label={t('next')}
-            className="grid size-8 place-items-center rounded-lg border border-cloud bg-white text-navy disabled:opacity-40"
+            className="grid size-7 place-items-center rounded-[var(--radius-control)] border border-cloud bg-white text-navy transition-colors hover:bg-canvas disabled:opacity-40"
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-3.5" />
           </button>
         </nav>
       </div>

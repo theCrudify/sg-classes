@@ -19,14 +19,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2"
+        className="fixed bottom-4 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2"
       >
         {items.map((t) => (
           <div
             key={t.id}
             className={cn(
-              'rounded-[var(--radius-card)] border-l-4 bg-white px-4 py-3 text-sm shadow-lg',
-              t.tone === 'success' ? 'border-success' : 'border-danger',
+              'rounded-[var(--radius-control)] border border-cloud border-l-[3px] bg-white px-4 py-3 text-sm font-medium text-navy shadow-[var(--shadow-pop)]',
+              t.tone === 'success' ? 'border-l-success' : 'border-l-danger',
             )}
           >
             {t.text}

@@ -24,27 +24,33 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
   const [features, label] = await Promise.all([getFeatures(), codeLabeler(locale)]);
   return (
     <>
-      <PageHeader title={s.fullName} />
+      <PageHeader eyebrow={s.email} title={s.fullName} />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {s.enrollments.map((e) => (
-          <Card key={e.enrollmentId} className="flex flex-col gap-2">
-            <p className="font-medium">{e.className}</p>
-            <StatusBadge group="enrollment_statuses" code={e.status} />
-            <p className="num text-2xl font-semibold">
-              {tc('hours', { hours: formatHours(e.balanceMinutes, locale) })}
-            </p>
-            <AdjustButton enrollmentId={e.enrollmentId} className={e.className} />
-            {features.refunds && e.balanceMinutes > 0 && (
-              <RefundButton
-                enrollmentId={e.enrollmentId}
-                className={e.className}
-                hoursLeft={e.balanceMinutes / 60}
-              />
-            )}
+          <Card key={e.enrollmentId} className="flex flex-col overflow-hidden p-0">
+            <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
+              <p className="font-semibold text-navy">{e.className}</p>
+              <StatusBadge group="enrollment_statuses" code={e.status} />
+            </div>
+            <div className="px-5 pb-4">
+              <p className="num text-2xl font-semibold tracking-tight text-navy">
+                {tc('hours', { hours: formatHours(e.balanceMinutes, locale) })}
+              </p>
+            </div>
+            <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-cloud bg-canvas/45 px-5 py-2.5">
+              <AdjustButton enrollmentId={e.enrollmentId} className={e.className} />
+              {features.refunds && e.balanceMinutes > 0 && (
+                <RefundButton
+                  enrollmentId={e.enrollmentId}
+                  className={e.className}
+                  hoursLeft={e.balanceMinutes / 60}
+                />
+              )}
+            </div>
           </Card>
         ))}
       </div>
-      <h2 className="mb-3 text-base font-semibold">{t('ledger')}</h2>
+      <h2 className="mb-3 text-[15px] font-semibold tracking-tight text-navy">{t('ledger')}</h2>
       <DataTable
         caption={t('ledger')}
         columns={[

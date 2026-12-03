@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
+import { Bell } from 'lucide-react';
 import { cn } from '@/components/ui/cn';
 import { markReadAction } from '@/features/notifications/notifications.actions';
 
@@ -22,29 +23,19 @@ export function BellMenu({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={t('label', { count: unread })}
-        className="relative grid size-9 place-items-center rounded-full border border-cloud bg-surface text-navy shadow-xs transition-colors hover:border-navy/30"
+        className="relative grid size-8 place-items-center rounded-[var(--radius-control)] border border-cloud bg-white text-navy shadow-2xs transition-colors hover:border-navy/30 hover:bg-canvas"
       >
-        <svg
-          aria-hidden
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
-        </svg>
+        <Bell className="size-4" aria-hidden />
         {unread > 0 && (
-          <span className="num absolute -right-2 -top-2 rounded-full bg-gold px-1.5 text-xs font-semibold text-navy">
+          <span className="num absolute -top-1.5 -right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-navy ring-2 ring-white">
             {unread}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-[var(--radius-card)] border border-cloud bg-surface shadow-[var(--shadow-pop)]">
+        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-[var(--radius-card)] border border-cloud bg-white shadow-[var(--shadow-pop)]">
           {items.length === 0 ? (
-            <p className="p-4 text-sm text-muted">{t('empty')}</p>
+            <p className="p-4 text-xs text-muted">{t('empty')}</p>
           ) : (
             <ul className="max-h-96 divide-y divide-cloud overflow-y-auto">
               {items.map((n) => (
@@ -53,12 +44,14 @@ export function BellMenu({
                     type="button"
                     onClick={() => start(() => markReadAction(n.id))}
                     className={cn(
-                      'block w-full px-4 py-3 text-left text-sm',
-                      n.unread ? 'border-l-4 border-gold bg-gold-soft' : 'border-l-4 border-transparent',
+                      'block w-full px-4 py-3 text-left text-xs leading-relaxed transition-colors hover:bg-canvas/60',
+                      n.unread
+                        ? 'border-l-[3px] border-gold bg-gold-soft/50'
+                        : 'border-l-[3px] border-transparent',
                     )}
                   >
-                    {n.text}
-                    <span className="mt-1 block text-xs text-muted">{n.when}</span>
+                    <span className="block text-navy">{n.text}</span>
+                    <span className="mt-1 block text-[11px] text-muted">{n.when}</span>
                   </button>
                 </li>
               ))}

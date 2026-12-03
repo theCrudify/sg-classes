@@ -39,13 +39,19 @@ export default async function AdminInvoicesPage({
       <PageHeader
         title={t('title')}
         filters={
-          <nav aria-label={t('filter')} className="flex flex-wrap gap-2">
+          <nav
+            aria-label={t('filter')}
+            className="inline-flex flex-wrap items-center gap-0.5 rounded-[var(--radius-control)] border border-cloud bg-canvas p-0.5"
+          >
             {FILTERS.map((f) => (
               <Link
                 key={f}
                 href={`?filter=${f}`}
                 aria-current={f === filter ? 'page' : undefined}
-                className={cn(buttonClass('ghost', 'sm'), f === filter && 'border-gold bg-gold-soft')}
+                className={cn(
+                  'rounded-[4px] px-3 py-1 text-xs font-medium transition-colors',
+                  f === filter ? 'bg-white text-navy shadow-2xs' : 'text-muted hover:text-navy',
+                )}
               >
                 {t(`filters.${f}`)}
               </Link>

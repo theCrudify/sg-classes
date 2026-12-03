@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { buttonClass } from '@/components/ui/Button';
 import { Money } from '@/components/ui/Money';
 import { EmptyState, PageHeader, Stat } from '@/components/ui/States';
 import { DataTable } from '@/components/ui/DataTable';
@@ -20,20 +22,30 @@ export default async function AdminTutorEarningsPage({
     <>
       <PageHeader
         title={t('title')}
-        filters={
-          <nav className="flex items-center gap-3 text-sm">
-            <Link href={`?month=${shiftMonth(month, -1)}`} className="underline">
-              ←
+        action={
+          <nav className="flex items-center gap-1.5">
+            <Link
+              href={`?month=${shiftMonth(month, -1)}`}
+              aria-label={formatMonth(shiftMonth(month, -1), locale)}
+              className={buttonClass('ghost', 'sm')}
+            >
+              <ChevronLeft />
             </Link>
-            <span className="font-medium">{formatMonth(month, locale)}</span>
-            <Link href={`?month=${shiftMonth(month, 1)}`} className="underline">
-              →
+            <span className="min-w-32 text-center text-sm font-semibold text-navy">
+              {formatMonth(month, locale)}
+            </span>
+            <Link
+              href={`?month=${shiftMonth(month, 1)}`}
+              aria-label={formatMonth(shiftMonth(month, 1), locale)}
+              className={buttonClass('ghost', 'sm')}
+            >
+              <ChevronRight />
             </Link>
           </nav>
         }
       />
       <div className="mb-6 max-w-xs">
-        <Stat label={t('total')} value={<Money amount={r.total} />} />
+        <Stat emphasis label={t('total')} value={<Money amount={r.total} />} />
       </div>
       {r.items.length === 0 ? (
         <EmptyState title={t('empty')} />

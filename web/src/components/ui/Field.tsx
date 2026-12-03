@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { cn } from './cn';
 
 const control =
-  'w-full rounded-[var(--radius-card)] border border-cloud bg-white px-3 py-2 text-sm text-navy shadow-xs transition-colors placeholder:text-muted/80 hover:border-navy/30 focus-visible:border-navy aria-[invalid=true]:border-danger';
+  'w-full rounded-[var(--radius-control)] border border-cloud bg-white px-3 py-2 text-sm text-navy shadow-2xs transition-colors placeholder:text-muted/70 hover:border-navy/30 focus-visible:border-navy aria-[invalid=true]:border-danger read-only:bg-canvas/50';
 
 /** Every input has a visible label; errors render in place and are announced (C4, C6). */
 export function Field({
@@ -19,14 +19,14 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-semibold">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[13px] font-medium text-navy">
         {label}
       </label>
       {children}
       {hint && <p className="text-xs text-muted">{hint}</p>}
       {errors?.map((e) => (
-        <p key={e} id={`${id}-error`} className="text-xs text-danger-strong" role="alert">
+        <p key={e} id={`${id}-error`} className="text-xs font-medium text-danger-strong" role="alert">
           {e}
         </p>
       ))}
@@ -35,11 +35,11 @@ export function Field({
 }
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(control, 'h-10', className)} {...props} />;
+  return <input className={cn(control, 'h-9', className)} {...props} />;
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cn(control, 'h-10', className)} {...props} />;
+  return <select className={cn(control, 'h-9 py-1.5', className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -52,7 +52,9 @@ export function DateTimeInputWIB(props: Omit<InputHTMLAttributes<HTMLInputElemen
   return (
     <div className="flex items-center gap-2">
       <Input type="datetime-local" step={900} {...props} className="min-w-0 flex-1" />
-      <span className="shrink-0 text-xs font-medium text-muted">WIB</span>
+      <span className="shrink-0 rounded-[var(--radius-control)] border border-cloud bg-canvas px-2 py-1 text-[11px] font-semibold tracking-wide text-muted">
+        WIB
+      </span>
     </div>
   );
 }

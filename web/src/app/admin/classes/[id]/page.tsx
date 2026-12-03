@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Card, CardTitle } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Money } from '@/components/ui/Money';
-import { PageHeader, Stat } from '@/components/ui/States';
+import { EmptyState, PageHeader, Stat, StatStrip } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { archiveClassAction } from '@/features/classes/classes.actions';
 import { ClassForm } from '@/features/classes/components/ClassForm';
@@ -51,9 +51,10 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
   return (
     <>
       <PageHeader
+        eyebrow={cls.tutorName}
         title={cls.name}
         action={
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <StatusBadge group="class_statuses" code={cls.status} />
             <ConfirmDialog
               trigger={archived ? t('reopen') : t('archive')}
@@ -69,24 +70,24 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
           </div>
         }
       />
-      <div className="mb-6 grid gap-4 sm:grid-cols-4">
+      <StatStrip className="mb-4">
         <Stat label={t('seats')} value={`${cls.seatsTaken} / ${cls.capacity}`} />
         <Stat label={t('packagePrice')} value={<Money amount={cls.packagePrice} />} />
         <Stat label={t('breakEven')} value={cls.breakEvenSeats} />
-        <Stat label={t('tutor')} value={<span className="text-base">{cls.tutorName}</span>} />
-      </div>
+        <Stat label={t('tutor')} value={<span className="text-base font-medium">{cls.tutorName}</span>} />
+      </StatStrip>
       {pnl && (
-        <div className="mb-6 grid gap-4 sm:grid-cols-4">
+        <StatStrip className="mb-6">
           <Stat label={t('revenue')} value={<Money amount={pnl.revenue} />} />
           <Stat label={t('tutorCost')} value={<Money amount={pnl.tutorCost} />} />
-          <Stat label={t('margin')} value={<Money amount={pnl.margin} />} />
+          <Stat emphasis label={t('margin')} value={<Money amount={pnl.margin} />} />
           <Stat label={t('earnedMargin')} value={<Money amount={pnl.earnedMargin} />} />
-        </div>
+        </StatStrip>
       )}
-      <Card className="mb-6">
-        <CardTitle>{tl('title')}</CardTitle>
+      <section className="mb-6">
+        <h2 className="mb-3 text-[15px] font-semibold tracking-tight text-navy">{tl('title')}</h2>
         {lessons.items.length === 0 ? (
-          <p className="text-sm text-muted">{tl('empty')}</p>
+          <EmptyState title={tl('empty')} />
         ) : (
           <DataTable
             caption={tl('title')}
@@ -104,9 +105,9 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
                 l.tutorName,
                 <span key="s">
                   <StatusBadge group="lesson_statuses" code={l.status} />
-                  {l.statusReason && <span className="block text-xs text-muted">{l.statusReason}</span>}
+                  {l.statusReason && <span className="mt-1 block text-xs text-muted">{l.statusReason}</span>}
                 </span>,
-                <span key="a">
+                <span key="a" className="flex flex-wrap gap-1.5">
                   {l.status === 'scheduled' && isFuture(l.startsAt) && (
                     <RescheduleLesson
                       id={l.id}
@@ -131,7 +132,7 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
             }))}
           />
         )}
-      </Card>
+      </section>
       {features.packages && (
         <div className="mb-6 grid gap-4 lg:grid-cols-2">
           <Card>
@@ -152,11 +153,11 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
             {attendance.items.length === 0 ? (
               <p className="text-sm text-muted">{tp('noAttendance')}</p>
             ) : (
-              <ul className="flex flex-col gap-2 text-sm">
+              <ul className="flex flex-col divide-y divide-cloud text-sm">
                 {attendance.items.map((l) => (
-                  <li key={l.lessonId}>
+                  <li key={l.lessonId} className="py-2.5 first:pt-0 last:pb-0">
                     <DateTimeWIB iso={l.startsAt} endIso={l.endsAt} />
-                    <span className="mt-1 flex flex-wrap gap-1">
+                    <span className="mt-1.5 flex flex-wrap gap-1.5">
                       {l.marks.map((m) => (
                         <Badge
                           key={m.enrollmentId}
