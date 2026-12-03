@@ -1,0 +1,110 @@
+import { z } from 'zod';
+import { CLASS_STATUS } from '../../core/codes.generated.js';
+import { PageQuery, pageSchema } from '../../core/http/pagination.js';
+import type { RequestDto } from '../../core/middlewares/validate.js';
+
+const rupiah = z.number().int().positive().max(100_000_000);
+export const IdParams = z.object({ id: z.uuid() }).strict();
+
+export const AdminClass = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    description: z.string(),
+    tutorId: z.uuid(),
+    tutorName: z.string(),
+    capacity: z.number().int(),
+    packageHours: z.number().int(),
+    status: z.enum(CLASS_STATUS),
+    studentRate: z.number().int(),
+    tutorRate: z.number().int(),
+    packagePrice: z.number().int(),
+    seatsTaken: z.number().int(),
+    seatsLeft: z.number().int(),
+    breakEvenSeats: z.number().int(),
+    createdAt: z.iso.datetime(),
+  })
+  .meta({ id: 'AdminClass' });
+export type AdminClassDto = z.infer<typeof AdminClass>;
+export const AdminClassPage = pageSchema(AdminClass, 'AdminClassPage');
+
+/** D6: public fields only. No tutor rate, roster or schedule. */
+export const CatalogClass = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    description: z.string(),
+    tutorName: z.string(),
+    packageHours: z.number().int(),
+    packagePrice: z.number().int(),
+    seatsLeft: z.number().int(),
+  })
+  .meta({ id: 'CatalogClass' });
+export type CatalogClassDto = z.infer<typeof CatalogClass>;
+export const CatalogPage = pageSchema(CatalogClass, 'CatalogPage');
+
+export const Tutor = z.object({ id: z.uuid(), fullName: z.string() }).meta({ id: 'Tutor' });
+export const TutorList = z.object({ items: z.array(Tutor) }).meta({ id: 'TutorList' });
+
+export const ListClassesRequest = { query: PageQuery.strict() };
+export type ListClassesDto = RequestDto<typeof ListClassesRequest>;
+
+export const CreateClassRequest = {
+  body: z
+    .object({
+      name: z.string().trim().min(1).max(120),
+      description: z.string().trim().max(2000).default(''),
+      tutorId: z.uuid(),
+      capacity: z.number().int().min(1).max(100),
+      packageHours: z.number().int().min(1).max(200).optional(),
+      studentRate: rupiah,
+      tutorRate: rupiah,
+      confirmUnprofitable: z.boolean().default(false),
+    })
+    .strict()
+    .meta({ id: 'CreateClassBody' }),
+};
+export type CreateClassDto = RequestDto<typeof CreateClassRequest>;
+
+const ClassPatch = z
+  .object({
+    name: z.string().trim().min(1).max(120).optional(),
+    description: z.string().trim().max(2000).optional(),
+    tutorId: z.uuid().optional(),
+    capacity: z.number().int().min(1).max(100).optional(),
+    packageHours: z.number().int().min(1).max(200).optional(),
+    studentRate: rupiah.optional(),
+    tutorRate: rupiah.optional(),
+    status: z.enum(CLASS_STATUS).optional(),
+    confirmUnprofitable: z.boolean().default(false),
+  })
+  .strict()
+  .meta({ id: 'ClassPatchBody' });
+export type ClassPatchDto = z.infer<typeof ClassPatch>;
+export const UpdateClassRequest = { params: IdParams, body: ClassPatch };
+export type UpdateClassDto = RequestDto<typeof UpdateClassRequest>;
+export const GetClassRequest = { params: IdParams };
+export type GetClassDto = RequestDto<typeof GetClassRequest>;
+
+export const Blocker = z.object({
+  code: z.string(),
+  message: z.string(),
+  details: z.record(z.string(), z.unknown()),
+});
+export const ChangeImpact = z
+  .object({
+    changes: z.record(z.string(), z.object({ from: z.unknown(), to: z.unknown() })),
+    issuedInvoicesUnchanged: z.number().int(),
+    futureLessonsRepriced: z.number().int(),
+    futureLessonsReassigned: z.number().int(),
+    seatsTaken: z.number().int(),
+    economics: z.object({
+      revenuePerHourWhenFull: z.number().int(),
+      tutorCostPerHour: z.number().int(),
+      breakEvenSeats: z.number().int(),
+      unprofitableWhenFull: z.boolean(),
+    }),
+    blockers: z.array(Blocker),
+  })
+  .meta({ id: 'ClassChangeImpact' });
+export type ChangeImpactDto = z.infer<typeof ChangeImpact>;
