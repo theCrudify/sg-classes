@@ -1,0 +1,11 @@
+{
+  "name": "sg-classes",
+  "private": true,
+  "workspaces": ["api", "web"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "npm run dev -w api & npm run dev -w web & wait",
+    "check": "npm run check -w api && npm run check -w web"
+  }
+}
