@@ -59,6 +59,7 @@ model badge_tones {
   notification_kinds    notification_kinds[]
   notification_statuses notification_statuses[]
   payment_methods       payment_methods[]
+  payout_statuses       payout_statuses[]
   refund_statuses       refund_statuses[]
   review_actions        review_actions[]
   roles                 roles[]
@@ -434,35 +435,38 @@ model payment_methods {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model profiles {
-  id                                       String            @id @db.Uuid
-  full_name                                String
-  email                                    String            @unique
-  role                                     String
-  preferred_locale                         String?
-  created_at                               DateTime          @default(now()) @db.Timestamptz(6)
-  phone                                    String?
-  app_settings                             app_settings[]
-  attendance                               attendance[]
-  audit_log                                audit_log[]
-  class_rates                              class_rates[]
-  classes                                  classes[]
-  enrollments                              enrollments[]
-  hour_ledger                              hour_ledger[]
-  invoices_invoices_paid_byToprofiles      invoices[]        @relation("invoices_paid_byToprofiles")
-  invoices_invoices_student_idToprofiles   invoices[]        @relation("invoices_student_idToprofiles")
-  lessons_lessons_created_byToprofiles     lessons[]         @relation("lessons_created_byToprofiles")
-  lessons_lessons_tutor_idToprofiles       lessons[]         @relation("lessons_tutor_idToprofiles")
-  logbook_entries                          logbook_entries[]
-  logbook_reviews                          logbook_reviews[]
-  logbooks_logbooks_approved_byToprofiles  logbooks[]        @relation("logbooks_approved_byToprofiles")
-  logbooks_logbooks_submitted_byToprofiles logbooks[]        @relation("logbooks_submitted_byToprofiles")
-  notifications                            notifications[]
-  users                                    users             @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  locales                                  locales?          @relation(fields: [preferred_locale], references: [code], onDelete: NoAction, onUpdate: NoAction)
-  roles                                    roles             @relation(fields: [role], references: [code], onDelete: NoAction, onUpdate: NoAction)
-  refunds_refunds_created_byToprofiles     refunds[]         @relation("refunds_created_byToprofiles")
-  refunds_refunds_paid_byToprofiles        refunds[]         @relation("refunds_paid_byToprofiles")
-  tutor_earnings                           tutor_earnings[]
+  id                                               String            @id @db.Uuid
+  full_name                                        String
+  email                                            String            @unique
+  role                                             String
+  preferred_locale                                 String?
+  created_at                                       DateTime          @default(now()) @db.Timestamptz(6)
+  phone                                            String?
+  app_settings                                     app_settings[]
+  attendance                                       attendance[]
+  audit_log                                        audit_log[]
+  class_rates                                      class_rates[]
+  classes                                          classes[]
+  enrollments                                      enrollments[]
+  hour_ledger                                      hour_ledger[]
+  invoices_invoices_paid_byToprofiles              invoices[]        @relation("invoices_paid_byToprofiles")
+  invoices_invoices_student_idToprofiles           invoices[]        @relation("invoices_student_idToprofiles")
+  lessons_lessons_created_byToprofiles             lessons[]         @relation("lessons_created_byToprofiles")
+  lessons_lessons_tutor_idToprofiles               lessons[]         @relation("lessons_tutor_idToprofiles")
+  logbook_entries                                  logbook_entries[]
+  logbook_reviews                                  logbook_reviews[]
+  logbooks_logbooks_approved_byToprofiles          logbooks[]        @relation("logbooks_approved_byToprofiles")
+  logbooks_logbooks_submitted_byToprofiles         logbooks[]        @relation("logbooks_submitted_byToprofiles")
+  notifications                                    notifications[]
+  users                                            users             @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  locales                                          locales?          @relation(fields: [preferred_locale], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  roles                                            roles             @relation(fields: [role], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  refunds_refunds_created_byToprofiles             refunds[]         @relation("refunds_created_byToprofiles")
+  refunds_refunds_paid_byToprofiles                refunds[]         @relation("refunds_paid_byToprofiles")
+  tutor_earnings                                   tutor_earnings[]
+  tutor_payouts_tutor_payouts_created_byToprofiles tutor_payouts[]   @relation("tutor_payouts_created_byToprofiles")
+  tutor_payouts_tutor_payouts_paid_byToprofiles    tutor_payouts[]   @relation("tutor_payouts_paid_byToprofiles")
+  tutor_payouts_tutor_payouts_tutor_idToprofiles   tutor_payouts[]   @relation("tutor_payouts_tutor_idToprofiles")
 
   @@schema("app")
 }
@@ -1230,6 +1234,49 @@ model notifications {
   @@index([recipient_id, created_at(sort: Desc), id], map: "notifications_inbox_idx", where: raw("(channel = 'in_app'::text)"))
   @@index([send_after], map: "notifications_pending_idx", where: raw("(status = 'pending'::text)"))
   @@index([recipient_id], map: "notifications_recipient_idx")
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model payout_statuses {
+  code          String          @id
+  label_en      String
+  label_id      String
+  sort_order    Int             @default(0)
+  tone          String          @default("neutral")
+  is_final      Boolean
+  badge_tones   badge_tones     @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  tutor_payouts tutor_payouts[]
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tutor_payouts {
+  id                                          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tutor_id                                    String          @db.Uuid
+  month                                       DateTime        @db.Date
+  gross                                       BigInt
+  withholding_rate_bp                         Int
+  withholding                                 BigInt
+  net                                         BigInt
+  lessons                                     Int
+  minutes                                     Int
+  status                                      String          @default("draft")
+  created_by                                  String?         @db.Uuid
+  created_at                                  DateTime        @default(now()) @db.Timestamptz(6)
+  paid_at                                     DateTime?       @db.Timestamptz(6)
+  paid_by                                     String?         @db.Uuid
+  payment_ref                                 String?
+  profiles_tutor_payouts_created_byToprofiles profiles?       @relation("tutor_payouts_created_byToprofiles", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profiles_tutor_payouts_paid_byToprofiles    profiles?       @relation("tutor_payouts_paid_byToprofiles", fields: [paid_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payout_statuses                             payout_statuses @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  profiles_tutor_payouts_tutor_idToprofiles   profiles        @relation("tutor_payouts_tutor_idToprofiles", fields: [tutor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tutor_id, month], map: "tutor_payouts_once")
+  @@index([created_at, id], map: "tutor_payouts_created_idx")
+  @@index([month])
   @@schema("app")
 }
 

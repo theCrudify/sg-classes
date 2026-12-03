@@ -15,7 +15,8 @@ export type CodeGroup =
   | 'logbook_statuses'
   | 'review_actions'
   | 'payment_methods'
-  | 'refund_statuses';
+  | 'refund_statuses'
+  | 'payout_statuses';
 
 export class MetaService {
   constructor(private readonly api: ApiClient) {}

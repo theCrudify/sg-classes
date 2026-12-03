@@ -15,6 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ...(features.refunds ? [{ href: '/admin/refunds', label: t('refunds') }] : []),
     { href: '/admin/logbooks', label: t('logbooks') },
     { href: '/admin/tutors', label: t('tutorEarnings') },
+    ...(features.payouts ? [{ href: '/admin/payouts', label: t('payouts') }] : []),
     { href: '/admin/audit', label: t('audit') },
     { href: '/admin/settings', label: t('settings') },
   ];

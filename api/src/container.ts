@@ -40,6 +40,9 @@ import { NotificationRepository } from './modules/notifications/notification.rep
 import { NotificationService } from './modules/notifications/notification.service.js';
 import { NotificationController } from './modules/notifications/notification.controller.js';
 import { EmailChannel, InAppChannel, WhatsAppChannel } from './modules/notifications/channels.js';
+import { PayoutRepository } from './modules/payouts/payout.repository.js';
+import { PayoutService } from './modules/payouts/payout.service.js';
+import { PayoutController } from './modules/payouts/payout.controller.js';
 import { EarningsRepository } from './modules/earnings/earnings.repository.js';
 import { EarningsService } from './modules/earnings/earnings.service.js';
 import { EarningsController } from './modules/earnings/earnings.controller.js';
@@ -70,6 +73,7 @@ function repositories(tx: Tx) {
     logbooks: new LogbookRepository(tx),
     notifications: new NotificationRepository(tx),
     packages: new PackageRepository(tx),
+    payouts: new PayoutRepository(tx),
     refunds: new RefundRepository(tx),
     reports: new ReportRepository(tx),
     lessons: new LessonRepository(tx),
@@ -104,7 +108,8 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
     new EmailChannel(env.RESEND_API_KEY, env.EMAIL_FROM),
     new WhatsAppChannel(env.WHATSAPP_API_URL, env.WHATSAPP_API_KEY),
   ]);
-  for (const s of [enrollments, settlement, lessons, logbooks, refunds]) s.notifier = notifications;
+  const payouts = new PayoutService(uow, settings, clock);
+  for (const s of [enrollments, settlement, lessons, logbooks, refunds, payouts]) s.notifier = notifications;
 
   return {
     db,
@@ -128,6 +133,7 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
       lessons: new LessonController(lessons, ledger),
       internal: new InternalController(new InternalService(settlement, notifications)),
       notifications: new NotificationController(notifications),
+      payouts: new PayoutController(payouts),
       earnings: new EarningsController(earnings),
       logbooks: new LogbookController(logbooks),
       reports: new ReportController(reports),

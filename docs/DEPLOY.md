@@ -21,4 +21,6 @@ Production runs as two Vercel projects built from the one repo, plus Supabase, a
 9. **Smoke test** after every deploy: `npm run smoke -w api -- --base-url <api url>` signs in as each seeded role and calls read-only endpoints. It never writes.
 10. **Secrets** live only in Vercel and Supabase settings. The seeded logins are public in the README, so production holds demo data only. Vercel Hobby is for personal, non-commercial use: a real launch moves both projects to Pro.
 
+**PDF assets**: payslips and documents embed `api/assets` (logo, DM Sans). The API project's Vercel settings must include that folder in the function bundle (`includeFiles: "assets/**"`).
+
 **Notifications in production**: email needs `RESEND_API_KEY` and `EMAIL_FROM` on a verified domain; WhatsApp needs `WHATSAPP_API_URL` and `WHATSAPP_API_KEY` from the company's provider account. Without them those channels stay disabled and in-app notifications still work. Event notifications go out right after each commit; time-based reminders ride the scheduled run, so on Vercel Hobby they go out once a day, and pg\_cron or Vercel Pro gives finer timing.
