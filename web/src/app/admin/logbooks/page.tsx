@@ -4,7 +4,8 @@ import { buttonClass } from '@/components/ui/Button';
 import { cn } from '@/components/ui/cn';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Table, Td, Th, Tr } from '@/components/ui/Table';
+import { DataTable } from '@/components/ui/DataTable';
+import { codeLabeler } from '@/features/meta/meta.service';
 import { logbookService, type LogbookStatus } from '@/features/logbooks/logbooks.service';
 import { formatMonth } from '@/lib/format/time';
 
@@ -21,7 +22,10 @@ export default async function AdminLogbooksPage({
   ) as LogbookStatus;
   const t = await getTranslations('admin.logbooks');
   const locale = await getLocale();
-  const page = await (await logbookService()).list(status, sp.cursor);
+  const [page, label] = await Promise.all([
+    logbookService().then((s) => s.list(status, sp.cursor)),
+    codeLabeler(locale),
+  ]);
   return (
     <>
       <PageHeader
@@ -44,36 +48,29 @@ export default async function AdminLogbooksPage({
       {page.items.length === 0 ? (
         <EmptyState title={t('empty')} />
       ) : (
-        <Table caption={t('title')}>
-          <thead>
-            <tr>
-              <Th>{t('class')}</Th>
-              <Th>{t('month')}</Th>
-              <Th>{t('tutor')}</Th>
-              <Th numeric>{t('entries')}</Th>
-              <Th>{t('status')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {page.items.map((l) => (
-              <Tr key={l.id}>
-                <Td>
-                  <Link href={`/admin/logbooks/${l.id}`} className="font-medium hover:underline">
-                    {l.className}
-                  </Link>
-                </Td>
-                <Td>{formatMonth(l.month, locale)}</Td>
-                <Td>{l.tutorName}</Td>
-                <Td numeric>
-                  {l.entryCount} / {l.lessonCount}
-                </Td>
-                <Td>
-                  <StatusBadge group="logbook_statuses" code={l.status} />
-                </Td>
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
+        <DataTable
+          caption={t('title')}
+          columns={[
+            { label: t('class') },
+            { label: t('month') },
+            { label: t('tutor') },
+            { label: t('entries'), numeric: true },
+            { label: t('status') },
+          ]}
+          rows={page.items.map((l) => ({
+            id: l.id,
+            values: [l.className, l.month, l.tutorName, l.entryCount, label('logbook_statuses', l.status)],
+            cells: [
+              <Link key="c" href={`/admin/logbooks/${l.id}`} className="font-medium hover:underline">
+                {l.className}
+              </Link>,
+              formatMonth(l.month, locale),
+              l.tutorName,
+              `${l.entryCount} / ${l.lessonCount}`,
+              <StatusBadge key="s" group="logbook_statuses" code={l.status} />,
+            ],
+          }))}
+        />
       )}
     </>
   );

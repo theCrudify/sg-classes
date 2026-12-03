@@ -3,8 +3,8 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Money } from '@/components/ui/Money';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Table, Td, Th, Tr } from '@/components/ui/Table';
-import { getFeatures } from '@/features/meta/meta.service';
+import { DataTable } from '@/components/ui/DataTable';
+import { codeLabeler, getFeatures } from '@/features/meta/meta.service';
 import { payoutService } from '@/features/payouts/payouts.service';
 import { formatRupiah } from '@/lib/format/money';
 import { currentMonthKey, formatMonth, shiftMonth } from '@/lib/format/time';
@@ -23,7 +23,10 @@ export default async function AdminPayoutsPage({
     : shiftMonth(currentMonthKey(), -1);
   const t = await getTranslations('admin.payouts');
   const locale = await getLocale();
-  const { items } = await (await payoutService()).adminList(month);
+  const [{ items }, label] = await Promise.all([
+    payoutService().then((s) => s.adminList(month)),
+    codeLabeler(locale),
+  ]);
   return (
     <>
       <PageHeader
@@ -33,50 +36,51 @@ export default async function AdminPayoutsPage({
       {items.length === 0 ? (
         <EmptyState title={t('empty')} />
       ) : (
-        <Table caption={t('title')}>
-          <thead>
-            <tr>
-              <Th>{t('tutor')}</Th>
-              <Th numeric>{t('lessons')}</Th>
-              <Th numeric>{t('gross')}</Th>
-              <Th numeric>{t('withholding')}</Th>
-              <Th numeric>{t('net')}</Th>
-              <Th>{t('status')}</Th>
-              <Th>{t('actions')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((p) => (
-              <Tr key={p.id}>
-                <Td>{p.tutorName}</Td>
-                <Td numeric>{p.lessons}</Td>
-                <Td numeric>
-                  <Money amount={p.gross} />
-                </Td>
-                <Td numeric>
-                  <Money amount={p.withholding} />
-                  <span className="block text-xs text-muted">
-                    {p.withholdingRateBp === 0 ? t('notSet') : `${p.withholdingRateBp / 100}%`}
-                  </span>
-                </Td>
-                <Td numeric className="font-semibold">
-                  <Money amount={p.net} />
-                </Td>
-                <Td>
-                  <StatusBadge group="payout_statuses" code={p.status} />
-                </Td>
-                <Td className="flex flex-wrap gap-2">
-                  <a href={`/files/payslips/${p.id}`} className="text-sm underline">
-                    {t('slip')}
-                  </a>
-                  {p.status === 'draft' && (
-                    <MarkPaid id={p.id} name={p.tutorName} net={formatRupiah(p.net)} />
-                  )}
-                </Td>
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
+        <DataTable
+          caption={t('title')}
+          columns={[
+            { label: t('tutor') },
+            { label: t('lessons'), numeric: true },
+            { label: t('gross'), numeric: true },
+            { label: t('withholding'), numeric: true },
+            { label: t('net'), numeric: true },
+            { label: t('status') },
+            { label: t('actions'), sortable: false },
+          ]}
+          rows={items.map((p) => ({
+            id: p.id,
+            values: [
+              p.tutorName,
+              p.lessons,
+              p.gross,
+              p.withholding,
+              p.net,
+              label('payout_statuses', p.status),
+              null,
+            ],
+            cells: [
+              p.tutorName,
+              p.lessons,
+              <Money key="g" amount={p.gross} />,
+              <span key="w">
+                <Money amount={p.withholding} />
+                <span className="block text-xs text-muted">
+                  {p.withholdingRateBp === 0 ? t('notSet') : `${p.withholdingRateBp / 100}%`}
+                </span>
+              </span>,
+              <span key="n" className="font-semibold">
+                <Money amount={p.net} />
+              </span>,
+              <StatusBadge key="s" group="payout_statuses" code={p.status} />,
+              <span key="x" className="flex flex-wrap gap-2">
+                <a href={`/files/payslips/${p.id}`} className="text-sm underline">
+                  {t('slip')}
+                </a>
+                {p.status === 'draft' && <MarkPaid id={p.id} name={p.tutorName} net={formatRupiah(p.net)} />}
+              </span>,
+            ],
+          }))}
+        />
       )}
     </>
   );

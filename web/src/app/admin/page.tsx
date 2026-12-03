@@ -14,7 +14,7 @@ import { buttonClass } from '@/components/ui/Button';
 import { Card, CardTitle } from '@/components/ui/Card';
 import { Money } from '@/components/ui/Money';
 import { PageHeader, Stat } from '@/components/ui/States';
-import { Table, Td, Th, Tr } from '@/components/ui/Table';
+import { DataTable } from '@/components/ui/DataTable';
 import { reportService } from '@/features/reports/reports.service';
 import { getMe } from '@/lib/api/session';
 import { formatHours } from '@/lib/format/money';
@@ -84,52 +84,46 @@ export default async function AdminDashboard() {
               {t('allClasses')} <ArrowRight className="size-3.5" />
             </Link>
           </div>
-          <Table caption={t('classes')}>
-            <thead>
-              <tr>
-                <Th>{t('class')}</Th>
-                <Th>{t('seats')}</Th>
-                <Th numeric>{t('revenue')}</Th>
-                <Th numeric>{t('margin')}</Th>
-                <Th numeric>{t('earnedMargin')}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.classes.map((c) => (
-                <Tr key={c.classId}>
-                  <Td>
-                    <Link href={`/admin/classes/${c.classId}`} className="font-semibold hover:underline">
-                      {c.className}
-                    </Link>
-                  </Td>
-                  <Td>
-                    <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-cloud/70">
-                        <div
-                          className="h-full rounded-full bg-navy"
-                          style={{
-                            width: `${Math.min(100, (c.seatsTaken / Math.max(c.capacity, 1)) * 100)}%`,
-                          }}
-                        />
-                      </div>
-                      <span className="num text-xs text-muted">
-                        {c.seatsTaken}/{c.capacity}
-                      </span>
-                    </div>
-                  </Td>
-                  <Td numeric>
-                    <Money amount={c.revenue} />
-                  </Td>
-                  <Td numeric className={cn('font-semibold', c.margin < 0 && 'text-danger-strong')}>
-                    <Money amount={c.margin} />
-                  </Td>
-                  <Td numeric className={cn(c.earnedMargin < 0 ? 'text-danger-strong' : 'text-muted')}>
-                    <Money amount={c.earnedMargin} />
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
+          <DataTable
+            caption={t('classes')}
+            pageSize={5}
+            columns={[
+              { label: t('class') },
+              { label: t('seats') },
+              { label: t('revenue'), numeric: true },
+              { label: t('margin'), numeric: true },
+              { label: t('earnedMargin'), numeric: true },
+            ]}
+            rows={d.classes.map((c) => ({
+              id: c.classId,
+              values: [c.className, c.seatsTaken, c.revenue, c.margin, c.earnedMargin],
+              cells: [
+                <Link key="n" href={`/admin/classes/${c.classId}`} className="font-semibold hover:underline">
+                  {c.className}
+                </Link>,
+                <div key="s" className="flex items-center gap-2">
+                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-cloud/70">
+                    <div
+                      className="h-full rounded-full bg-navy"
+                      style={{
+                        width: `${Math.min(100, (c.seatsTaken / Math.max(c.capacity, 1)) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="num text-xs text-muted">
+                    {c.seatsTaken}/{c.capacity}
+                  </span>
+                </div>,
+                <Money key="r" amount={c.revenue} />,
+                <span key="m" className={cn('font-semibold', c.margin < 0 && 'text-danger-strong')}>
+                  <Money amount={c.margin} />
+                </span>,
+                <span key="e" className={cn(c.earnedMargin < 0 ? 'text-danger-strong' : 'text-muted')}>
+                  <Money amount={c.earnedMargin} />
+                </span>,
+              ],
+            }))}
+          />
           <p className="mt-3 text-xs leading-relaxed text-muted">{t('marginHelp')}</p>
         </div>
         <Card>

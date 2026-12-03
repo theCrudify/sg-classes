@@ -5,7 +5,7 @@ import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { Money } from '@/components/ui/Money';
 import { formatRupiah } from '@/lib/format/money';
 import { EmptyState, PageHeader, Stat } from '@/components/ui/States';
-import { Table, Td, Th, Tr } from '@/components/ui/Table';
+import { DataTable } from '@/components/ui/DataTable';
 import { earningsService } from '@/features/earnings/earnings.service';
 import { currentMonthKey, formatMonth, shiftMonth } from '@/lib/format/time';
 import { getFeatures } from '@/features/meta/meta.service';
@@ -56,38 +56,31 @@ export default async function TutorEarningsPage({
       {s.lines.length === 0 ? (
         <EmptyState title={t('empty')} />
       ) : (
-        <Table caption={t('title')}>
-          <thead>
-            <tr>
-              <Th>{t('lesson')}</Th>
-              <Th>{t('class')}</Th>
-              <Th numeric>{t('minutes')}</Th>
-              <Th numeric>{t('rate')}</Th>
-              <Th numeric>{t('amount')}</Th>
-              <Th>{t('status')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {s.lines.map((l) => (
-              <Tr key={l.lessonId}>
-                <Td>
-                  <DateTimeWIB iso={l.startsAt} endIso={l.endsAt} />
-                </Td>
-                <Td>{l.className}</Td>
-                <Td numeric>{l.minutes}</Td>
-                <Td numeric>
-                  <Money amount={l.rate} />
-                </Td>
-                <Td numeric>
-                  <Money amount={l.amount} />
-                </Td>
-                <Td>
-                  <Badge tone={TONES[l.status]}>{t(`statuses.${l.status}`)}</Badge>
-                </Td>
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
+        <DataTable
+          caption={t('title')}
+          columns={[
+            { label: t('lesson') },
+            { label: t('class') },
+            { label: t('minutes'), numeric: true },
+            { label: t('rate'), numeric: true },
+            { label: t('amount'), numeric: true },
+            { label: t('status') },
+          ]}
+          rows={s.lines.map((l) => ({
+            id: l.lessonId,
+            values: [l.startsAt, l.className, l.minutes, l.rate, l.amount, t(`statuses.${l.status}`)],
+            cells: [
+              <DateTimeWIB key="w" iso={l.startsAt} endIso={l.endsAt} />,
+              l.className,
+              l.minutes,
+              <Money key="r" amount={l.rate} />,
+              <Money key="a" amount={l.amount} />,
+              <Badge key="s" tone={TONES[l.status]}>
+                {t(`statuses.${l.status}`)}
+              </Badge>,
+            ],
+          }))}
+        />
       )}
       {payouts.length > 0 && (
         <Card className="mt-6">

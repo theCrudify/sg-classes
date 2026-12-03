@@ -41,3 +41,12 @@ export async function codeLabel(group: CodeGroup, code: string, locale: string):
   const item = (await getCodes())[group]?.find((c) => c.code === code);
   return item ? (locale === 'id' ? item.labelId : item.labelEn) : code;
 }
+
+/** One lookup for many rows: returns a sync labeller for the current locale. */
+export async function codeLabeler(locale: string): Promise<(group: CodeGroup, code: string) => string> {
+  const codes = await getCodes();
+  return (group, code) => {
+    const item = codes[group]?.find((c) => c.code === code);
+    return item ? (locale === 'id' ? item.labelId : item.labelEn) : code;
+  };
+}

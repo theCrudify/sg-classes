@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Card, CardTitle } from '@/components/ui/Card';
 import { Money } from '@/components/ui/Money';
 import { PageHeader, Stat } from '@/components/ui/States';
-import { Table, Td, Th, Tr } from '@/components/ui/Table';
+import { DataTable } from '@/components/ui/DataTable';
 import { costService } from '@/features/costs/costs.service';
 import { getFeatures } from '@/features/meta/meta.service';
 import { reportService } from '@/features/reports/reports.service';
@@ -48,43 +48,34 @@ export default async function AdminReportsPage() {
       </div>
       <Card>
         <CardTitle>{t('perClass')}</CardTitle>
-        <Table caption={t('perClass')}>
-          <thead>
-            <tr>
-              <Th>{t('class')}</Th>
-              <Th numeric>{t('revenue')}</Th>
-              <Th numeric>{t('tutorCost')}</Th>
-              <Th numeric>{t('margin')}</Th>
-              <Th numeric>{t('overhead')}</Th>
-              <Th numeric>{t('afterOverhead')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {profit.items.map((c) => (
-              <Tr key={c.classId}>
-                <Td>{c.className}</Td>
-                <Td numeric>
-                  <Money amount={c.revenue} />
-                </Td>
-                <Td numeric>
-                  <Money amount={c.tutorCost} />
-                </Td>
-                <Td numeric>
-                  <Money amount={c.margin} />
-                </Td>
-                <Td numeric>
-                  <Money amount={c.overhead} />
-                </Td>
-                <Td
-                  numeric
-                  className={c.marginAfterOverhead < 0 ? 'text-danger-strong font-semibold' : 'font-semibold'}
-                >
-                  <Money amount={c.marginAfterOverhead} />
-                </Td>
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
+        <DataTable
+          caption={t('perClass')}
+          columns={[
+            { label: t('class') },
+            { label: t('revenue'), numeric: true },
+            { label: t('tutorCost'), numeric: true },
+            { label: t('margin'), numeric: true },
+            { label: t('overhead'), numeric: true },
+            { label: t('afterOverhead'), numeric: true },
+          ]}
+          rows={profit.items.map((c) => ({
+            id: c.classId,
+            values: [c.className, c.revenue, c.tutorCost, c.margin, c.overhead, c.marginAfterOverhead],
+            cells: [
+              c.className,
+              <Money key="r" amount={c.revenue} />,
+              <Money key="t" amount={c.tutorCost} />,
+              <Money key="m" amount={c.margin} />,
+              <Money key="o" amount={c.overhead} />,
+              <span
+                key="a"
+                className={c.marginAfterOverhead < 0 ? 'text-danger-strong font-semibold' : 'font-semibold'}
+              >
+                <Money amount={c.marginAfterOverhead} />
+              </span>,
+            ],
+          }))}
+        />
         <p className="mt-3 text-xs text-muted">{t('help')}</p>
       </Card>
     </>

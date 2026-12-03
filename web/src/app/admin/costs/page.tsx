@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/Card';
 import { Money } from '@/components/ui/Money';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Table, Td, Th, Tr } from '@/components/ui/Table';
+import { DataTable } from '@/components/ui/DataTable';
 import { classService } from '@/features/classes/classes.service';
 import { costService } from '@/features/costs/costs.service';
 import { getCodes, getFeatures } from '@/features/meta/meta.service';
@@ -41,37 +41,36 @@ export default async function AdminCostsPage() {
       {costs.items.length === 0 ? (
         <EmptyState title={t('empty')} />
       ) : (
-        <Table caption={t('title')}>
-          <thead>
-            <tr>
-              <Th>{t('month')}</Th>
-              <Th>{t('class')}</Th>
-              <Th>{t('category')}</Th>
-              <Th numeric>{t('amount')}</Th>
-              <Th>{t('actions')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {costs.items.map((c) => (
-              <Tr key={c.id}>
-                <Td>{formatMonth(c.month, locale)}</Td>
-                <Td>
-                  {c.className ?? t('shared')}
-                  {c.note && <span className="block text-xs text-muted">{c.note}</span>}
-                </Td>
-                <Td>
-                  <StatusBadge group="cost_categories" code={c.category} />
-                </Td>
-                <Td numeric>
-                  <Money amount={c.amount} />
-                </Td>
-                <Td>
-                  <DeleteCost id={c.id} amount={formatRupiah(c.amount)} />
-                </Td>
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
+        <DataTable
+          caption={t('title')}
+          columns={[
+            { label: t('month') },
+            { label: t('class') },
+            { label: t('category') },
+            { label: t('amount'), numeric: true },
+            { label: t('actions'), sortable: false },
+          ]}
+          rows={costs.items.map((c) => ({
+            id: c.id,
+            values: [
+              c.month,
+              [c.className ?? t('shared'), c.note].filter(Boolean).join(' '),
+              categories.find((k) => k.code === c.category)?.label ?? c.category,
+              c.amount,
+              null,
+            ],
+            cells: [
+              formatMonth(c.month, locale),
+              <span key="c">
+                {c.className ?? t('shared')}
+                {c.note && <span className="block text-xs text-muted">{c.note}</span>}
+              </span>,
+              <StatusBadge key="k" group="cost_categories" code={c.category} />,
+              <Money key="a" amount={c.amount} />,
+              <DeleteCost key="x" id={c.id} amount={formatRupiah(c.amount)} />,
+            ],
+          }))}
+        />
       )}
     </>
   );

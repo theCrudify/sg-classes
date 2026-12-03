@@ -7,7 +7,8 @@ import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { HoursBar } from '@/components/ui/HoursBar';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Table, Td, Th, Tr } from '@/components/ui/Table';
+import { DataTable } from '@/components/ui/DataTable';
+import { codeLabeler } from '@/features/meta/meta.service';
 import { enrollmentService } from '@/features/enrollments/enrollments.service';
 import { logbookService } from '@/features/logbooks/logbooks.service';
 import { ApiError } from '@/lib/api/ApiClient';
@@ -20,6 +21,7 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
   const t = await getTranslations('student.class');
   const tc = await getTranslations('common');
   const locale = await getLocale();
+  const label = await codeLabeler(locale);
   const enrollments = await enrollmentService();
   const detail = await enrollments.myClass(id).catch((e) => {
     if (e instanceof ApiError && e.status === 404) notFound();
@@ -124,32 +126,29 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
         {ledger.items.length === 0 ? (
           <EmptyState title={t('noLedger')} />
         ) : (
-          <Table caption={t('ledger')}>
-            <thead>
-              <tr>
-                <Th>{t('when')}</Th>
-                <Th>{t('what')}</Th>
-                <Th numeric>{t('change')}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {ledger.items.map((e) => (
-                <Tr key={e.id}>
-                  <Td>
-                    <DateTimeWIB iso={e.lessonStartsAt ?? e.createdAt} />
-                  </Td>
-                  <Td>
-                    <StatusBadge group="ledger_kinds" code={e.kind} />{' '}
-                    <span className="text-muted">{e.invoiceNumber ?? e.note ?? ''}</span>
-                  </Td>
-                  <Td numeric className={e.deltaMinutes < 0 ? '' : 'text-success-strong'}>
-                    {e.deltaMinutes > 0 ? '+' : '−'}
-                    {tc('hours', { hours: formatHours(Math.abs(e.deltaMinutes), locale) })}
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
+          <DataTable
+            caption={t('ledger')}
+            columns={[{ label: t('when') }, { label: t('what') }, { label: t('change'), numeric: true }]}
+            rows={ledger.items.map((e) => ({
+              id: e.id,
+              values: [
+                e.lessonStartsAt ?? e.createdAt,
+                `${label('ledger_kinds', e.kind)} ${e.invoiceNumber ?? e.note ?? ''}`,
+                e.deltaMinutes,
+              ],
+              cells: [
+                <DateTimeWIB key="w" iso={e.lessonStartsAt ?? e.createdAt} />,
+                <span key="k">
+                  <StatusBadge group="ledger_kinds" code={e.kind} />{' '}
+                  <span className="text-muted">{e.invoiceNumber ?? e.note ?? ''}</span>
+                </span>,
+                <span key="c" className={e.deltaMinutes < 0 ? '' : 'text-success-strong'}>
+                  {e.deltaMinutes > 0 ? '+' : '−'}
+                  {tc('hours', { hours: formatHours(Math.abs(e.deltaMinutes), locale) })}
+                </span>,
+              ],
+            }))}
+          />
         )}
       </section>
     </>

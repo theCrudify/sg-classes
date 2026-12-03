@@ -10,7 +10,7 @@ import { ClassForm } from '@/features/classes/components/ClassForm';
 import { classService } from '@/features/classes/classes.service';
 import { ApiError } from '@/lib/api/ApiClient';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
-import { Table, Td, Th, Tr } from '@/components/ui/Table';
+import { DataTable } from '@/components/ui/DataTable';
 import { lessonService } from '@/features/lessons/lessons.service';
 import { reportService } from '@/features/reports/reports.service';
 import { formatRange, isFuture, isoToWibLocal, monthStartIso } from '@/lib/format/time';
@@ -19,7 +19,7 @@ import { LessonActions } from './LessonActions';
 import { RescheduleLesson } from '@/app/tutor/schedule/RescheduleLesson';
 import { adminChangeLessonAction } from '@/features/lessons/lessons.actions';
 import { PackageForm } from './PackageForm';
-import { getFeatures } from '@/features/meta/meta.service';
+import { codeLabeler, getFeatures } from '@/features/meta/meta.service';
 import { upsertPackageAction } from '@/features/classes/classes.actions';
 import { Badge } from '@/components/ui/Badge';
 
@@ -29,6 +29,7 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
   const classes = await classService();
   const locale = await getLocale();
   const tl = await getTranslations('admin.lessons');
+  const label = await codeLabeler(locale);
   const [lessons, report] = await Promise.all([
     (await lessonService()).adminLessons({ classId: id, from: monthStartIso(-2) }),
     (await reportService()).profitability(),
@@ -87,51 +88,48 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
         {lessons.items.length === 0 ? (
           <p className="text-sm text-muted">{tl('empty')}</p>
         ) : (
-          <Table caption={tl('title')}>
-            <thead>
-              <tr>
-                <Th>{tl('when')}</Th>
-                <Th>{tl('tutor')}</Th>
-                <Th>{tl('status')}</Th>
-                <Th>{tl('actions')}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {lessons.items.map((l) => (
-                <Tr key={l.id}>
-                  <Td>
-                    <DateTimeWIB iso={l.startsAt} endIso={l.endsAt} />
-                  </Td>
-                  <Td>{l.tutorName}</Td>
-                  <Td>
-                    <StatusBadge group="lesson_statuses" code={l.status} />
-                    {l.statusReason && <span className="block text-xs text-muted">{l.statusReason}</span>}
-                  </Td>
-                  <Td>
-                    {l.status === 'scheduled' && isFuture(l.startsAt) && (
-                      <RescheduleLesson
-                        id={l.id}
-                        when={formatRange(l.startsAt, l.endsAt, locale)}
-                        startsAt={isoToWibLocal(l.startsAt)}
-                        endsAt={isoToWibLocal(l.endsAt)}
-                        action={adminChangeLessonAction}
-                        tutors={tutors}
-                        tutorId={l.tutorId}
-                      />
-                    )}
-                    {l.status === 'scheduled' && (isFuture(l.startsAt) || !isFuture(l.endsAt)) && (
-                      <LessonActions
-                        id={l.id}
-                        when={formatRange(l.startsAt, l.endsAt, locale)}
-                        ended={!isFuture(l.endsAt)}
-                        students={cls.seatsTaken}
-                      />
-                    )}
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
+          <DataTable
+            caption={tl('title')}
+            columns={[
+              { label: tl('when') },
+              { label: tl('tutor') },
+              { label: tl('status') },
+              { label: tl('actions'), sortable: false },
+            ]}
+            rows={lessons.items.map((l) => ({
+              id: l.id,
+              values: [l.startsAt, l.tutorName, label('lesson_statuses', l.status), null],
+              cells: [
+                <DateTimeWIB key="w" iso={l.startsAt} endIso={l.endsAt} />,
+                l.tutorName,
+                <span key="s">
+                  <StatusBadge group="lesson_statuses" code={l.status} />
+                  {l.statusReason && <span className="block text-xs text-muted">{l.statusReason}</span>}
+                </span>,
+                <span key="a">
+                  {l.status === 'scheduled' && isFuture(l.startsAt) && (
+                    <RescheduleLesson
+                      id={l.id}
+                      when={formatRange(l.startsAt, l.endsAt, locale)}
+                      startsAt={isoToWibLocal(l.startsAt)}
+                      endsAt={isoToWibLocal(l.endsAt)}
+                      action={adminChangeLessonAction}
+                      tutors={tutors}
+                      tutorId={l.tutorId}
+                    />
+                  )}
+                  {l.status === 'scheduled' && (isFuture(l.startsAt) || !isFuture(l.endsAt)) && (
+                    <LessonActions
+                      id={l.id}
+                      when={formatRange(l.startsAt, l.endsAt, locale)}
+                      ended={!isFuture(l.endsAt)}
+                      students={cls.seatsTaken}
+                    />
+                  )}
+                </span>,
+              ],
+            }))}
+          />
         )}
       </Card>
       {features.packages && (

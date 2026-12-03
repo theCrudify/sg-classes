@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Money } from '@/components/ui/Money';
 import { EmptyState, PageHeader, Stat } from '@/components/ui/States';
-import { Table, Td, Th, Tr } from '@/components/ui/Table';
+import { DataTable } from '@/components/ui/DataTable';
 import { earningsService } from '@/features/earnings/earnings.service';
 import { currentMonthKey, formatMonth, shiftMonth } from '@/lib/format/time';
 
@@ -38,28 +38,20 @@ export default async function AdminTutorEarningsPage({
       {r.items.length === 0 ? (
         <EmptyState title={t('empty')} />
       ) : (
-        <Table caption={t('title')}>
-          <thead>
-            <tr>
-              <Th>{t('tutor')}</Th>
-              <Th numeric>{t('lessons')}</Th>
-              <Th numeric>{t('minutes')}</Th>
-              <Th numeric>{t('amount')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.items.map((i) => (
-              <Tr key={i.tutorId}>
-                <Td>{i.tutorName}</Td>
-                <Td numeric>{i.lessons}</Td>
-                <Td numeric>{i.minutes}</Td>
-                <Td numeric>
-                  <Money amount={i.amount} />
-                </Td>
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
+        <DataTable
+          caption={t('title')}
+          columns={[
+            { label: t('tutor') },
+            { label: t('lessons'), numeric: true },
+            { label: t('minutes'), numeric: true },
+            { label: t('amount'), numeric: true },
+          ]}
+          rows={r.items.map((i) => ({
+            id: i.tutorId,
+            values: [i.tutorName, i.lessons, i.minutes, i.amount],
+            cells: [i.tutorName, i.lessons, i.minutes, <Money key="a" amount={i.amount} />],
+          }))}
+        />
       )}
     </>
   );
