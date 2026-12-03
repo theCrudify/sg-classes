@@ -19,7 +19,7 @@ export default async function CatalogPage() {
       {page.items.length === 0 ? (
         <EmptyState icon={<Search />} title={t('empty')} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {page.items.map((c) => (
             <Card key={c.id} className="flex flex-col gap-4">
               <div className="flex items-start gap-3">

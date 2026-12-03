@@ -18,7 +18,7 @@ export default async function TutorLogbooksPage() {
       {classes.items.length === 0 ? (
         <EmptyState icon={<BookOpen />} title={t('empty')} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {classes.items.map((c) => (
             <Card key={c.id}>
               <CardTitle icon={<BookOpen />}>

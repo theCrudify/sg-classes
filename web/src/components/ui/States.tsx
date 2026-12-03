@@ -15,7 +15,7 @@ export function EmptyState({
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-cloud bg-white px-6 py-14 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-cloud bg-white px-6 py-10 text-center">
       <span className="grid size-12 place-items-center rounded-full bg-gold-soft text-navy [&_svg]:size-5">
         {icon ?? <Inbox />}
       </span>
@@ -61,7 +61,7 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <header className="mb-8 flex flex-col gap-5">
+    <header className="mb-5 flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           {eyebrow && (
@@ -114,14 +114,14 @@ export function Stat({
           </span>
         )}
       </div>
-      <span className="num mt-3 block text-[28px] font-semibold leading-none tracking-tight">{value}</span>
+      <span className="num mt-2 block text-[26px] font-semibold leading-none tracking-tight">{value}</span>
       {hint && (
         <span className={cn('mt-2 block text-xs', emphasis ? 'text-white/70' : 'text-muted')}>{hint}</span>
       )}
     </>
   );
   const cls = cn(
-    'block rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] transition-all',
+    'block rounded-[var(--radius-card)] border px-4 py-3.5 shadow-[var(--shadow-card)] transition-all',
     emphasis ? 'border-navy bg-navy text-white' : 'border-cloud/80 bg-white',
     href && 'hover:-translate-y-0.5 hover:border-gold',
   );

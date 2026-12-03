@@ -82,11 +82,11 @@ export function Sidebar({
     .join('');
 
   const nav = (
-    <nav aria-label="Main" className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 pb-4">
+    <nav aria-label="Main" className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-4">
       {groups.map((g, i) => (
         <div key={g.label ?? i}>
           {g.label && (
-            <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+            <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">
               {g.label}
             </p>
           )}
@@ -101,7 +101,7 @@ export function Sidebar({
                     onClick={() => setOpen(false)}
                     aria-current={on ? 'page' : undefined}
                     className={cn(
-                      'group flex items-center gap-3 rounded-[var(--radius-card)] px-3 py-2 text-sm transition-colors',
+                      'group flex items-center gap-3 rounded-[var(--radius-card)] px-3 py-1.5 text-sm transition-colors',
                       on
                         ? 'bg-white/10 font-semibold text-white'
                         : 'text-white/70 hover:bg-white/5 hover:text-white',

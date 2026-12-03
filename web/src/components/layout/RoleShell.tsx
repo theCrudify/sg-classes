@@ -31,11 +31,11 @@ export async function RoleShell({
         logout={logoutAction}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-end gap-3 border-b border-cloud/70 bg-surface/80 px-4 py-3 backdrop-blur sm:px-8 md:top-0">
+        <header className="sticky top-0 z-20 flex items-center justify-end gap-3 border-b border-cloud/70 bg-surface/80 px-4 py-2 backdrop-blur sm:px-6 lg:px-8 md:top-0">
           <NotificationBell />
           <LanguageSwitcher />
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8">{children}</main>
+        <main className="w-full max-w-screen-2xl flex-1 px-4 py-5 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

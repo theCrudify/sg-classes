@@ -43,7 +43,7 @@ export default async function AdminDashboard() {
           </Link>
         }
       />
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           emphasis
           icon={<Wallet />}
@@ -73,7 +73,7 @@ export default async function AdminDashboard() {
           hint={t('logbooksHint')}
         />
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-semibold">{t('classes')}</h2>

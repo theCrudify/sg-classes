@@ -21,7 +21,7 @@ export function Th({
     <th
       scope="col"
       className={cn(
-        'border-b border-cloud bg-canvas px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-navy/70 first:pl-5 last:pr-5',
+        'border-b border-cloud bg-canvas px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-navy/70 first:pl-5 last:pr-5',
         numeric && 'text-right',
         className,
       )}
@@ -38,7 +38,7 @@ export function Td({
   return (
     <td
       className={cn(
-        'border-b border-cloud/70 px-4 py-3.5 align-middle first:pl-5 last:pr-5',
+        'border-b border-cloud/70 px-4 py-3 align-middle first:pl-5 last:pr-5',
         numeric && 'num text-right',
         className,
       )}
