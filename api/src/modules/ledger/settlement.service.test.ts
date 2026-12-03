@@ -24,7 +24,7 @@ function setup(locked = false) {
     dueLessons: async () => due,
     debitLesson: async (_l, minutes) => (calls.push(`debit:${minutes}`), 2),
     markSettled: async (id) => void calls.push(`settled:${id}`),
-    exhaustEmpty: async (hold) => (calls.push(`exhaust:${hold.toISOString()}`), 0),
+    exhaustEmpty: async (hold) => (calls.push(`exhaust:${hold.toISOString()}`), []),
     issueTopUps: async (threshold) => (calls.push(`topups:${threshold}`), []),
     endExpiredExhausted: async () => 0,
   };

@@ -4,6 +4,9 @@ import { ConflictError, NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
 import { LessonPolicy } from '../../domain/LessonPolicy.js';
 import type { Clock } from '../../lib/clock.js';
+import type { NotificationService } from '../notifications/notification.service.js';
+import { outbox } from '../notifications/notifier.js';
+import { wib } from '../notifications/format.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
 import type { IClassRepository } from '../classes/class.repository.js';
 import type { ILessonRepository, LessonRow } from './lesson.repository.js';
@@ -23,6 +26,8 @@ export interface IBalanceRestorer {
 }
 
 export class LessonService {
+  notifier: NotificationService | undefined;
+
   constructor(
     private readonly uow: IUnitOfWork<LessonRepos>,
     private readonly clock: Clock,
@@ -81,7 +86,8 @@ export class LessonService {
 
   /** Cancel before start: tutor for own lessons, or admin. No debit, no earnings, no entry. */
   async cancel(actor: AuthUser, id: string, reason: string): Promise<StaffLessonDto> {
-    await this.uow.run(async ({ lessons, audit }) => {
+    await this.uow.run(async (repos) => {
+      const { lessons, audit } = repos;
       const lesson = await lessons.lock(id);
       if (!lesson || (actor.role !== ROLE.admin && lesson.tutor_id !== actor.id))
         throw new NotFoundError('Lesson not found.');
@@ -96,7 +102,16 @@ export class LessonService {
         entityId: id,
         reason,
       });
+      const box = outbox(repos);
+      if (box) {
+        await this.notifier?.queue(box, 'lesson_changed', await box.classStudents(lesson.class_id), {
+          className: lesson.class_name,
+          change: 'cancelled',
+          when: wib(lesson.starts_at),
+        });
+      }
     });
+    this.notifier?.flush();
     return this.view(id);
   }
 

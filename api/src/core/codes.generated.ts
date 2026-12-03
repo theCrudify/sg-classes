@@ -66,6 +66,34 @@ export const LOGBOOK_STATUS = {
 } as const;
 export type LogbookStatus = (typeof LOGBOOK_STATUS)[keyof typeof LOGBOOK_STATUS];
 
+export const NOTIFICATION_CHANNEL = {
+  email: 'email',
+  in_app: 'in_app',
+  whatsapp: 'whatsapp',
+} as const;
+export type NotificationChannel = (typeof NOTIFICATION_CHANNEL)[keyof typeof NOTIFICATION_CHANNEL];
+
+export const NOTIFICATION_KIND = {
+  changes_requested: 'changes_requested',
+  hours_exhausted: 'hours_exhausted',
+  invoice_due: 'invoice_due',
+  invoice_issued: 'invoice_issued',
+  lesson_changed: 'lesson_changed',
+  lesson_tomorrow: 'lesson_tomorrow',
+  logbook_approved: 'logbook_approved',
+  low_balance: 'low_balance',
+  payout_paid: 'payout_paid',
+  refund_issued: 'refund_issued',
+} as const;
+export type NotificationKind = (typeof NOTIFICATION_KIND)[keyof typeof NOTIFICATION_KIND];
+
+export const NOTIFICATION_STATUS = {
+  failed: 'failed',
+  pending: 'pending',
+  sent: 'sent',
+} as const;
+export type NotificationStatus = (typeof NOTIFICATION_STATUS)[keyof typeof NOTIFICATION_STATUS];
+
 export const PAYMENT_METHOD = {
   bank_transfer: 'bank_transfer',
   cash: 'cash',

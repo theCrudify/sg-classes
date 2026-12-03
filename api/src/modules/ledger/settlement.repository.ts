@@ -8,6 +8,12 @@ export interface DueLesson {
   ends_at: Date;
 }
 
+export interface ExhaustedRow {
+  enrollment_id: string;
+  student_id: string;
+  class_name: string;
+}
+
 export interface IssuedTopUp {
   id: string;
   enrollment_id: string;
@@ -23,7 +29,7 @@ export interface ISettlementRepository {
   dueLessons(now: Date, classId: string | undefined, limit: number): Promise<DueLesson[]>;
   debitLesson(lesson: DueLesson, minutes: number): Promise<number>;
   markSettled(lessonId: string, now: Date): Promise<void>;
-  exhaustEmpty(holdUntil: Date): Promise<number>;
+  exhaustEmpty(holdUntil: Date): Promise<ExhaustedRow[]>;
   issueTopUps(thresholdMinutes: number, defaultDue: Date): Promise<IssuedTopUp[]>;
   endExpiredExhausted(now: Date): Promise<number>;
 }
@@ -82,13 +88,14 @@ export class SettlementRepository implements ISettlementRepository {
   }
 
   /** Balance 0 → exhausted, seat held for exhausted_hold_days (D3). */
-  exhaustEmpty(holdUntil: Date): Promise<number> {
-    return this.db.$executeRaw`
+  exhaustEmpty(holdUntil: Date): Promise<ExhaustedRow[]> {
+    return this.db.$queryRaw<ExhaustedRow[]>`
       update app.enrollments e
       set status = ${ENROLLMENT_STATUS.exhausted}, seat_held_until = ${holdUntil}
-      from app.enrollment_statuses s
-      where s.code = e.status and s.debits_hours
-        and (select coalesce(sum(h.delta_minutes), 0) from app.hour_ledger h where h.enrollment_id = e.id) <= 0`;
+      from app.enrollment_statuses s, app.classes c
+      where s.code = e.status and s.debits_hours and c.id = e.class_id
+        and (select coalesce(sum(h.delta_minutes), 0) from app.hour_ledger h where h.enrollment_id = e.id) <= 0
+      returning e.id as enrollment_id, e.student_id, c.name as class_name`;
   }
 
   /**

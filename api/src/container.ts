@@ -36,6 +36,10 @@ import { PackageController } from './modules/packages/package.controller.js';
 import { RefundRepository } from './modules/refunds/refund.repository.js';
 import { RefundService } from './modules/refunds/refund.service.js';
 import { RefundController } from './modules/refunds/refund.controller.js';
+import { NotificationRepository } from './modules/notifications/notification.repository.js';
+import { NotificationService } from './modules/notifications/notification.service.js';
+import { NotificationController } from './modules/notifications/notification.controller.js';
+import { EmailChannel, InAppChannel, WhatsAppChannel } from './modules/notifications/channels.js';
 import { EarningsRepository } from './modules/earnings/earnings.repository.js';
 import { EarningsService } from './modules/earnings/earnings.service.js';
 import { EarningsController } from './modules/earnings/earnings.controller.js';
@@ -64,6 +68,7 @@ function repositories(tx: Tx) {
     earnings: new EarningsRepository(tx),
     ledger: new LedgerRepository(tx),
     logbooks: new LogbookRepository(tx),
+    notifications: new NotificationRepository(tx),
     packages: new PackageRepository(tx),
     refunds: new RefundRepository(tx),
     reports: new ReportRepository(tx),
@@ -94,6 +99,12 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
   const logbooks = new LogbookService(uow, earnings, clock);
   const reports = new ReportService(uow, settings, settlement);
   const refunds = new RefundService(uow, clock);
+  const notifications = new NotificationService(uow, settings, clock, [
+    new InAppChannel(),
+    new EmailChannel(env.RESEND_API_KEY, env.EMAIL_FROM),
+    new WhatsAppChannel(env.WHATSAPP_API_URL, env.WHATSAPP_API_KEY),
+  ]);
+  for (const s of [enrollments, settlement, lessons, logbooks, refunds]) s.notifier = notifications;
 
   return {
     db,
@@ -115,7 +126,8 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
       invoices: new InvoiceController(invoices),
       ledger: new LedgerController(ledger),
       lessons: new LessonController(lessons, ledger),
-      internal: new InternalController(new InternalService(settlement)),
+      internal: new InternalController(new InternalService(settlement, notifications)),
+      notifications: new NotificationController(notifications),
       earnings: new EarningsController(earnings),
       logbooks: new LogbookController(logbooks),
       reports: new ReportController(reports),

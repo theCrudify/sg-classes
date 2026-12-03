@@ -4,7 +4,9 @@ import type { Clock } from '../../lib/clock.js';
 import type { IEnrollmentRepository } from '../enrollments/enrollment.repository.js';
 import type { IClassSettler } from '../invoices/invoice.service.js';
 import type { SettingsService } from '../settings/settings.service.js';
-import type { ISettlementRepository, IssuedTopUp } from './settlement.repository.js';
+import type { ExhaustedRow, ISettlementRepository, IssuedTopUp } from './settlement.repository.js';
+import type { NotificationService } from '../notifications/notification.service.js';
+import { outbox } from '../notifications/notifier.js';
 
 export interface SettlementRepos {
   settlement: ISettlementRepository;
@@ -35,6 +37,7 @@ const BATCH = 200;
  */
 export class SettlementService implements IClassSettler {
   hook: ISettlementHook | undefined;
+  notifier: NotificationService | undefined;
 
   constructor(
     private readonly uow: IUnitOfWork<SettlementRepos>,
@@ -60,8 +63,9 @@ export class SettlementService implements IClassSettler {
     ]);
     const holdUntil = new Date(now.getTime() + holdDays * 86_400_000);
 
-    return this.uow.run(async (repos) => {
+    const outcome = await this.uow.run(async (repos) => {
       const { settlement, enrollments } = repos;
+      const exhausted: ExhaustedRow[] = [];
       const result: SettlementResult = {
         skipped: false,
         lessonsSettled: 0,
@@ -80,16 +84,29 @@ export class SettlementService implements IClassSettler {
           Minutes.between(lesson.starts_at, lesson.ends_at).value,
         );
         // Exhaust after each lesson, so a student at 0 is not debited by the next one.
-        result.exhausted += await settlement.exhaustEmpty(holdUntil);
+        exhausted.push(...(await settlement.exhaustEmpty(holdUntil)));
         await settlement.markSettled(lesson.id, now);
         result.lessonsSettled++;
       }
-      result.exhausted += await settlement.exhaustEmpty(holdUntil);
+      exhausted.push(...(await settlement.exhaustEmpty(holdUntil)));
+      result.exhausted = exhausted.length;
       result.topUps = await settlement.issueTopUps(threshold, holdUntil);
+      for (const x of exhausted) {
+        await this.notifier?.queue(outbox(repos), 'hours_exhausted', [x.student_id], {
+          className: x.class_name,
+        });
+      }
+      await this.notifier?.invoiceIssued(
+        outbox(repos),
+        result.topUps.map((t) => t.id),
+        true,
+      );
       result.ended = await settlement.endExpiredExhausted(now);
       result.expiredHolds = await enrollments.expireUnpaidHolds(now);
       if (result.topUps.length > 0) await this.hook?.onTopUps(result.topUps, repos);
       return result;
     });
+    if (outcome.topUps.length > 0 || outcome.exhausted > 0) this.notifier?.flush();
+    return outcome;
   }
 }

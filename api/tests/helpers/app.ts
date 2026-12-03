@@ -17,8 +17,8 @@ export function testEnv(): Env {
   });
 }
 
-export function appWithDb(db: Database) {
-  const env = testEnv();
+export function appWithDb(db: Database, overrides: Partial<Env> = {}) {
+  const env = { ...testEnv(), ...overrides };
   return buildApp(env, buildContainer(env, { db }));
 }
 

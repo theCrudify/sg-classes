@@ -7,6 +7,8 @@ import { LessonPolicy } from '../../domain/LessonPolicy.js';
 import { LogbookStateMachine } from '../../domain/LogbookStateMachine.js';
 import { WibMonth } from '../../domain/WibMonth.js';
 import type { Clock } from '../../lib/clock.js';
+import type { NotificationService } from '../notifications/notification.service.js';
+import { outbox } from '../notifications/notifier.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
 import type { IClassRepository } from '../classes/class.repository.js';
 import type { IEarningsRepository } from '../earnings/earnings.repository.js';
@@ -38,6 +40,8 @@ export interface LogbookRepos {
 }
 
 export class LogbookService {
+  notifier: NotificationService | undefined;
+
   constructor(
     private readonly uow: IUnitOfWork<LogbookRepos>,
     private readonly earnings: EarningsService,
@@ -208,8 +212,17 @@ export class LogbookService {
         before: { status: logbook.status },
         after: { status, earningsTotal: posted.total, lessons: posted.lines.length },
       });
+      // Students learn the logbook is readable only now, never its content before approval (A6).
+      const box = outbox(repos);
+      if (box) {
+        await this.notifier?.queue(box, 'logbook_approved', await box.classStudents(logbook.class_id), {
+          className: logbook.class_name,
+          month: WibMonth.fromDateKey(logbook.month).key,
+        });
+      }
       return posted;
     });
+    this.notifier?.flush();
     return { logbook: await this.summary(id), earnings };
   }
 
@@ -220,10 +233,16 @@ export class LogbookService {
     note: string,
     entryNotes: Record<string, string>,
   ): Promise<LogbookSummaryDto> {
-    await this.uow.run(async ({ logbooks, audit }) => {
+    await this.uow.run(async (repos) => {
+      const { logbooks, audit } = repos;
       const logbook = await logbooks.lock(id);
       if (!logbook) throw new NotFoundError('Logbook not found.');
       const status = LogbookStateMachine.requestChanges(logbook.status);
+      await this.notifier?.queue(outbox(repos), 'changes_requested', [logbook.class_tutor_id], {
+        className: logbook.class_name,
+        month: WibMonth.fromDateKey(logbook.month).key,
+        note,
+      });
       await logbooks.setStatus(id, { status });
       await logbooks.addReview({
         logbookId: id,
@@ -240,6 +259,7 @@ export class LogbookService {
         reason: note,
       });
     });
+    this.notifier?.flush();
     return this.summary(id);
   }
 

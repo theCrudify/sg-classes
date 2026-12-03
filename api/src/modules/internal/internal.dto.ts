@@ -9,6 +9,9 @@ export const SettleResponse = z
     topUps: z.number().int(),
     ended: z.number().int(),
     expiredHolds: z.number().int(),
+    reminders: z.number().int(),
+    notificationsSent: z.number().int(),
+    notificationsFailed: z.number().int(),
   })
   .meta({ id: 'SettleResult' });
 export type SettleResponseDto = z.infer<typeof SettleResponse>;

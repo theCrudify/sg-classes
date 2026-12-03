@@ -4,6 +4,7 @@ import { Sidebar, type NavItem } from '@/components/ui/Sidebar';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { logoutAction } from '@/features/auth/auth.actions';
 import type { Me } from '@/lib/api/session';
+import { NotificationBell } from './NotificationBell';
 
 /** One shell for every role: sidebar, header with name, language and sign-out, one content width. */
 export async function RoleShell({
@@ -26,6 +27,7 @@ export async function RoleShell({
           <span className="text-sm">
             <span className="font-medium">{me.fullName}</span>
           </span>
+          <NotificationBell />
           <LanguageSwitcher />
           <form action={logoutAction}>
             <button type="submit" className="text-sm text-muted underline-offset-4 hover:underline">

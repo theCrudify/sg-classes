@@ -16,6 +16,7 @@ import { reportRoutes } from './modules/reports/report.routes.js';
 import { attendanceRoutes } from './modules/attendance/attendance.routes.js';
 import { packageRoutes } from './modules/packages/package.routes.js';
 import { refundRoutes } from './modules/refunds/refund.routes.js';
+import { notificationRoutes } from './modules/notifications/notification.routes.js';
 import { requireFeature, type IFeatureFlags } from './core/middlewares/requireFeature.js';
 import { metaRoutes } from './modules/meta/meta.routes.js';
 import { settingsRoutes } from './modules/settings/settings.routes.js';
@@ -26,6 +27,7 @@ export function apiRoutes(c: Controllers, flags: IFeatureFlags): Router {
   const router = Router();
   router.use(authRoutes(c.auth));
   router.use(metaRoutes(c.meta));
+  router.use(notificationRoutes(c.notifications, requireFeature(flags, 'feature_notifications')));
 
   settingsRoutes(r, c.settings);
   auditRoutes(r, c.audit);

@@ -514,5 +514,21 @@
         "approved": "Approved"
       }
     }
+  },
+  "notifications": {
+    "label": "Notifications, {count} unread",
+    "empty": "No notifications yet.",
+    "kinds": {
+      "invoice_issued": "Invoice {number} for {className}: {amount}, due {dueAt}.",
+      "invoice_due": "Invoice {number} ({amount}) is due {dueAt}.",
+      "low_balance": "{className}: your hours are running low. A top-up invoice is ready.",
+      "hours_exhausted": "{className}: you are out of hours. Pay the top-up to keep your seat.",
+      "lesson_tomorrow": "{className}: lesson at {when}.",
+      "lesson_changed": "{className}: the lesson at {when} was cancelled or moved.",
+      "logbook_approved": "The {month} logbook for {className} is ready to read.",
+      "changes_requested": "{className}, {month}: changes requested — {note}",
+      "refund_issued": "Credit note {number} for {className}: {amount}.",
+      "payout_paid": "Your {month} payout of {amount} was paid."
+    }
   }
 }
