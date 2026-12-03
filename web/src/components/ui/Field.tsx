@@ -50,8 +50,8 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 export function DateTimeInputWIB(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
   return (
     <div className="flex items-center gap-2">
-      <Input type="datetime-local" step={900} {...props} />
-      <span className="text-xs font-medium text-muted">WIB</span>
+      <Input type="datetime-local" step={900} {...props} className="min-w-0 flex-1" />
+      <span className="shrink-0 text-xs font-medium text-muted">WIB</span>
     </div>
   );
 }
