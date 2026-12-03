@@ -39,6 +39,23 @@ export const StudentDetail = StudentSummary.extend({
 }).meta({ id: 'StudentDetail' });
 export type StudentDetailDto = z.infer<typeof StudentDetail>;
 
+export const AdjustmentRequest = {
+  params: z.object({ id: z.uuid() }).strict(),
+  body: z
+    .object({
+      minutes: z
+        .number()
+        .int()
+        .min(-24000)
+        .max(24000)
+        .refine((m) => m !== 0, 'Enter a non-zero number of minutes.'),
+      reason: z.string().trim().min(3).max(500),
+    })
+    .strict()
+    .meta({ id: 'AdjustmentBody' }),
+};
+export type AdjustmentDto = RequestDto<typeof AdjustmentRequest>;
+
 export const ListStudentsRequest = { query: PageQuery.strict() };
 export type ListStudentsDto = RequestDto<typeof ListStudentsRequest>;
 export const StudentIdRequest = { params: z.object({ id: z.uuid() }).strict() };

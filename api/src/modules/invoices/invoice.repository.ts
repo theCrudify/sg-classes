@@ -14,6 +14,8 @@ export interface InvoiceRow {
   hours: number;
   rate_snapshot: bigint;
   amount: bigint;
+  credit_applied: bigint;
+  amount_due: bigint | null;
   status: InvoiceStatus;
   issued_at: Date;
   due_at: Date;
@@ -76,6 +78,8 @@ const select = {
   hours: true,
   rate_snapshot: true,
   amount: true,
+  credit_applied: true,
+  amount_due: true,
   status: true,
   issued_at: true,
   due_at: true,

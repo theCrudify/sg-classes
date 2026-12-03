@@ -18,7 +18,10 @@ export class RefundController extends BaseController {
 
   create = async (req: Request, res: Response) => {
     const { params, body } = this.dto<CreateRefundDto>(req);
-    this.created(res, await this.refunds.refund(this.user(req), params.id, body.minutes, body.reason));
+    this.created(
+      res,
+      await this.refunds.refund(this.user(req), params.id, body.minutes, body.reason, body.asCredit),
+    );
   };
 
   markPaid = async (req: Request, res: Response) => {

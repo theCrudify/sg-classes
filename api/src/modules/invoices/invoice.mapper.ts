@@ -14,6 +14,8 @@ export function toStudentInvoiceDto(r: InvoiceRow): StudentInvoiceDto {
     hours: r.hours,
     rate: Number(r.rate_snapshot),
     amount: Number(r.amount),
+    creditApplied: Number(r.credit_applied),
+    amountDue: Number(r.amount_due ?? r.amount - r.credit_applied),
     status: r.status,
     issuedAt: r.issued_at.toISOString(),
     dueAt: r.due_at.toISOString(),

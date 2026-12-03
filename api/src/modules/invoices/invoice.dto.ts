@@ -18,6 +18,8 @@ export const StudentInvoice = z
     hours: z.number().int(),
     rate: z.number().int(),
     amount: z.number().int(),
+    creditApplied: z.number().int(),
+    amountDue: z.number().int(),
     status: z.enum(INVOICE_STATUS),
     issuedAt: iso,
     dueAt: iso,
@@ -78,3 +80,5 @@ export const ReasonRequest = {
   body: z.object({ reason }).strict().meta({ id: 'ReasonBody' }),
 };
 export type ReasonDto = RequestDto<typeof ReasonRequest>;
+
+export const CreditBalance = z.object({ balance: z.number().int() }).meta({ id: 'CreditBalance' });

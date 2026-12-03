@@ -25,6 +25,8 @@ function setup(status: InvoiceRow['status'], ledgerBalance = 0, otherPaid = 0) {
     amount: 1800000n,
     status,
     payment_ref: null,
+    credit_applied: 0n,
+    amount_due: 1800000n,
     issued_at: now,
     due_at: now,
     created_at: now,
@@ -56,7 +58,13 @@ function setup(status: InvoiceRow['status'], ledgerBalance = 0, otherPaid = 0) {
   } as unknown as ILedgerRepository;
   const clock = new FixedClock(now);
   const service = new InvoiceService(
-    new FakeUnitOfWork({ invoices, enrollments, ledger: ledgerRepo, audit: new FakeAudit() }),
+    new FakeUnitOfWork({
+      invoices,
+      enrollments,
+      ledger: ledgerRepo,
+      credits: { insert: async () => undefined, balance: async () => 0 },
+      audit: new FakeAudit(),
+    }),
     fakeSettings({}, clock),
     clock,
     { settleClass: async (id) => void settled.push(id) },

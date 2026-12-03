@@ -3,6 +3,8 @@ import { NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
 import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
 import type { Clock } from '../../lib/clock.js';
+import { LEDGER_KIND } from '../../core/codes.generated.js';
+import type { IAuditRepository } from '../audit/audit.repository.js';
 import type { IEnrollmentRepository } from '../enrollments/enrollment.repository.js';
 import type { IBalanceRestorer } from '../lessons/lesson.service.js';
 import type { ILedgerRepository } from './ledger.repository.js';
@@ -13,6 +15,7 @@ import { toLedgerEntryDto, toStudentSummaryDto } from './ledger.mapper.js';
 export interface LedgerRepos {
   ledger: ILedgerRepository;
   enrollments: IEnrollmentRepository;
+  audit?: IAuditRepository;
 }
 
 /** Hours left per student: the admin's first pain point, answered from the ledger. */
@@ -63,6 +66,40 @@ export class LedgerService implements IBalanceRestorer {
         toLedgerEntryDto,
       );
     });
+  }
+
+  /** D10: a signed hour adjustment with a reason; a ledger row like any other, audit-logged. */
+  async adjust(
+    admin: AuthUser,
+    enrollmentId: string,
+    minutes: number,
+    reason: string,
+  ): Promise<LedgerEntryDto[]> {
+    await this.uow.run(async ({ ledger, enrollments, audit }) => {
+      const enrollment = await enrollments.lock(enrollmentId);
+      if (!enrollment) throw new NotFoundError('Enrollment not found.');
+      // The non-negative trigger refuses a deduction larger than the balance.
+      await ledger.insert({
+        enrollmentId,
+        kind: LEDGER_KIND.adjustment,
+        deltaMinutes: minutes,
+        rateSnapshot: 0n,
+        note: reason,
+        createdBy: admin.id,
+      });
+      if (minutes > 0) await ledger.reactivateRestored();
+      await audit?.record({
+        actorId: admin.id,
+        action: 'ledger.adjust',
+        entity: 'enrollment',
+        entityId: enrollmentId,
+        after: { minutes },
+        reason,
+      });
+    });
+    return this.uow.read(async ({ ledger }) =>
+      (await ledger.list(enrollmentId, undefined, 5)).map(toLedgerEntryDto),
+    );
   }
 
   async restoreExhausted(): Promise<void> {
