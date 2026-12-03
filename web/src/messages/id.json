@@ -662,7 +662,9 @@
       "reasonLocked": "Logbook ini sudah diajukan atau disetujui.",
       "reasonMonth": "Logbook bisa diajukan setelah bulan berakhir.",
       "reasonEmpty": "Isi minimal satu catatan dulu.",
-      "reasonMissing": "{count} pertemuan belum ada catatannya atau belum selesai."
+      "reasonMissing": "{count} pertemuan belum ada catatannya atau belum selesai.",
+      "progress": "{done} dari {total} catatan terisi",
+      "endedCount": "{count} pertemuan sudah selesai"
     },
     "earnings": {
       "title": "Honor",

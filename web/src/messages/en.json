@@ -662,7 +662,9 @@
       "reasonLocked": "This logbook is submitted or approved.",
       "reasonMonth": "You can submit once the month has ended.",
       "reasonEmpty": "Write at least one entry first.",
-      "reasonMissing": "{count, plural, one {1 lesson still needs} other {# lessons still need}} an entry or has not ended."
+      "reasonMissing": "{count, plural, one {1 lesson still needs} other {# lessons still need}} an entry or has not ended.",
+      "progress": "{done} of {total} entries written",
+      "endedCount": "{count, plural, one {1 lesson ended} other {# lessons ended}}"
     },
     "earnings": {
       "title": "Earnings",

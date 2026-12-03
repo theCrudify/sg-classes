@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Button } from '@/components/ui/Button';
+import { CalendarDays, ChevronLeft, ChevronRight, Clock, Info } from 'lucide-react';
+import { Button, buttonClass } from '@/components/ui/Button';
 import { Callout, Card } from '@/components/ui/Card';
-import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
-import { PageHeader } from '@/components/ui/States';
+import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Badge } from '@/components/ui/Badge';
+import { DateChip, timeRangeWIB } from '@/components/ui/DateChip';
 import { logbookService } from '@/features/logbooks/logbooks.service';
 import { ApiError } from '@/lib/api/ApiClient';
 import { formatMonth, isFuture, shiftMonth } from '@/lib/format/time';
@@ -42,24 +43,68 @@ export default async function TutorLogbookPage({
           : missingEnded + missingUpcoming > 0
             ? t('reasonMissing', { count: missingEnded + missingUpcoming })
             : null;
+  const ended = lb.lessons.filter(({ lesson }) => !isFuture(lesson.endsAt));
+  const written = lb.lessons.filter(({ entry }) => entry).length;
+  const pct = lb.lessons.length ? Math.round((written / lb.lessons.length) * 100) : 0;
+  const monthLink = (offset: number) => `/tutor/logbooks/${classId}/${shiftMonth(month, offset)}`;
   return (
     <>
       <PageHeader
-        title={`${lb.className} · ${formatMonth(lb.month, locale)}`}
-        action={<StatusBadge group="logbook_statuses" code={lb.status} />}
-        filters={
-          <nav className="flex gap-3 text-sm">
-            <Link href={`/tutor/logbooks/${classId}/${shiftMonth(month, -1)}`} className="underline">
-              ← {formatMonth(shiftMonth(month, -1), locale)}
+        eyebrow={lb.className}
+        title={formatMonth(lb.month, locale)}
+        action={
+          <div className="flex items-center gap-2">
+            <StatusBadge group="logbook_statuses" code={lb.status} />
+            <Link
+              href={monthLink(-1)}
+              className={buttonClass('ghost', 'sm')}
+              aria-label={formatMonth(shiftMonth(month, -1), locale)}
+            >
+              <ChevronLeft />
+              {formatMonth(shiftMonth(month, -1), locale)}
             </Link>
-            <Link href={`/tutor/logbooks/${classId}/${shiftMonth(month, 1)}`} className="underline">
-              {formatMonth(shiftMonth(month, 1), locale)} →
+            <Link
+              href={monthLink(1)}
+              className={buttonClass('ghost', 'sm')}
+              aria-label={formatMonth(shiftMonth(month, 1), locale)}
+            >
+              {formatMonth(shiftMonth(month, 1), locale)}
+              <ChevronRight />
             </Link>
-          </nav>
+          </div>
         }
       />
+      <Card className="mb-4 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <div className="min-w-56 flex-1">
+          <div className="mb-2 flex items-baseline justify-between gap-3">
+            <p className="text-sm font-semibold">
+              {t('progress', { done: written, total: lb.lessons.length })}
+            </p>
+            <p className="num text-xs text-muted">{t('endedCount', { count: ended.length })}</p>
+          </div>
+          <div
+            className="h-2 overflow-hidden rounded-full bg-cloud/70"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+          >
+            <div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {reason && !(lb.submit.allowed && lb.id) && <p className="max-w-xs text-xs text-muted">{reason}</p>}
+          {lb.submit.allowed && lb.id ? (
+            <SubmitLogbook id={lb.id} count={lb.lessons.length} />
+          ) : (
+            <Button variant="accent" disabled>
+              {t('submit')}
+            </Button>
+          )}
+        </div>
+      </Card>
       <div className="mb-4 flex flex-col gap-3">
-        <Callout>{t('wholeClass')}</Callout>
+        <Callout icon={<Info />}>{t('wholeClass')}</Callout>
         {latestReview?.action === 'request_changes' && lb.status === 'changes_requested' && (
           <Callout tone="danger">
             <p className="font-semibold">{t('changesRequested', { name: latestReview.adminName })}</p>
@@ -68,52 +113,49 @@ export default async function TutorLogbookPage({
         )}
       </div>
       {lb.lessons.length === 0 ? (
-        <Card>
-          <p className="text-sm text-muted">{t('noLessons')}</p>
-        </Card>
+        <EmptyState icon={<CalendarDays />} title={t('noLessons')} />
       ) : (
-        <ol className="flex flex-col gap-4">
+        <ol className="flex flex-col gap-3">
           {lb.lessons.map(({ lesson, entry, attendance }) => {
-            const ended = !isFuture(lesson.endsAt);
+            const isEnded = !isFuture(lesson.endsAt);
             const note = latestReview?.entryNotes[lesson.id];
             return (
               <li key={lesson.id}>
-                <Card className="flex flex-col gap-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <DateTimeWIB iso={lesson.startsAt} endIso={lesson.endsAt} />
-                    <Badge tone={entry ? 'success' : ended ? 'danger' : 'muted'}>
-                      {entry ? t('written') : ended ? t('needsEntry') : t('upcoming')}
-                    </Badge>
+                <Card className="grid gap-4 md:grid-cols-[9rem_1fr]">
+                  <div className="flex items-start gap-3 md:flex-col">
+                    <DateChip iso={lesson.startsAt} locale={locale} />
+                    <div className="flex flex-col gap-2 text-sm">
+                      <time dateTime={lesson.startsAt} className="num font-medium">
+                        {timeRangeWIB(lesson.startsAt, lesson.endsAt)}
+                      </time>
+                      <span>
+                        <Badge tone={entry ? 'success' : isEnded ? 'danger' : 'muted'}>
+                          {entry ? t('written') : isEnded ? t('needsEntry') : t('upcoming')}
+                        </Badge>
+                      </span>
+                    </div>
                   </div>
-                  {note && lb.status === 'changes_requested' && <Callout tone="danger">{note}</Callout>}
-                  {ended ? (
-                    <EntryForm
-                      lessonId={lesson.id}
-                      entry={entry}
-                      readOnly={!lb.canEdit}
-                      roster={features.packages ? attendance : []}
-                    />
-                  ) : (
-                    <p className="text-sm text-muted">{t('afterEnd')}</p>
-                  )}
+                  <div className="flex flex-col gap-3 md:border-l md:border-cloud md:pl-5">
+                    {note && lb.status === 'changes_requested' && <Callout tone="danger">{note}</Callout>}
+                    {isEnded ? (
+                      <EntryForm
+                        lessonId={lesson.id}
+                        entry={entry}
+                        readOnly={!lb.canEdit}
+                        roster={features.packages ? attendance : []}
+                      />
+                    ) : (
+                      <p className="flex items-center gap-2 py-2 text-sm text-muted">
+                        <Clock className="size-4" /> {t('afterEnd')}
+                      </p>
+                    )}
+                  </div>
                 </Card>
               </li>
             );
           })}
         </ol>
       )}
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        {lb.submit.allowed && lb.id ? (
-          <SubmitLogbook id={lb.id} count={lb.lessons.length} />
-        ) : (
-          <>
-            <Button variant="accent" disabled>
-              {t('submit')}
-            </Button>
-            {reason && <p className="text-sm text-muted">{reason}</p>}
-          </>
-        )}
-      </div>
     </>
   );
 }

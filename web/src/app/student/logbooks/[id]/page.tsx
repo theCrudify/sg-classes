@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale } from 'next-intl/server';
 import { Card } from '@/components/ui/Card';
-import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
+import { DateChip, timeRangeWIB } from '@/components/ui/DateChip';
+import { EntryView } from '@/features/logbooks/components/EntryView';
 import { PageHeader } from '@/components/ui/States';
 import { logbookService } from '@/features/logbooks/logbooks.service';
 import { ApiError } from '@/lib/api/ApiClient';
@@ -10,7 +11,6 @@ import { formatMonth } from '@/lib/format/time';
 /** One approved logbook. Text people wrote is shown as written, never translated (A3.1). */
 export default async function StudentLogbookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const t = await getTranslations('logbook');
   const locale = await getLocale();
   const lb = await (await logbookService()).studentDetail(id).catch((e) => {
     if (e instanceof ApiError && e.status === 404) notFound();
@@ -18,29 +18,16 @@ export default async function StudentLogbookPage({ params }: { params: Promise<{
   });
   return (
     <>
-      <PageHeader title={`${lb.className} · ${formatMonth(lb.month, locale)}`} />
-      <ol className="flex flex-col gap-4">
+      <PageHeader eyebrow={lb.className} title={formatMonth(lb.month, locale)} />
+      <ol className="flex flex-col gap-3">
         {lb.entries.map((e) => (
           <li key={e.id}>
-            <Card className="flex flex-col gap-3">
-              <p className="text-sm text-muted">
-                <DateTimeWIB iso={e.lessonStartsAt} endIso={e.lessonEndsAt} />
-              </p>
-              <h2 className="font-semibold">{e.topic}</h2>
-              <dl className="grid gap-3 text-sm sm:grid-cols-3">
-                <div>
-                  <dt className="font-medium">{t('activities')}</dt>
-                  <dd className="whitespace-pre-line">{e.activities}</dd>
-                </div>
-                <div>
-                  <dt className="font-medium">{t('observation')}</dt>
-                  <dd className="whitespace-pre-line">{e.observation}</dd>
-                </div>
-                <div>
-                  <dt className="font-medium">{t('recommendation')}</dt>
-                  <dd className="whitespace-pre-line">{e.recommendation}</dd>
-                </div>
-              </dl>
+            <Card className="flex gap-4">
+              <DateChip iso={e.lessonStartsAt} locale={locale} />
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <p className="num text-sm font-medium">{timeRangeWIB(e.lessonStartsAt, e.lessonEndsAt)}</p>
+                <EntryView entry={e} />
+              </div>
             </Card>
           </li>
         ))}

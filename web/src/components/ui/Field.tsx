@@ -43,7 +43,8 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn(control, 'min-h-24', className)} {...props} />;
+  // `rows` sets the height when given; otherwise a comfortable default.
+  return <textarea className={cn(control, 'resize-y', !props.rows && 'min-h-24', className)} {...props} />;
 }
 
 /** A datetime-local read as WIB whatever the browser's zone; the action adds +07:00 (C3). */
