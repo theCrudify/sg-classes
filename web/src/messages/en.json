@@ -29,7 +29,8 @@
     "earnings": "Earnings",
     "myClasses": "My classes",
     "catalog": "Find a class",
-    "refunds": "Credit notes"
+    "refunds": "Credit notes",
+    "payouts": "Payouts"
   },
   "login": {
     "title": "Sign in",
@@ -428,6 +429,26 @@
       "markPaidTitle": "Mark this refund as paid out?",
       "markPaidMessage": "{number} for {amount} is recorded as transferred to the student.",
       "paidDone": "Refund marked as paid out."
+    },
+    "payouts": {
+      "title": "Payouts",
+      "month": "Month",
+      "generate": "Generate payouts",
+      "empty": "No payouts for this month yet. Generate them once every logbook is approved.",
+      "tutor": "Tutor",
+      "lessons": "Lessons",
+      "gross": "Gross",
+      "withholding": "Withholding",
+      "notSet": "not set",
+      "net": "Net",
+      "status": "Status",
+      "actions": "Actions",
+      "slip": "Payslip",
+      "reference": "Transfer reference",
+      "markPaid": "Mark as paid",
+      "markPaidTitle": "Mark this payout as paid?",
+      "markPaidMessage": "{name} receives {net}. The payout becomes read-only and the tutor is notified.",
+      "paidDone": "Payout marked as paid."
     }
   },
   "tutor": {
@@ -512,7 +533,10 @@
         "awaiting_entry": "Needs entry",
         "awaiting_approval": "Awaiting approval",
         "approved": "Approved"
-      }
+      },
+      "payouts": "Payouts",
+      "payoutLine": "{gross} − {withheld} withheld =",
+      "slip": "Payslip (PDF)"
     }
   },
   "notifications": {

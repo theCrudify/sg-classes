@@ -29,7 +29,8 @@
     "earnings": "Honor",
     "myClasses": "Kelas saya",
     "catalog": "Cari kelas",
-    "refunds": "Nota kredit"
+    "refunds": "Nota kredit",
+    "payouts": "Pembayaran honor"
   },
   "login": {
     "title": "Masuk",
@@ -428,6 +429,26 @@
       "markPaidTitle": "Tandai refund ini sudah dibayarkan?",
       "markPaidMessage": "{number} senilai {amount} dicatat sudah ditransfer ke siswa.",
       "paidDone": "Refund ditandai sudah dibayarkan."
+    },
+    "payouts": {
+      "title": "Pembayaran honor",
+      "month": "Bulan",
+      "generate": "Buat pembayaran",
+      "empty": "Belum ada pembayaran untuk bulan ini. Buat setelah semua logbook disetujui.",
+      "tutor": "Tutor",
+      "lessons": "Pertemuan",
+      "gross": "Bruto",
+      "withholding": "Potongan",
+      "notSet": "belum diatur",
+      "net": "Neto",
+      "status": "Status",
+      "actions": "Aksi",
+      "slip": "Slip honor",
+      "reference": "Referensi transfer",
+      "markPaid": "Tandai dibayar",
+      "markPaidTitle": "Tandai pembayaran ini sudah dibayar?",
+      "markPaidMessage": "{name} menerima {net}. Pembayaran terkunci dan tutor diberi tahu.",
+      "paidDone": "Pembayaran ditandai dibayar."
     }
   },
   "tutor": {
@@ -512,7 +533,10 @@
         "awaiting_entry": "Perlu catatan",
         "awaiting_approval": "Menunggu persetujuan",
         "approved": "Disetujui"
-      }
+      },
+      "payouts": "Pembayaran honor",
+      "payoutLine": "{gross} − potongan {withheld} =",
+      "slip": "Slip honor (PDF)"
     }
   },
   "notifications": {

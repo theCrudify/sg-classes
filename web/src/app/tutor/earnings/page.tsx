@@ -3,10 +3,15 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Badge, type Tone } from '@/components/ui/Badge';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { Money } from '@/components/ui/Money';
+import { formatRupiah } from '@/lib/format/money';
 import { EmptyState, PageHeader, Stat } from '@/components/ui/States';
 import { Table, Td, Th, Tr } from '@/components/ui/Table';
 import { earningsService } from '@/features/earnings/earnings.service';
 import { currentMonthKey, formatMonth, shiftMonth } from '@/lib/format/time';
+import { getFeatures } from '@/features/meta/meta.service';
+import { payoutService } from '@/features/payouts/payouts.service';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { Card, CardTitle } from '@/components/ui/Card';
 
 const TONES: Record<string, Tone> = {
   upcoming: 'muted',
@@ -26,6 +31,7 @@ export default async function TutorEarningsPage({
   const t = await getTranslations('tutor.earnings');
   const locale = await getLocale();
   const s = await (await earningsService()).statement(month);
+  const payouts = (await getFeatures()).payouts ? (await (await payoutService()).tutorList()).items : [];
   return (
     <>
       <PageHeader
@@ -82,6 +88,28 @@ export default async function TutorEarningsPage({
             ))}
           </tbody>
         </Table>
+      )}
+      {payouts.length > 0 && (
+        <Card className="mt-6">
+          <CardTitle>{t('payouts')}</CardTitle>
+          <ul className="flex flex-col gap-2 text-sm">
+            {payouts.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span>{formatMonth(p.month, locale)}</span>
+                <span className="num">
+                  {t('payoutLine', { gross: formatRupiah(p.gross), withheld: formatRupiah(p.withholding) })}{' '}
+                  <strong>
+                    <Money amount={p.net} />
+                  </strong>
+                </span>
+                <StatusBadge group="payout_statuses" code={p.status} />
+                <a href={`/files/payslips/${p.id}`} className="underline">
+                  {t('slip')}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
     </>
   );
