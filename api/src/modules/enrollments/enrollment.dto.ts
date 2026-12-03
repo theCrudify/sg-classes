@@ -1,0 +1,25 @@
+import { z } from 'zod';
+import { ENROLLMENT_STATUS } from '../../core/codes.generated.js';
+import type { RequestDto } from '../../core/middlewares/validate.js';
+import { StudentInvoice } from '../invoices/invoice.dto.js';
+
+export const Enrollment = z
+  .object({
+    id: z.uuid(),
+    classId: z.uuid(),
+    status: z.enum(ENROLLMENT_STATUS),
+    seatHeldUntil: z.iso.datetime().nullable(),
+    activatedAt: z.iso.datetime().nullable(),
+  })
+  .meta({ id: 'Enrollment' });
+export type EnrollmentDto = z.infer<typeof Enrollment>;
+
+export const EnrollResponse = z
+  .object({ enrollment: Enrollment, invoice: StudentInvoice })
+  .meta({ id: 'EnrollResponse' });
+export type EnrollResponseDto = z.infer<typeof EnrollResponse>;
+
+export const EnrollRequest = {
+  body: z.object({ classId: z.uuid() }).strict().meta({ id: 'EnrollBody' }),
+};
+export type EnrollDto = RequestDto<typeof EnrollRequest>;
