@@ -26,7 +26,7 @@ export function toAdminClassDto(r: ClassRow): AdminClassDto {
   };
 }
 
-export function toCatalogDto(r: ClassRow): CatalogClassDto {
+export function toCatalogDto(r: ClassRow): Omit<CatalogClassDto, 'packages'> {
   return {
     id: r.id,
     name: r.name,

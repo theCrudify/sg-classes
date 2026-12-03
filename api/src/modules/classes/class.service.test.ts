@@ -44,7 +44,11 @@ function setup(opts: { clashes?: LessonClash[]; live?: number; future?: number }
   const audit = new FakeAudit();
   const clock = new FixedClock(now);
   return {
-    service: new ClassService(new FakeUnitOfWork({ classes, audit }), fakeSettings({}, clock), clock),
+    service: new ClassService(
+      new FakeUnitOfWork({ classes, packages: { upsert: async () => undefined } as never, audit }),
+      fakeSettings({}, clock),
+      clock,
+    ),
     calls,
     audit,
   };

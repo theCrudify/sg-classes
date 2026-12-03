@@ -3,6 +3,7 @@ import { ENROLLMENT_STATUS } from '../../core/codes.generated.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
 import { StudentInvoice } from '../invoices/invoice.dto.js';
 import { Lesson } from '../lessons/lesson.dto.js';
+import { Package } from '../packages/package.dto.js';
 
 export const Enrollment = z
   .object({
@@ -21,8 +22,14 @@ export const EnrollResponse = z
 export type EnrollResponseDto = z.infer<typeof EnrollResponse>;
 
 export const EnrollRequest = {
-  body: z.object({ classId: z.uuid() }).strict().meta({ id: 'EnrollBody' }),
+  body: z.object({ classId: z.uuid(), packageId: z.uuid().optional() }).strict().meta({ id: 'EnrollBody' }),
 };
+
+export const TopUpRequest = {
+  params: z.object({ id: z.uuid() }).strict(),
+  body: z.object({ packageId: z.uuid() }).strict().meta({ id: 'TopUpBody' }),
+};
+export type TopUpDto = RequestDto<typeof TopUpRequest>;
 export type EnrollDto = RequestDto<typeof EnrollRequest>;
 
 export const StudentClass = z
@@ -47,12 +54,15 @@ export const StudentClass = z
         kind: z.string(),
       })
       .nullable(),
+    packages: z.array(Package),
   })
   .meta({ id: 'StudentClass' });
 export type StudentClassDto = z.infer<typeof StudentClass>;
 export const StudentClassList = z.object({ items: z.array(StudentClass) }).meta({ id: 'StudentClassList' });
 
-export const StudentClassDetail = StudentClass.extend({ lessons: z.array(Lesson) }).meta({
+export const StudentClassDetail = StudentClass.extend({
+  lessons: z.array(Lesson.extend({ attended: z.boolean().nullable() })),
+}).meta({
   id: 'StudentClassDetail',
 });
 export type StudentClassDetailDto = z.infer<typeof StudentClassDetail>;

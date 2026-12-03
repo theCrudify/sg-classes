@@ -3,6 +3,7 @@ import { LOGBOOK_STATUS, REVIEW_ACTION } from '../../core/codes.generated.js';
 import { PageQuery, pageSchema } from '../../core/http/pagination.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
 import { Lesson } from '../lessons/lesson.dto.js';
+import { AttendanceMark } from '../attendance/attendance.dto.js';
 
 const monthKey = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM.');
 const text = z.string().trim().min(1).max(4000);
@@ -72,7 +73,9 @@ export const TutorLogbook = z
       monthEnded: z.boolean(),
       missing: z.array(z.object({ lessonId: z.uuid(), startsAt: z.iso.datetime(), ended: z.boolean() })),
     }),
-    lessons: z.array(z.object({ lesson: Lesson, entry: Entry.nullable() })),
+    lessons: z.array(
+      z.object({ lesson: Lesson, entry: Entry.nullable(), attendance: z.array(AttendanceMark) }),
+    ),
     reviews: z.array(Review),
   })
   .meta({ id: 'TutorLogbook' });

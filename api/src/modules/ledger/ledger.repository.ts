@@ -9,6 +9,7 @@ export interface NewLedgerEntry {
   rateSnapshot: bigint;
   invoiceId?: string;
   lessonId?: string;
+  refundId?: string;
   posting?: number;
   note?: string;
   createdBy?: string;
@@ -78,6 +79,7 @@ export class LedgerRepository implements ILedgerRepository {
         rate_snapshot: e.rateSnapshot,
         invoice_id: e.invoiceId ?? null,
         lesson_id: e.lessonId ?? null,
+        refund_id: e.refundId ?? null,
         posting: e.posting ?? 1,
         note: e.note ?? null,
         created_by: e.createdBy ?? null,
