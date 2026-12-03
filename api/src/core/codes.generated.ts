@@ -73,6 +73,12 @@ export const PAYMENT_METHOD = {
 } as const;
 export type PaymentMethod = (typeof PAYMENT_METHOD)[keyof typeof PAYMENT_METHOD];
 
+export const REFUND_STATUS = {
+  paid: 'paid',
+  pending: 'pending',
+} as const;
+export type RefundStatus = (typeof REFUND_STATUS)[keyof typeof REFUND_STATUS];
+
 export const REVIEW_ACTION = {
   approve: 'approve',
   request_changes: 'request_changes',

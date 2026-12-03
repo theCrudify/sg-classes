@@ -56,6 +56,7 @@ model badge_tones {
   locales             locales[]
   logbook_statuses    logbook_statuses[]
   payment_methods     payment_methods[]
+  refund_statuses     refund_statuses[]
   review_actions      review_actions[]
   roles               roles[]
 
@@ -102,6 +103,7 @@ model classes {
   status         String           @default("active")
   created_at     DateTime         @default(now()) @db.Timestamptz(6)
   updated_at     DateTime         @default(now()) @db.Timestamptz(6)
+  class_packages class_packages[]
   class_rates    class_rates?
   class_statuses class_statuses   @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
   profiles       profiles         @relation(fields: [tutor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -144,11 +146,13 @@ model enrollments {
   seat_held_until     DateTime?           @db.Timestamptz(6)
   ended_at            DateTime?           @db.Timestamptz(6)
   created_at          DateTime            @default(now()) @db.Timestamptz(6)
+  attendance          attendance[]
   classes             classes             @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   enrollment_statuses enrollment_statuses @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
   profiles            profiles            @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   hour_ledger         hour_ledger[]
   invoices            invoices?
+  refunds             refunds[]
 
   @@unique([class_id, student_id], map: "enrollments_active_unique", where: raw("is_live"))
   @@index([class_id, status], map: "enrollments_class_status_idx")
@@ -170,16 +174,20 @@ model hour_ledger {
   created_by    String?      @db.Uuid
   created_at    DateTime     @default(now()) @db.Timestamptz(6)
   posting       Int          @default(1)
+  refund_id     String?      @db.Uuid
   profiles      profiles?    @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   enrollments   enrollments  @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   invoices      invoices?    @relation(fields: [invoice_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   ledger_kinds  ledger_kinds @relation(fields: [kind], references: [code], onDelete: NoAction, onUpdate: NoAction)
   lessons       lessons?     @relation(fields: [lesson_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refunds       refunds?     @relation(fields: [refund_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([invoice_id, kind, posting], map: "hour_ledger_invoice_once", where: raw("(invoice_id IS NOT NULL)"))
   @@unique([enrollment_id, lesson_id, kind], map: "hour_ledger_lesson_once", where: raw("(lesson_id IS NOT NULL)"))
+  @@unique([refund_id, kind], map: "hour_ledger_refund_once", where: raw("(refund_id IS NOT NULL)"))
   @@index([enrollment_id], map: "hour_ledger_enrollment_idx")
   @@index([lesson_id], map: "hour_ledger_lesson_idx")
+  @@index([refund_id], map: "hour_ledger_refund_idx")
   @@schema("app")
 }
 
@@ -244,6 +252,7 @@ model invoices {
   payment_methods                        payment_methods? @relation(fields: [payment_method], references: [code], onDelete: NoAction, onUpdate: NoAction)
   invoice_statuses                       invoice_statuses @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
   profiles_invoices_student_idToprofiles profiles         @relation("invoices_student_idToprofiles", fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refunds                                refunds[]
 
   @@index([class_id], map: "invoices_class_idx")
   @@index([created_at, id], map: "invoices_created_idx")
@@ -297,6 +306,7 @@ model lessons {
   settled_at                            DateTime?        @db.Timestamptz(6)
   created_by                            String?          @db.Uuid
   created_at                            DateTime         @default(now()) @db.Timestamptz(6)
+  attendance                            attendance[]
   hour_ledger                           hour_ledger[]
   classes                               classes          @relation(fields: [class_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   profiles_lessons_created_byToprofiles profiles?        @relation("lessons_created_byToprofiles", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -428,6 +438,7 @@ model profiles {
   preferred_locale                         String?
   created_at                               DateTime          @default(now()) @db.Timestamptz(6)
   app_settings                             app_settings[]
+  attendance                               attendance[]
   audit_log                                audit_log[]
   class_rates                              class_rates[]
   classes                                  classes[]
@@ -444,6 +455,8 @@ model profiles {
   users                                    users             @relation(fields: [id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   locales                                  locales?          @relation(fields: [preferred_locale], references: [code], onDelete: NoAction, onUpdate: NoAction)
   roles                                    roles             @relation(fields: [role], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  refunds_refunds_created_byToprofiles     refunds[]         @relation("refunds_created_byToprofiles")
+  refunds_refunds_paid_byToprofiles        refunds[]         @relation("refunds_paid_byToprofiles")
   tutor_earnings                           tutor_earnings[]
 
   @@schema("app")
@@ -1068,6 +1081,82 @@ model webauthn_credentials {
 
   @@index([user_id])
   @@schema("auth")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model attendance {
+  lesson_id     String      @db.Uuid
+  enrollment_id String      @db.Uuid
+  present       Boolean
+  note          String?
+  recorded_by   String?     @db.Uuid
+  updated_at    DateTime    @default(now()) @db.Timestamptz(6)
+  enrollments   enrollments @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  lessons       lessons     @relation(fields: [lesson_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profiles      profiles?   @relation(fields: [recorded_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([lesson_id, enrollment_id])
+  @@index([enrollment_id], map: "attendance_enrollment_idx")
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model class_packages {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  class_id   String   @db.Uuid
+  hours      Int
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  classes    classes  @relation(fields: [class_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([class_id, hours], map: "class_packages_unique")
+  @@index([class_id], map: "class_packages_class_idx")
+  @@schema("app")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model refund_statuses {
+  code        String      @id
+  label_en    String
+  label_id    String
+  sort_order  Int         @default(0)
+  tone        String      @default("neutral")
+  is_final    Boolean
+  badge_tones badge_tones @relation(fields: [tone], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  refunds     refunds[]
+
+  @@schema("app")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model refunds {
+  id                                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number                                String          @unique @default(dbgenerated("app.next_refund_number()"))
+  enrollment_id                         String          @db.Uuid
+  invoice_id                            String          @db.Uuid
+  minutes                               Int
+  rate_snapshot                         BigInt
+  amount                                BigInt
+  reason                                String
+  status                                String          @default("pending")
+  created_by                            String?         @db.Uuid
+  created_at                            DateTime        @default(now()) @db.Timestamptz(6)
+  paid_at                               DateTime?       @db.Timestamptz(6)
+  paid_by                               String?         @db.Uuid
+  payment_ref                           String?
+  hour_ledger                           hour_ledger[]
+  profiles_refunds_created_byToprofiles profiles?       @relation("refunds_created_byToprofiles", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments                           enrollments     @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices                              invoices        @relation(fields: [invoice_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profiles_refunds_paid_byToprofiles    profiles?       @relation("refunds_paid_byToprofiles", fields: [paid_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refund_statuses                       refund_statuses @relation(fields: [status], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([created_at, id], map: "refunds_created_idx")
+  @@index([enrollment_id], map: "refunds_enrollment_idx")
+  @@index([invoice_id], map: "refunds_invoice_idx")
+  @@schema("app")
 }
 
 enum aal_level {

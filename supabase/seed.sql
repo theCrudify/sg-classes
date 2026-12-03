@@ -56,3 +56,8 @@ on conflict (id) do nothing;
 insert into app.class_rates (class_id, student_rate, tutor_rate, updated_by)
 values ('00000000-0000-4000-8000-000000001001', 150000, 100000, '00000000-0000-4000-8000-0000000000a1')
 on conflict (class_id) do nothing;
+
+-- The class offers its default package (I1 package sizes).
+insert into app.class_packages (class_id, hours)
+values ('00000000-0000-4000-8000-000000001001', app.setting_int('default_package_hours'))
+on conflict (class_id, hours) do nothing;
