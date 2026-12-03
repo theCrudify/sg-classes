@@ -14,7 +14,8 @@
     "hoursLeft": "{hours} of {total} h left",
     "none": "—",
     "wib": "WIB",
-    "password": "Password"
+    "password": "Password",
+    "menu": "Menu"
   },
   "nav": {
     "home": "Home",
@@ -34,7 +35,15 @@
     "payouts": "Payouts",
     "reports": "Reports",
     "costs": "Costs",
-    "users": "Accounts"
+    "users": "Accounts",
+    "groups": {
+      "overview": "Overview",
+      "teaching": "Teaching",
+      "money": "Money",
+      "system": "System",
+      "learning": "Learning",
+      "work": "Work"
+    }
   },
   "login": {
     "title": "Sign in",
@@ -43,7 +52,16 @@
     "password": "Password",
     "submit": "Sign in",
     "failed": "That email and password do not match an account.",
-    "noSignup": "Accounts are created by Star Generation. There is no sign-up."
+    "noSignup": "Accounts are created by Star Generation. There is no sign-up.",
+    "heroTitle": "Group classes, run without",
+    "heroAccent": "spreadsheets.",
+    "heroBody": "Enrollment, billing, logbooks and tutor pay in one place, for admins, tutors and students.",
+    "point1Title": "Hours you can trust",
+    "point1Body": "Every hour bought and used is on the ledger, so nobody has to ask what is left.",
+    "point2Title": "Logbooks parents can read",
+    "point2Body": "Tutors write each lesson; the admin approves the month before it is shared.",
+    "point3Title": "Pay that explains itself",
+    "point3Body": "Tutors see every lesson they will be paid for, before payday."
   },
   "validation": {
     "required": "Fill in this field.",
@@ -139,7 +157,15 @@
       "topUpConfirm": "Get invoice",
       "topUpDone": "Top-up invoice ready.",
       "choosePackage": "Package",
-      "packageOption": "{hours} hours · {price}"
+      "packageOption": "{hours} hours · {price}",
+      "hello": "Welcome back",
+      "greeting": "Hi, {name}",
+      "summaryHours": "Hours left",
+      "summaryDue": "To pay",
+      "nothingDue": "All paid",
+      "emptyHint": "Browse the open classes, pick a package and you will get an invoice right away.",
+      "hoursUnit": "h package",
+      "openClass": "Open class"
     },
     "catalog": {
       "title": "Find a class",
@@ -154,7 +180,8 @@
       "confirm": "Enroll and get invoice",
       "done": "Enrolled. Your invoice is ready.",
       "choosePackage": "Package",
-      "packageOption": "{hours} hours · {price}"
+      "packageOption": "{hours} hours · {price}",
+      "subtitle": "Open classes with seats left. Enroll to get an invoice; your seat is held for 48 hours."
     },
     "invoices": {
       "title": "Invoices",
@@ -340,7 +367,17 @@
       "earnedMargin": "Earned",
       "marginHelp": "Margin = paid invoices − approved tutor earnings, as the brief defines it. Earned margin counts only hours already used, so prepaid hours are not mistaken for profit.",
       "lowHoursTitle": "Low on hours",
-      "noneLow": "Nobody is low on hours."
+      "noneLow": "Nobody is low on hours.",
+      "eyebrow": "Dashboard",
+      "greeting": "Good to see you, {name}",
+      "subtitle": "Hours, invoices, reviews and margin across every class.",
+      "newClass": "New class",
+      "revenueHint": "From Rp{revenue} paid",
+      "openInvoices": "Open invoices to collect",
+      "claimsHint": "Students say they paid",
+      "logbooksHint": "Submitted, waiting for you",
+      "allClasses": "All classes",
+      "lowHoursHint": "Students below the top-up threshold"
     },
     "students": {
       "title": "Students",
@@ -411,7 +448,8 @@
       "range": "Allowed",
       "changed": "Last changed",
       "save": "Save",
-      "saved": "Setting saved. It applies within a minute."
+      "saved": "Setting saved. It applies within a minute.",
+      "subtitle": "Business rules the app runs on. A change applies from now on and is written to the audit log."
     },
     "packages": {
       "title": "Packages",
@@ -542,7 +580,16 @@
       "noLessons": "No upcoming lessons. Schedule one.",
       "needsEntries": "Logbooks needing entries",
       "allWritten": "Every ended lesson has its entry.",
-      "missing": "{count, plural, one {1 entry missing} other {# entries missing}}"
+      "missing": "{count, plural, one {1 entry missing} other {# entries missing}}",
+      "eyebrow": "Tutor workspace",
+      "greeting": "Hi, {name}",
+      "subtitle": "Your upcoming lessons, logbooks to write and what you have earned this month.",
+      "upcomingLabel": "Upcoming lessons",
+      "upcomingHint": "Scheduled from today",
+      "toWrite": "Entries to write",
+      "toWriteHint": "Ended lessons without a note",
+      "newLesson": "Schedule lesson",
+      "write": "Write"
     },
     "schedule": {
       "title": "Schedule",
@@ -584,7 +631,9 @@
     },
     "logbooks": {
       "title": "Logbooks",
-      "empty": "No classes assigned to you yet."
+      "empty": "No classes assigned to you yet.",
+      "current": "This month",
+      "subtitle": "Write one note per lesson, then submit the month for review."
     },
     "logbook": {
       "wholeClass": "Every student in the class reads this logbook. Describe the group; keep private notes about one student out of it.",

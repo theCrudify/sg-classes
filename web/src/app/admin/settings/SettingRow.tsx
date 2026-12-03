@@ -29,7 +29,7 @@ export function SettingRow({
     return r;
   }, null);
   return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
+    <form action={action} className="flex items-center gap-2">
       <input type="hidden" name="key" value={settingKey} />
       <input type="hidden" name="type" value={type} />
       {type === 'bool' ? (
@@ -38,7 +38,7 @@ export function SettingRow({
           name="value"
           defaultChecked={value === true}
           aria-label={settingKey}
-          className="h-4 w-4 accent-navy"
+          className="size-5 accent-navy"
         />
       ) : (
         <Input
@@ -48,7 +48,7 @@ export function SettingRow({
           min={min ?? undefined}
           max={max ?? undefined}
           defaultValue={String(value)}
-          className="w-32"
+          className="max-w-28"
         />
       )}
       <SubmitButton variant="ghost">{t('save')}</SubmitButton>

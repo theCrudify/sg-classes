@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server';
+import { Banknote, Download, Receipt, WalletCards } from 'lucide-react';
+import { buttonClass } from '@/components/ui/Button';
 import { Callout, Card } from '@/components/ui/Card';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { Money } from '@/components/ui/Money';
@@ -23,29 +25,34 @@ export default async function StudentInvoicesPage() {
       <PageHeader title={t('title')} />
       {credit > 0 && (
         <div className="mb-4">
-          <Callout>
+          <Callout icon={<WalletCards />}>
             {t('creditBalance')} <Money amount={credit} className="font-semibold" />
           </Callout>
         </div>
       )}
       {page.items.length === 0 ? (
-        <EmptyState title={t('empty')} />
+        <EmptyState icon={<Receipt />} title={t('empty')} />
       ) : (
         <ul className="flex flex-col gap-4">
           {page.items.map((i) => (
             <li key={i.id}>
               <Card className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <p className="num text-sm text-muted">{i.number}</p>
-                    <h2 className="font-semibold">{i.className}</h2>
-                    <p className="text-sm">
-                      <StatusBadge group="invoice_kinds" code={i.kind} /> · {t('line', { hours: i.hours })}{' '}
-                      <Money amount={i.rate} />
-                    </p>
+                  <div className="flex items-start gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-navy [&_svg]:size-5">
+                      <Receipt />
+                    </span>
+                    <div>
+                      <p className="num text-xs font-semibold tracking-wide text-muted">{i.number}</p>
+                      <h2 className="font-semibold">{i.className}</h2>
+                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm">
+                        <StatusBadge group="invoice_kinds" code={i.kind} /> · {t('line', { hours: i.hours })}{' '}
+                        <Money amount={i.rate} />
+                      </p>
+                    </div>
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <Money amount={i.amount} className="text-xl font-semibold" />
+                    <Money amount={i.amount} className="text-2xl font-bold" />
                     {i.creditApplied > 0 && (
                       <span className="num text-xs text-muted">
                         {t('creditApplied')} <Money amount={i.creditApplied} /> · {t('amountDue')}{' '}
@@ -60,7 +67,7 @@ export default async function StudentInvoicesPage() {
                     <p className="text-sm">
                       {t('dueBy')} <DateTimeWIB iso={i.dueAt} />
                     </p>
-                    <Callout>
+                    <Callout icon={<Banknote />}>
                       <p className="font-semibold">{t('simulationTitle')}</p>
                       <p>{t('simulationBody', { number: i.number })}</p>
                       <p className="num mt-1">{t('simulationAccount')}</p>
@@ -74,16 +81,18 @@ export default async function StudentInvoicesPage() {
                     )}
                   </>
                 )}
-                <p className="flex flex-wrap gap-3 text-sm">
-                  <a href={`/files/documents/invoice/${i.id}`} className="underline">
+                <div className="flex flex-wrap items-center gap-2 border-t border-cloud pt-4">
+                  <a href={`/files/documents/invoice/${i.id}`} className={buttonClass('ghost', 'sm')}>
+                    <Download />
                     {t('downloadInvoice')}
                   </a>
                   {i.status === 'paid' && (
-                    <a href={`/files/documents/receipt/${i.id}`} className="underline">
+                    <a href={`/files/documents/receipt/${i.id}`} className={buttonClass('ghost', 'sm')}>
+                      <Download />
                       {t('downloadReceipt')}
                     </a>
                   )}
-                </p>
+                </div>
                 {i.paidAt && (
                   <p className="text-sm text-muted">
                     {t('paidOn')} <DateTimeWIB iso={i.paidAt} />

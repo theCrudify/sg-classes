@@ -14,9 +14,9 @@ export function HoursBar({
 }) {
   const pct = Math.max(0, Math.min(100, ofMinutes > 0 ? (minutes / ofMinutes) * 100 : 0));
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-cloud"
+        className="h-2.5 w-full overflow-hidden rounded-full bg-cloud/70"
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}
@@ -24,11 +24,11 @@ export function HoursBar({
         aria-valuenow={minutes}
       >
         <div
-          className={cn('h-full rounded-full', low ? 'bg-danger' : 'bg-gold')}
+          className={cn('h-full rounded-full transition-all', low ? 'bg-danger' : 'bg-gold')}
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className="num text-xs text-muted">{label}</span>
+      <span className="num text-xs font-medium text-muted">{label}</span>
     </div>
   );
 }
