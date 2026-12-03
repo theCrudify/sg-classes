@@ -30,7 +30,9 @@
     "myClasses": "My classes",
     "catalog": "Find a class",
     "refunds": "Credit notes",
-    "payouts": "Payouts"
+    "payouts": "Payouts",
+    "reports": "Reports",
+    "costs": "Costs"
   },
   "login": {
     "title": "Sign in",
@@ -449,6 +451,38 @@
       "markPaidTitle": "Mark this payout as paid?",
       "markPaidMessage": "{name} receives {net}. The payout becomes read-only and the tutor is notified.",
       "paidDone": "Payout marked as paid."
+    },
+    "costs": {
+      "title": "Costs",
+      "month": "Month",
+      "class": "Class",
+      "shared": "Shared (all classes)",
+      "category": "Category",
+      "amount": "Amount (Rp)",
+      "note": "Note",
+      "add": "Add cost",
+      "saved": "Cost added.",
+      "empty": "No costs yet. Add rent, marketing or admin costs to see margin after overhead.",
+      "help": "Shared costs are split between classes by the hours each taught that month.",
+      "actions": "Actions",
+      "delete": "Remove",
+      "deleteTitle": "Remove this cost?",
+      "deleteMessage": "{amount} leaves the overhead figures.",
+      "deleted": "Cost removed."
+    },
+    "reports": {
+      "title": "Reports",
+      "trend": "Last {months} months",
+      "forecast": "Forecast for {month}",
+      "revenue": "Revenue",
+      "tutorCost": "Tutor cost",
+      "overhead": "Overhead",
+      "margin": "Margin",
+      "afterOverhead": "After overhead",
+      "cashExpected": "Cash expected (open invoices)",
+      "perClass": "Per class, all time",
+      "class": "Class",
+      "help": "Forecast uses lessons already scheduled next month: tutor cost at each lesson's rate, revenue at each active student's package rate."
     }
   },
   "tutor": {
