@@ -59,7 +59,7 @@ describe.skipIf(!hasStack)('/me and /meta/codes with real Supabase tokens', () =
     });
   });
 
-  it('scenario 27: sign-ups are refused at the provider', async () => {
+  it.skipIf(!process.env.SUPABASE_ANON_KEY)('scenario 27: sign-ups are refused at the provider', async () => {
     const env = testEnv();
     const res = await fetch(`${env.SUPABASE_URL}/auth/v1/signup`, {
       method: 'POST',
