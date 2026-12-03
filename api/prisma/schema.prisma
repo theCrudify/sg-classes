@@ -169,13 +169,14 @@ model hour_ledger {
   note          String?
   created_by    String?      @db.Uuid
   created_at    DateTime     @default(now()) @db.Timestamptz(6)
+  posting       Int          @default(1)
   profiles      profiles?    @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   enrollments   enrollments  @relation(fields: [enrollment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   invoices      invoices?    @relation(fields: [invoice_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   ledger_kinds  ledger_kinds @relation(fields: [kind], references: [code], onDelete: NoAction, onUpdate: NoAction)
   lessons       lessons?     @relation(fields: [lesson_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([invoice_id, kind], map: "hour_ledger_invoice_once", where: raw("(invoice_id IS NOT NULL)"))
+  @@unique([invoice_id, kind, posting], map: "hour_ledger_invoice_once", where: raw("(invoice_id IS NOT NULL)"))
   @@unique([enrollment_id, lesson_id, kind], map: "hour_ledger_lesson_once", where: raw("(lesson_id IS NOT NULL)"))
   @@index([enrollment_id], map: "hour_ledger_enrollment_idx")
   @@index([lesson_id], map: "hour_ledger_lesson_idx")
@@ -214,7 +215,7 @@ model invoice_statuses {
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model invoices {
   id                                     String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  number                                 String           @unique
+  number                                 String           @unique @default(dbgenerated("app.next_invoice_number()"))
   enrollment_id                          String           @unique(map: "invoices_one_open", where: raw("is_open")) @db.Uuid
   student_id                             String           @db.Uuid
   class_id                               String           @db.Uuid

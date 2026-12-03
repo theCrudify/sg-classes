@@ -1,13 +1,42 @@
 import type { Env } from './config/env.js';
-import { Database } from './core/db/Database.js';
+import { Database, type Tx } from './core/db/Database.js';
+import { UnitOfWork } from './core/db/UnitOfWork.js';
 import { Authenticator } from './core/middlewares/authenticate.js';
 import { SystemClock, type Clock } from './lib/clock.js';
+import { AuditRepository } from './modules/audit/audit.repository.js';
+import { AuditService } from './modules/audit/audit.service.js';
+import { AuditController } from './modules/audit/audit.controller.js';
 import { ProfileRepository } from './modules/auth/auth.repository.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { AuthController } from './modules/auth/auth.controller.js';
+import { ClassRepository } from './modules/classes/class.repository.js';
+import { ClassService } from './modules/classes/class.service.js';
+import { ClassController } from './modules/classes/class.controller.js';
+import { EnrollmentRepository } from './modules/enrollments/enrollment.repository.js';
+import { EnrollmentService } from './modules/enrollments/enrollment.service.js';
+import { EnrollmentController } from './modules/enrollments/enrollment.controller.js';
+import { InvoiceRepository } from './modules/invoices/invoice.repository.js';
+import { InvoiceService } from './modules/invoices/invoice.service.js';
+import { InvoiceController } from './modules/invoices/invoice.controller.js';
+import { LedgerRepository } from './modules/ledger/ledger.repository.js';
 import { MetaRepository } from './modules/meta/meta.repository.js';
 import { MetaService } from './modules/meta/meta.service.js';
 import { MetaController } from './modules/meta/meta.controller.js';
+import { SettingsRepository } from './modules/settings/settings.repository.js';
+import { SettingsService } from './modules/settings/settings.service.js';
+import { SettingsController } from './modules/settings/settings.controller.js';
+
+/** Every repository bound to one client: the pool for reads, a transaction inside UnitOfWork.run. */
+function repositories(tx: Tx) {
+  return {
+    audit: new AuditRepository(tx),
+    classes: new ClassRepository(tx),
+    enrollments: new EnrollmentRepository(tx),
+    invoices: new InvoiceRepository(tx),
+    ledger: new LedgerRepository(tx),
+    settings: new SettingsRepository(tx),
+  };
+}
 
 /**
  * Composition root: builds everything once per process (warm serverless instances reuse it).
@@ -16,22 +45,33 @@ import { MetaController } from './modules/meta/meta.controller.js';
 export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clock } = {}) {
   const db = overrides.db ?? new Database(env.DATABASE_URL, env.DB_POOL_MAX);
   const clock = overrides.clock ?? new SystemClock();
+  const uow = new UnitOfWork(db, repositories);
 
   const authService = new AuthService(new ProfileRepository(db.client), clock);
-  const metaService = new MetaService(new MetaRepository(db.client));
+  const settings = new SettingsService(uow, clock);
+  const classes = new ClassService(uow, settings, clock);
+  const enrollments = new EnrollmentService(uow, settings, clock);
+  const invoices = new InvoiceService(uow, settings, clock);
 
   return {
     db,
     clock,
+    settings,
     authenticator: new Authenticator(
       { supabaseUrl: env.SUPABASE_URL, jwtSecret: env.SUPABASE_JWT_SECRET },
       authService,
     ),
     controllers: {
       auth: new AuthController(authService),
-      meta: new MetaController(metaService),
+      meta: new MetaController(new MetaService(new MetaRepository(db.client))),
+      settings: new SettingsController(settings),
+      audit: new AuditController(new AuditService(uow)),
+      classes: new ClassController(classes),
+      enrollments: new EnrollmentController(enrollments),
+      invoices: new InvoiceController(invoices),
     },
   };
 }
 
 export type Container = ReturnType<typeof buildContainer>;
+export type Controllers = Container['controllers'];
