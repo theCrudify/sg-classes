@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import type { Logger } from 'pino';
 import { AppError } from '../errors/AppError.js';
+import { mapDatabaseError } from '../errors/pgErrorMap.js';
 
 export const notFound: RequestHandler = (_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found.', details: {} } });
@@ -8,8 +9,11 @@ export const notFound: RequestHandler = (_req, res) => {
 
 export function errorHandler(logger: Logger): ErrorRequestHandler {
   return (err, req, res, _next) => {
-    if (err instanceof AppError) {
-      res.status(err.status).json({ error: { code: err.code, message: err.message, details: err.details } });
+    const appError = err instanceof AppError ? err : mapDatabaseError(err);
+    if (appError) {
+      res
+        .status(appError.status)
+        .json({ error: { code: appError.code, message: appError.message, details: appError.details } });
       return;
     }
     // Malformed JSON body from express.json().
@@ -19,7 +23,7 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
       });
       return;
     }
-    logger.error({ err, requestId: req.headers['x-request-id'] }, 'unhandled error');
+    logger.error({ err, requestId: req.id }, 'unhandled error');
     res
       .status(500)
       .json({ error: { code: 'INTERNAL', message: 'Something went wrong. Please try again.', details: {} } });

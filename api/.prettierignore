@@ -4,3 +4,4 @@ openapi.json
 AGENTS.md
 src/generated
 prisma/schema.prisma
+src/core/codes.generated.ts

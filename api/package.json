@@ -18,7 +18,9 @@
     "seed:demo:reset": "node scripts/run-sql.mjs ../supabase/seeds/demo-reset.sql",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
-    "db:pull": "prisma db pull && prisma generate"
+    "db:pull": "prisma db pull && prisma generate",
+    "gen:codes": "node scripts/gen-codes.mjs",
+    "openapi:export": "tsx scripts/openapi-export.ts"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",
