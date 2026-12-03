@@ -8,6 +8,7 @@ import { errorHandler, notFound } from './core/middlewares/errorHandler.js';
 import { requestId } from './core/middlewares/requestId.js';
 import { generateOpenApi } from './core/openapi/registry.js';
 import { apiRoutes } from './routes.js';
+import { internalRoutes } from './modules/internal/internal.routes.js';
 
 export function buildApp(env: Env, container: Container): Express {
   const logger = pino({ level: env.NODE_ENV === 'test' ? 'silent' : 'info' });
@@ -31,6 +32,8 @@ export function buildApp(env: Env, container: Container): Express {
   v1.get('/openapi.json', (_req, res) => {
     res.json(generateOpenApi());
   });
+  // The cron caller authenticates with CRON_SECRET instead of a user token.
+  v1.use(internalRoutes(container.controllers.internal, env.CRON_SECRET));
   // Everything below needs a Supabase access token.
   v1.use(container.authenticator.middleware);
   v1.use(apiRoutes(container.controllers));

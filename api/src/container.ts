@@ -19,6 +19,15 @@ import { InvoiceRepository } from './modules/invoices/invoice.repository.js';
 import { InvoiceService } from './modules/invoices/invoice.service.js';
 import { InvoiceController } from './modules/invoices/invoice.controller.js';
 import { LedgerRepository } from './modules/ledger/ledger.repository.js';
+import { LedgerService } from './modules/ledger/ledger.service.js';
+import { LedgerController } from './modules/ledger/ledger.controller.js';
+import { SettlementRepository } from './modules/ledger/settlement.repository.js';
+import { SettlementService } from './modules/ledger/settlement.service.js';
+import { LessonRepository } from './modules/lessons/lesson.repository.js';
+import { LessonService } from './modules/lessons/lesson.service.js';
+import { LessonController } from './modules/lessons/lesson.controller.js';
+import { InternalService } from './modules/internal/internal.service.js';
+import { InternalController } from './modules/internal/internal.controller.js';
 import { MetaRepository } from './modules/meta/meta.repository.js';
 import { MetaService } from './modules/meta/meta.service.js';
 import { MetaController } from './modules/meta/meta.controller.js';
@@ -34,6 +43,8 @@ function repositories(tx: Tx) {
     enrollments: new EnrollmentRepository(tx),
     invoices: new InvoiceRepository(tx),
     ledger: new LedgerRepository(tx),
+    lessons: new LessonRepository(tx),
+    settlement: new SettlementRepository(tx),
     settings: new SettingsRepository(tx),
   };
 }
@@ -50,13 +61,17 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
   const authService = new AuthService(new ProfileRepository(db.client), clock);
   const settings = new SettingsService(uow, clock);
   const classes = new ClassService(uow, settings, clock);
-  const enrollments = new EnrollmentService(uow, settings, clock);
-  const invoices = new InvoiceService(uow, settings, clock);
+  const settlement = new SettlementService(uow, settings, clock);
+  const enrollments = new EnrollmentService(uow, settings, clock, settlement);
+  const invoices = new InvoiceService(uow, settings, clock, settlement);
+  const ledger = new LedgerService(uow, settlement, clock);
+  const lessons = new LessonService(uow, clock);
 
   return {
     db,
     clock,
     settings,
+    settlement,
     authenticator: new Authenticator(
       { supabaseUrl: env.SUPABASE_URL, jwtSecret: env.SUPABASE_JWT_SECRET },
       authService,
@@ -69,6 +84,9 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
       classes: new ClassController(classes),
       enrollments: new EnrollmentController(enrollments),
       invoices: new InvoiceController(invoices),
+      ledger: new LedgerController(ledger),
+      lessons: new LessonController(lessons, ledger),
+      internal: new InternalController(new InternalService(settlement)),
     },
   };
 }
