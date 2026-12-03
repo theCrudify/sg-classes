@@ -31,6 +31,7 @@ export interface StudentClassRow {
   class_name: string;
   description: string;
   tutor_name: string;
+  package_hours: number;
   status: EnrollmentStatus;
   debits_hours: boolean;
   activated_at: Date | null;
@@ -100,7 +101,7 @@ export class EnrollmentRepository implements IEnrollmentRepository {
 
   listAccessible(studentId: string, now: Date, classId?: string): Promise<StudentClassRow[]> {
     return this.db.$queryRaw<StudentClassRow[]>`
-      select e.id as enrollment_id, e.class_id, c.name as class_name, c.description, t.full_name as tutor_name,
+      select e.id as enrollment_id, e.class_id, c.name as class_name, c.description, t.full_name as tutor_name, c.package_hours,
              e.status, s.debits_hours, e.activated_at, e.seat_held_until, e.created_at,
              (select coalesce(sum(h.delta_minutes), 0) from app.hour_ledger h where h.enrollment_id = e.id)::int as balance_minutes,
              case when s.debits_hours then (

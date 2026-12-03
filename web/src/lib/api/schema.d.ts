@@ -3689,6 +3689,7 @@ export interface components {
             className: string;
             description: string;
             tutorName: string;
+            packageHours: number;
             /** @enum {string} */
             status: "active" | "ended" | "exhausted" | "pending";
             balanceMinutes: number;
@@ -3715,6 +3716,7 @@ export interface components {
             className: string;
             description: string;
             tutorName: string;
+            packageHours: number;
             /** @enum {string} */
             status: "active" | "ended" | "exhausted" | "pending";
             balanceMinutes: number;
