@@ -48,8 +48,20 @@ export interface LessonClash {
   clashing_ends_at: Date;
 }
 
+export interface RosterRow {
+  student_id: string;
+  full_name: string;
+  status: string;
+}
+
 export interface IClassRepository {
-  list(filter: { onlyOpen: boolean }, cursor: Cursor | undefined, take: number): Promise<ClassRow[]>;
+  list(
+    filter: { onlyOpen: boolean; tutorId?: string },
+    cursor: Cursor | undefined,
+    take: number,
+  ): Promise<ClassRow[]>;
+  /** Names and statuses of live students; tutors see names only (A6). */
+  roster(classId: string): Promise<RosterRow[]>;
   findById(id: string): Promise<ClassRow | null>;
   /** Locks the class row; the capacity trigger takes the same lock, so enrollments serialise. */
   lock(id: string): Promise<ClassRow | null>;
@@ -71,7 +83,11 @@ export class ClassRepository implements IClassRepository {
   constructor(private readonly db: Tx) {}
 
   // One query per list: seats are counted in a lateral subquery, never per row in code.
-  async list(filter: { onlyOpen: boolean }, cursor: Cursor | undefined, take: number): Promise<ClassRow[]> {
+  async list(
+    filter: { onlyOpen: boolean; tutorId?: string },
+    cursor: Cursor | undefined,
+    take: number,
+  ): Promise<ClassRow[]> {
     return this.db.$queryRaw<ClassRow[]>`
       select c.id, c.name, c.description, c.tutor_id, t.full_name as tutor_name, c.capacity, c.package_hours,
              c.status, s.accepts_enrollment, r.student_rate, r.tutor_rate, seats.taken as seats_taken,
@@ -85,10 +101,19 @@ export class ClassRepository implements IClassRepository {
         where e.class_id = c.id and e.is_live and app.holds_seat(e.status, e.seat_held_until)
       ) seats
       where (${filter.onlyOpen} = false or s.accepts_enrollment)
+        and (${filter.tutorId ?? null}::uuid is null or c.tutor_id = ${filter.tutorId ?? null}::uuid)
         and (${cursor?.createdAt ?? null}::timestamptz is null
              or (c.created_at, c.id) < (${cursor?.createdAt ?? null}::timestamptz, ${cursor?.id ?? null}::uuid))
       order by c.created_at desc, c.id desc
       limit ${take}`;
+  }
+
+  roster(classId: string): Promise<RosterRow[]> {
+    return this.db.$queryRaw<RosterRow[]>`
+      select e.student_id, p.full_name, e.status from app.enrollments e
+      join app.profiles p on p.id = e.student_id
+      where e.class_id = ${classId}::uuid and e.is_live
+      order by p.full_name`;
   }
 
   async findById(id: string): Promise<ClassRow | null> {

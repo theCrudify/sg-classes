@@ -7,6 +7,9 @@ import { authRoutes } from './modules/auth/auth.routes.js';
 import { classRoutes } from './modules/classes/class.routes.js';
 import { enrollmentRoutes } from './modules/enrollments/enrollment.routes.js';
 import { invoiceRoutes } from './modules/invoices/invoice.routes.js';
+import { ledgerRoutes } from './modules/ledger/ledger.routes.js';
+import { lessonRoutes } from './modules/lessons/lesson.routes.js';
+import './modules/internal/internal.routes.js';
 import { metaRoutes } from './modules/meta/meta.routes.js';
 import { settingsRoutes } from './modules/settings/settings.routes.js';
 
@@ -22,6 +25,8 @@ export function apiRoutes(c: Controllers): Router {
   classRoutes(r, c.classes);
   enrollmentRoutes(r, c.enrollments);
   invoiceRoutes(r, c.invoices);
+  ledgerRoutes(r, c.ledger);
+  lessonRoutes(r, c.lessons);
 
   router.use(r.any);
   router.use('/admin', r.admin);

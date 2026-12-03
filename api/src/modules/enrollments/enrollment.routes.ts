@@ -2,7 +2,13 @@ import { validate } from '../../core/middlewares/validate.js';
 import { errorResponses, registry } from '../../core/openapi/registry.js';
 import type { RoleRouters } from '../../core/http/RoleRouters.js';
 import type { EnrollmentController } from './enrollment.controller.js';
-import { EnrollRequest, EnrollResponse } from './enrollment.dto.js';
+import {
+  EnrollRequest,
+  EnrollResponse,
+  StudentClassDetail,
+  StudentClassList,
+  StudentClassRequest,
+} from './enrollment.dto.js';
 
 registry.registerPath({
   method: 'post',
@@ -19,6 +25,30 @@ registry.registerPath({
   },
 });
 
+registry.registerPath({
+  method: 'get',
+  path: '/student/classes',
+  tags: ['Student'],
+  summary: 'Paid classes with hours left and next lesson',
+  responses: {
+    200: { description: 'Classes', content: { 'application/json': { schema: StudentClassList } } },
+    ...errorResponses('FORBIDDEN'),
+  },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/student/classes/{classId}',
+  tags: ['Student'],
+  summary: 'Lessons and balance for a paid class',
+  request: { params: StudentClassRequest.params },
+  responses: {
+    200: { description: 'Class', content: { 'application/json': { schema: StudentClassDetail } } },
+    ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
+  },
+});
+
 export function enrollmentRoutes(r: RoleRouters, c: EnrollmentController): void {
   r.student.post('/enrollments', validate(EnrollRequest), c.enroll);
+  r.student.get('/classes', c.myClasses);
+  r.student.get('/classes/:classId', validate(StudentClassRequest), c.myClass);
 }

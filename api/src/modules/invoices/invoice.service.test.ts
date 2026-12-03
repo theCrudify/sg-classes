@@ -47,13 +47,13 @@ function setup(status: InvoiceRow['status'], ledgerBalance = 0, otherPaid = 0) {
       enrollment = { ...enrollment, ...c } as EnrollmentRow;
     },
   } as unknown as IEnrollmentRepository;
-  const ledgerRepo: ILedgerRepository = {
+  const ledgerRepo = {
     balance: async () => ledgerBalance,
-    insert: async (e) => {
+    insert: async (e: NewLedgerEntry) => {
       ledger.push(e);
     },
     postings: async () => ledger.filter((e) => e.kind === 'purchase').length,
-  };
+  } as unknown as ILedgerRepository;
   const clock = new FixedClock(now);
   const service = new InvoiceService(
     new FakeUnitOfWork({ invoices, enrollments, ledger: ledgerRepo, audit: new FakeAudit() }),
