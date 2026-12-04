@@ -8,12 +8,12 @@ import { buttonClass } from './Button';
 export function PdfLink({ href, label, printLabel }: { href: string; label: string; printLabel: string }) {
   return (
     <span className="inline-flex items-center">
-      <a href={`${href}?download=1`} download className={`${buttonClass('ghost', 'sm')} rounded-r-none`}>
+      <a href={href} download className={`${buttonClass('ghost', 'sm')} rounded-r-none`}>
         <Download />
         {label}
       </a>
       <a
-        href={href}
+        href={`${href}?view=1`}
         target="_blank"
         rel="noopener"
         aria-label={`${printLabel}: ${label}`}
