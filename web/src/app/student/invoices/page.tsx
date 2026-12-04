@@ -90,12 +90,14 @@ export default async function StudentInvoicesPage() {
                 <div className="flex flex-wrap items-center gap-2 border-t border-cloud pt-4">
                   <PdfLink
                     href={`/files/documents/invoice/${i.id}`}
+                    fileName={`invoice-${i.number}.pdf`}
                     label={t('downloadInvoice')}
                     printLabel={tc('print')}
                   />
                   {i.status === 'paid' && (
                     <PdfLink
                       href={`/files/documents/receipt/${i.id}`}
+                      fileName={`receipt-${i.number}.pdf`}
                       label={t('downloadReceipt')}
                       printLabel={tc('print')}
                     />
@@ -128,6 +130,7 @@ export default async function StudentInvoicesPage() {
                     <StatusBadge group="refund_statuses" code={r.status} />
                     <PdfLink
                       href={`/files/documents/credit-note/${r.id}`}
+                      fileName={`credit-note-${r.number}.pdf`}
                       label={t('downloadCreditNote')}
                       printLabel={tc('print')}
                     />
