@@ -15,7 +15,10 @@ export default async function NewCostPage() {
   if (!(await getFeatures()).costsForecast) notFound();
   const t = await getTranslations('admin.costs');
   const locale = await getLocale();
-  const [classes, codes] = await Promise.all([(await classService()).list(), getCodes()]);
+  const [classes, codes] = await Promise.all([
+    (await classService()).list({ limit: 100, sort: 'name', dir: 'asc' }),
+    getCodes(),
+  ]);
   const categories = (codes.cost_categories ?? []).map((c) => ({
     code: c.code,
     label: locale === 'id' ? c.labelId : c.labelEn,

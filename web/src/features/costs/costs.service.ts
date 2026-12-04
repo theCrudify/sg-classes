@@ -1,6 +1,7 @@
 import { ApiClient } from '@/lib/api/ApiClient';
 import { getApi } from '@/lib/api/session';
 import type { components } from '@/lib/api/schema';
+import type { QueryOf } from '@/lib/api/list';
 
 export type Cost = components['schemas']['Cost'];
 export type CreateCost = components['schemas']['CreateCostBody'];
@@ -8,8 +9,8 @@ export type CreateCost = components['schemas']['CreateCostBody'];
 export class CostService {
   constructor(private readonly api: ApiClient) {}
 
-  list(month?: string) {
-    return ApiClient.unwrap(this.api.http.GET('/admin/costs', { params: { query: { month } } }));
+  list(query: QueryOf<'/admin/costs'>) {
+    return ApiClient.unwrap(this.api.http.GET('/admin/costs', { params: { query } }));
   }
   create(body: CreateCost) {
     return ApiClient.unwrap(this.api.http.POST('/admin/costs', { body }));

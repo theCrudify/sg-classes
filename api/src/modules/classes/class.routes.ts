@@ -4,8 +4,10 @@ import type { RoleRouters } from '../../core/http/RoleRouters.js';
 import type { ClassController } from './class.controller.js';
 import {
   AdminClass,
-  AdminClassPage,
-  ClassStudents,
+  AdminClassList,
+  AdminClassListRequest,
+  ClassStudentList,
+  ClassStudentsRequest,
   CatalogPage,
   ChangeImpact,
   CreateClassRequest,
@@ -33,8 +35,11 @@ registry.registerPath({
   path: '/admin/classes',
   tags: ['Admin'],
   summary: 'All classes with seats',
-  request: { query: ListClassesRequest.query },
-  responses: { 200: { description: 'Page', ...json(AdminClassPage) }, ...errorResponses('FORBIDDEN') },
+  request: { query: AdminClassListRequest.query },
+  responses: {
+    200: { description: 'Page', ...json(AdminClassList) },
+    ...errorResponses('FORBIDDEN', 'VALIDATION_FAILED'),
+  },
 });
 registry.registerPath({
   method: 'post',
@@ -59,11 +64,11 @@ registry.registerPath({
   method: 'get',
   path: '/admin/classes/{id}/students',
   tags: ['Admin'],
-  summary: 'Students on a class with their status and hours left',
-  request: { params: GetClassRequest.params },
+  summary: 'Students on a class with their status and hours left; searched, sorted and paged',
+  request: { params: ClassStudentsRequest.params, query: ClassStudentsRequest.query },
   responses: {
-    200: { description: 'Students', ...json(ClassStudents) },
-    ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
+    200: { description: 'Page', ...json(ClassStudentList) },
+    ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'VALIDATION_FAILED'),
   },
 });
 registry.registerPath({
@@ -124,10 +129,10 @@ registry.registerPath({
 
 export function classRoutes(r: RoleRouters, c: ClassController): void {
   r.student.get('/catalog', validate(ListClassesRequest), c.catalog);
-  r.admin.get('/classes', validate(ListClassesRequest), c.list);
+  r.admin.get('/classes', validate(AdminClassListRequest), c.list);
   r.admin.post('/classes', validate(CreateClassRequest), c.create);
   r.admin.get('/classes/:id', validate(GetClassRequest), c.get);
-  r.admin.get('/classes/:id/students', validate(GetClassRequest), c.students);
+  r.admin.get('/classes/:id/students', validate(ClassStudentsRequest), c.students);
   r.admin.patch('/classes/:id', validate(UpdateClassRequest), c.update);
   r.admin.post('/classes/:id/preview-change', validate(UpdateClassRequest), c.previewChange);
   r.admin.get('/tutors', c.tutors);

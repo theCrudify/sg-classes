@@ -138,11 +138,11 @@ describe.skipIf(!hasStack)('logbooks, review, earnings and reports (Part E)', ()
     const statement = await request(app)
       .get(`/api/v1/tutor/earnings?month=${monthKey(1)}`)
       .set(await as(SEEDED.ayu));
-    expect(statement.body).toMatchObject({
-      monthApproved: 150000,
-      allTimeApproved: 150000,
-      lines: [{ status: 'approved', amount: 150000 }],
-    });
+    expect(statement.body).toMatchObject({ monthApproved: 150000, allTimeApproved: 150000 });
+    const lines = await request(app)
+      .get(`/api/v1/tutor/earnings/lines?month=${monthKey(1)}`)
+      .set(await as(SEEDED.ayu));
+    expect(lines.body).toMatchObject({ total: 1, items: [{ status: 'approved', amount: 150000 }] });
   });
 
   it('scenario 12: editing an entry of an approved logbook is refused through the API and by SQL', async () => {
@@ -282,12 +282,13 @@ describe.skipIf(!hasStack)('logbooks, review, earnings and reports (Part E)', ()
       .get('/api/v1/admin/dashboard')
       .set(await as(SEEDED.admin));
     expect(dash.body).toMatchObject({ unpaidInvoices: { count: 0 }, logbooksAwaitingReview: 0 });
-    expect(dash.body.classes[0].margin).toBe(3450000);
+    expect(dash.body.totals).toMatchObject({ revenue: 3600000, earnedMargin: 300000, prepaid: 3150000 });
     const byTutor = await request(app)
       .get(`/api/v1/admin/reports/tutor-earnings?month=${monthKey(1)}`)
       .set(await as(SEEDED.admin));
     expect(byTutor.body).toMatchObject({
-      total: 150000,
+      total: 1,
+      totalAmount: 150000,
       items: [{ tutorName: 'Ayu Lestari', lessons: 1, minutes: 90 }],
     });
   });
@@ -321,6 +322,7 @@ describe.skipIf(!hasStack)('logbooks, review, earnings and reports (Part E)', ()
       '/tutor/lessons',
       `/tutor/classes/${SEED_CLASS}/logbooks/${monthKey(1)}`,
       `/tutor/earnings?month=${monthKey(1)}`,
+      `/tutor/earnings/lines?month=${monthKey(1)}`,
     ]) {
       const res = await request(app).get(`/api/v1${url}`).set(tutor);
       expect(res.status, url).toBe(200);

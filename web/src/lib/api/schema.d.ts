@@ -15,8 +15,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "createdAt" | "actor" | "action" | "entity";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                     entity?: string;
                 };
                 header?: never;
@@ -31,10 +34,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["AuditPage"];
+                        "application/json": components["schemas"]["AuditList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -244,8 +247,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "name" | "tutor" | "seats" | "studentRate" | "tutorRate" | "status" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                 };
                 header?: never;
                 path?: never;
@@ -259,10 +265,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["AdminClassPage"];
+                        "application/json": components["schemas"]["AdminClassList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -502,10 +508,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Students on a class with their status and hours left */
+        /** Students on a class with their status and hours left; searched, sorted and paged */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    sort?: "name" | "status" | "balance" | "activatedAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -514,16 +526,16 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Students */
+                /** @description Page */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ClassStudents"];
+                        "application/json": components["schemas"]["ClassStudentList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1337,12 +1349,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Invoices by status and claim */
+        /** Invoices by status and claim, searched, sorted and paged */
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "number" | "student" | "amount" | "dueAt" | "status" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                     status?: "paid" | "unpaid" | "void";
                     claimed?: "true" | "false";
                 };
@@ -1358,10 +1373,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["AdminInvoicePage"];
+                        "application/json": components["schemas"]["AdminInvoiceList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1733,8 +1748,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "name" | "email" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                 };
                 header?: never;
                 path?: never;
@@ -1748,10 +1766,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["StudentSummaryPage"];
+                        "application/json": components["schemas"]["StudentSummaryList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1795,7 +1813,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Student with hours per class and ledger */
+        /** Student with hours per class */
         get: {
             parameters: {
                 query?: never;
@@ -1813,7 +1831,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["StudentDetail"];
+                        "application/json": components["schemas"]["StudentSummary"];
                     };
                 };
                 /** @description VALIDATION_FAILED */
@@ -1862,6 +1880,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/students/{id}/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hour ledger of a student across classes */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    sort?: "createdAt" | "when" | "kind" | "change" | "class";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudentLedgerList"];
+                    };
+                };
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description FORBIDDEN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student/classes/{classId}/ledger": {
         parameters: {
             query?: never;
@@ -1873,8 +1962,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "createdAt" | "when" | "kind" | "change";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                 };
                 header?: never;
                 path: {
@@ -1890,10 +1982,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LedgerPage"];
+                        "application/json": components["schemas"]["LedgerList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2831,6 +2923,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tutor/earnings/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The month's lessons with what each earns and where it stands */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    sort?: "startsAt" | "className" | "minutes" | "amount" | "status";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                    month?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StatementLineList"];
+                    };
+                };
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description FORBIDDEN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/reports/tutor-earnings": {
         parameters: {
             query?: never;
@@ -2842,6 +3004,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "tutorName" | "lessons" | "minutes" | "amount";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
                     month?: string;
                 };
                 header?: never;
@@ -2859,7 +3026,76 @@ export interface paths {
                         "application/json": components["schemas"]["TutorEarningsReport"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description FORBIDDEN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tutor/logbooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Logbooks of my classes per month with the next step; searched, sorted and paged */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    sort?: "todo" | "class" | "month" | "entries" | "status";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TutorLogbookList"];
+                    };
+                };
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3152,8 +3388,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "class" | "month" | "tutor" | "entries" | "status" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                     status?: "approved" | "changes_requested" | "draft" | "submitted";
                 };
                 header?: never;
@@ -3168,10 +3407,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LogbookPage"];
+                        "application/json": components["schemas"]["LogbookList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3747,7 +3986,13 @@ export interface paths {
         /** Per-class money view */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    sort?: "className" | "revenue" | "tutorCost" | "margin" | "earnedMargin" | "prepaid" | "overhead" | "marginAfterOverhead" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -3763,7 +4008,7 @@ export interface paths {
                         "application/json": components["schemas"]["Profitability"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4221,12 +4466,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Credit notes */
+        /** Credit notes, searched, sorted and paged */
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "number" | "student" | "hours" | "amount" | "status" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                 };
                 header?: never;
                 path?: never;
@@ -4240,10 +4488,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["RefundPage"];
+                        "application/json": components["schemas"]["AdminRefundList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4640,10 +4888,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Payouts by month */
+        /** Payouts by month, searched, sorted and paged */
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "month" | "tutor" | "lessons" | "gross" | "withholding" | "net" | "status";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
                     month?: string;
                 };
                 header?: never;
@@ -4652,16 +4905,16 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Payouts */
+                /** @description Page */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PayoutList"];
+                        "application/json": components["schemas"]["PayoutListPage"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4843,26 +5096,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Own payouts */
+        /** Own payouts, searched, sorted and paged */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    sort?: "month" | "lessons" | "gross" | "withholding" | "net" | "status";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                    month?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description Payouts */
+                /** @description Page */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PayoutList"];
+                        "application/json": components["schemas"]["PayoutListPage"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4984,6 +5244,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "month" | "className" | "category" | "amount";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
                     month?: string;
                 };
                 header?: never;
@@ -5247,8 +5512,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "name" | "email" | "role" | "status" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                     role?: "admin" | "student" | "tutor";
                 };
                 header?: never;
@@ -5263,10 +5531,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["UserPage"];
+                        "application/json": components["schemas"]["UserList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -5606,7 +5874,13 @@ export interface paths {
         /** Every tunable value with its allowed range and who changed it last */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    sort?: "key" | "description" | "range" | "updatedAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -5622,7 +5896,7 @@ export interface paths {
                         "application/json": components["schemas"]["Settings"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -5723,9 +5997,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AuditPage: {
+        AuditList: {
             items: components["schemas"]["AuditItem"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         AuditItem: {
             /** Format: uuid */
@@ -5790,9 +6066,11 @@ export interface components {
             isActive: boolean;
             price: number;
         };
-        AdminClassPage: {
+        AdminClassList: {
             items: components["schemas"]["AdminClass"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         AdminClass: {
             /** Format: uuid */
@@ -5828,8 +6106,11 @@ export interface components {
             /** @default false */
             confirmUnprofitable: boolean;
         };
-        ClassStudents: {
+        ClassStudentList: {
             items: components["schemas"]["ClassStudent"][];
+            total: number;
+            page: number;
+            limit: number;
         };
         ClassStudent: {
             /** Format: uuid */
@@ -6061,9 +6342,11 @@ export interface components {
         ClaimBody: {
             reference: string;
         };
-        AdminInvoicePage: {
+        AdminInvoiceList: {
             items: components["schemas"]["AdminInvoice"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         AdminInvoice: {
             /** Format: uuid */
@@ -6113,9 +6396,11 @@ export interface components {
         CreditBalance: {
             balance: number;
         };
-        StudentSummaryPage: {
+        StudentSummaryList: {
             items: components["schemas"]["StudentSummary"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         StudentSummary: {
             /** Format: uuid */
@@ -6134,34 +6419,35 @@ export interface components {
             status: "active" | "ended" | "exhausted" | "pending";
             balanceMinutes: number;
         };
-        StudentDetail: {
+        StudentLedgerList: {
+            items: components["schemas"]["StudentLedgerEntry"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        StudentLedgerEntry: {
             /** Format: uuid */
             id: string;
-            fullName: string;
-            email: string;
-            enrollments: components["schemas"]["StudentHours"][];
-            ledger: {
-                /** Format: uuid */
-                id: string;
-                /** @enum {string} */
-                kind: "adjustment" | "lesson" | "lesson_reversal" | "purchase" | "purchase_reversal";
-                deltaMinutes: number;
-                note: string | null;
-                /** Format: uuid */
-                lessonId: string | null;
-                /** Format: date-time */
-                lessonStartsAt: string | null;
-                invoiceNumber: string | null;
-                /** Format: date-time */
-                createdAt: string;
-                className: string;
-                /** Format: uuid */
-                enrollmentId: string;
-            }[];
+            /** @enum {string} */
+            kind: "adjustment" | "lesson" | "lesson_reversal" | "purchase" | "purchase_reversal";
+            deltaMinutes: number;
+            note: string | null;
+            /** Format: uuid */
+            lessonId: string | null;
+            /** Format: date-time */
+            lessonStartsAt: string | null;
+            invoiceNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            className: string;
+            /** Format: uuid */
+            enrollmentId: string;
         };
-        LedgerPage: {
+        LedgerList: {
             items: components["schemas"]["LedgerEntry"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         LedgerEntry: {
             /** Format: uuid */
@@ -6177,6 +6463,10 @@ export interface components {
             invoiceNumber: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        LedgerPage: {
+            items: components["schemas"]["LedgerEntry"][];
+            nextCursor: string | null;
         };
         AdjustmentBody: {
             minutes: number;
@@ -6244,10 +6534,21 @@ export interface components {
         };
         EarningsStatement: {
             month: string;
-            lines: components["schemas"]["StatementLine"][];
             monthApproved: number;
+            /** @description Every lesson not approved yet, upcoming ones included */
             monthPending: number;
+            monthUpcoming: number;
+            upcomingLessons: number;
+            /** @description Taught lessons awaiting an entry or approval */
+            monthTaughtPending: number;
+            awaitingEntryLessons: number;
             allTimeApproved: number;
+        };
+        StatementLineList: {
+            items: components["schemas"]["StatementLine"][];
+            total: number;
+            page: number;
+            limit: number;
         };
         StatementLine: {
             /** Format: uuid */
@@ -6267,6 +6568,9 @@ export interface components {
             month: string;
             items: components["schemas"]["TutorEarningsRow"][];
             total: number;
+            page: number;
+            limit: number;
+            totalAmount: number;
         };
         TutorEarningsRow: {
             /** Format: uuid */
@@ -6275,6 +6579,27 @@ export interface components {
             lessons: number;
             minutes: number;
             amount: number;
+        };
+        TutorLogbookList: {
+            items: components["schemas"]["TutorLogbookRow"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        TutorLogbookRow: {
+            /** Format: uuid */
+            classId: string;
+            className: string;
+            month: string;
+            /** @enum {string} */
+            status: "approved" | "changes_requested" | "draft" | "submitted";
+            lessons: number;
+            written: number;
+            missingEnded: number;
+            canEdit: boolean;
+            canSubmit: boolean;
+            /** @enum {string} */
+            next: "fix" | "write" | "submit" | "wait" | "view";
         };
         TutorLogbook: {
             /** Format: uuid */
@@ -6381,9 +6706,11 @@ export interface components {
             entryCount: number;
             lessonCount: number;
         };
-        LogbookPage: {
+        LogbookList: {
             items: components["schemas"]["LogbookSummary"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         LogbookDetail: {
             /** Format: uuid */
@@ -6488,7 +6815,28 @@ export interface components {
                 className: string;
                 balanceMinutes: number;
             }[];
-            classes: components["schemas"]["ClassProfit"][];
+            /** @description Over every class; the per-class table is GET /admin/reports/profitability */
+            totals: {
+                revenue: number;
+                earnedMargin: number;
+                /** @description Paid but not yet taught: Σ max(0, revenue − consumedValue) */
+                prepaid: number;
+            };
+        };
+        Profitability: {
+            items: components["schemas"]["ClassProfit"][];
+            total: number;
+            page: number;
+            limit: number;
+            totals: {
+                revenue: number;
+                tutorCost: number;
+                tutorCostAccrued: number;
+                margin: number;
+                earnedMargin: number;
+                overhead: number;
+                marginAfterOverhead: number;
+            };
         };
         ClassProfit: {
             /** Format: uuid */
@@ -6517,18 +6865,6 @@ export interface components {
             overhead: number;
             /** @description earnedMargin − overhead */
             marginAfterOverhead: number;
-        };
-        Profitability: {
-            items: components["schemas"]["ClassProfit"][];
-            totals: {
-                revenue: number;
-                tutorCost: number;
-                tutorCostAccrued: number;
-                margin: number;
-                earnedMargin: number;
-                overhead: number;
-                marginAfterOverhead: number;
-            };
         };
         Forecast: {
             month: string;
@@ -6599,9 +6935,11 @@ export interface components {
             /** @default true */
             isActive: boolean;
         };
-        RefundPage: {
+        AdminRefundList: {
             items: components["schemas"]["Refund"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         Refund: {
             /** Format: uuid */
@@ -6635,6 +6973,10 @@ export interface components {
         MarkRefundPaidBody: {
             reference: string;
         };
+        RefundPage: {
+            items: components["schemas"]["Refund"][];
+            nextCursor: string | null;
+        };
         Inbox: {
             items: components["schemas"]["InboxItem"][];
             nextCursor: string | null;
@@ -6656,8 +6998,11 @@ export interface components {
         Ok: {
             ok: boolean;
         };
-        PayoutList: {
+        PayoutListPage: {
             items: components["schemas"]["Payout"][];
+            total: number;
+            page: number;
+            limit: number;
         };
         Payout: {
             /** Format: uuid */
@@ -6678,6 +7023,9 @@ export interface components {
             paidAt: string | null;
             paymentRef: string | null;
         };
+        PayoutList: {
+            items: components["schemas"]["Payout"][];
+        };
         GeneratePayoutsBody: {
             month: string;
         };
@@ -6686,6 +7034,9 @@ export interface components {
         };
         CostList: {
             items: components["schemas"]["Cost"][];
+            total: number;
+            page: number;
+            limit: number;
         };
         Cost: {
             /** Format: uuid */
@@ -6712,9 +7063,11 @@ export interface components {
             /** @default null */
             note: string | null;
         };
-        UserPage: {
+        UserList: {
             items: components["schemas"]["User"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         User: {
             /** Format: uuid */
@@ -6792,6 +7145,9 @@ export interface components {
         };
         Settings: {
             items: components["schemas"]["Setting"][];
+            total: number;
+            page: number;
+            limit: number;
         };
         Setting: {
             key: string;

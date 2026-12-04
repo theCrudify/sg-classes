@@ -9,7 +9,7 @@ export class CostController extends BaseController {
   }
 
   list = async (req: Request, res: Response) => {
-    this.ok(res, { items: await this.costs.list(this.dto<ListCostsDto>(req).query.month) });
+    this.ok(res, await this.costs.list(this.dto<ListCostsDto>(req).query));
   };
 
   create = async (req: Request, res: Response) => {

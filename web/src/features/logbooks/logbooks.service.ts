@@ -1,8 +1,10 @@
 import { ApiClient } from '@/lib/api/ApiClient';
 import { getApi } from '@/lib/api/session';
 import type { components } from '@/lib/api/schema';
+import type { QueryOf } from '@/lib/api/list';
 
 export type TutorLogbook = components['schemas']['TutorLogbook'];
+export type TutorLogbookRow = components['schemas']['TutorLogbookRow'];
 export type LogbookDetail = components['schemas']['LogbookDetail'];
 export type LogbookSummary = components['schemas']['LogbookSummary'];
 export type EarningsPreview = components['schemas']['EarningsPreview'];
@@ -24,6 +26,9 @@ export class LogbookService {
     return ApiClient.unwrap(this.api.http.GET('/student/logbooks/{id}', { params: { path: { id } } }));
   }
   // Tutor
+  tutorList(query: QueryOf<'/tutor/logbooks'> = {}) {
+    return ApiClient.unwrap(this.api.http.GET('/tutor/logbooks', { params: { query } }));
+  }
   month(classId: string, month: string) {
     return ApiClient.unwrap(
       this.api.http.GET('/tutor/classes/{classId}/logbooks/{month}', {
@@ -48,10 +53,8 @@ export class LogbookService {
     return ApiClient.unwrap(this.api.http.POST('/tutor/logbooks/{id}/submit', { params: { path: { id } } }));
   }
   // Admin
-  list(status?: LogbookStatus, cursor?: string) {
-    return ApiClient.unwrap(
-      this.api.http.GET('/admin/logbooks', { params: { query: { limit: 50, status, cursor } } }),
-    );
+  list(query: QueryOf<'/admin/logbooks'>) {
+    return ApiClient.unwrap(this.api.http.GET('/admin/logbooks', { params: { query } }));
   }
   detail(id: string) {
     return ApiClient.unwrap(this.api.http.GET('/admin/logbooks/{id}', { params: { path: { id } } }));

@@ -1,27 +1,23 @@
 import Link from 'next/link';
-import { getLocale, getTranslations } from 'next-intl/server';
-import { buttonClass } from '@/components/ui/Button';
+import { getTranslations } from 'next-intl/server';
 import { cn } from '@/components/ui/cn';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { Money } from '@/components/ui/Money';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable } from '@/components/ui/DataTable';
-import { codeLabeler } from '@/features/meta/meta.service';
 import { invoiceService, type InvoiceStatus } from '@/features/invoices/invoices.service';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 import { InvoiceActions } from './InvoiceActions';
 import { PdfLink } from '@/components/ui/PdfLink';
 
 const FILTERS = ['all', 'unpaid', 'claimed', 'paid', 'void'] as const;
 type Filter = (typeof FILTERS)[number];
 
-export default async function AdminInvoicesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ filter?: string; cursor?: string }>;
-}) {
+export default async function AdminInvoicesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
-  const filter: Filter = (FILTERS as readonly string[]).includes(sp.filter ?? '')
+  const params = listParams<SortOf<'/admin/invoices'>>(sp);
+  const filter: Filter = (FILTERS as readonly string[]).includes(String(sp.filter ?? ''))
     ? (sp.filter as Filter)
     : 'unpaid';
   const t = await getTranslations('admin.invoices');
@@ -32,10 +28,7 @@ export default async function AdminInvoicesPage({
       : filter === 'all'
         ? {}
         : { status: filter as InvoiceStatus };
-  const [page, label] = await Promise.all([
-    invoiceService().then((s) => s.adminList({ ...query, cursor: sp.cursor })),
-    getLocale().then(codeLabeler),
-  ]);
+  const page = await invoiceService().then((s) => s.adminList({ ...query, ...params }));
   return (
     <>
       <PageHeader
@@ -62,29 +55,22 @@ export default async function AdminInvoicesPage({
           </nav>
         }
       />
-      {page.items.length === 0 ? (
+      {page.total === 0 && !params.q ? (
         <EmptyState title={t('empty')} />
       ) : (
         <DataTable
           caption={t('title')}
+          server={serverList(page, params)}
           columns={[
-            { label: t('number') },
-            { label: t('student') },
-            { label: t('amount'), numeric: true },
-            { label: t('due') },
-            { label: t('status') },
-            { label: t('actions'), sortable: false },
+            { label: t('number'), sortKey: 'number' },
+            { label: t('student'), sortKey: 'student' },
+            { label: t('amount'), numeric: true, sortKey: 'amount' },
+            { label: t('due'), sortKey: 'dueAt' },
+            { label: t('status'), sortKey: 'status' },
+            { label: t('actions') },
           ]}
           rows={page.items.map((i) => ({
             id: i.id,
-            values: [
-              `${i.number} ${label('invoice_kinds', i.kind)}`,
-              `${i.studentName} ${i.className}`,
-              i.amount,
-              i.dueAt,
-              [label('invoice_statuses', i.status), i.claimRef, i.paymentRef].filter(Boolean).join(' '),
-              null,
-            ],
             cells: [
               <span key="n">
                 <span className="num font-medium">{i.number}</span>
@@ -132,14 +118,6 @@ export default async function AdminInvoicesPage({
             ],
           }))}
         />
-      )}
-      {page.nextCursor && (
-        <Link
-          href={`?filter=${filter}&cursor=${page.nextCursor}`}
-          className={`${buttonClass('ghost', 'sm')} mt-4`}
-        >
-          {t('more')}
-        </Link>
       )}
     </>
   );

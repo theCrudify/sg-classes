@@ -7,6 +7,7 @@ import {
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
+import { toList, type List } from '../../core/http/listing.js';
 import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
 import { InvoiceStateMachine } from '../../domain/InvoiceStateMachine.js';
 import { Minutes } from '../../domain/Minutes.js';
@@ -65,14 +66,10 @@ export class InvoiceService {
     );
   }
 
-  async listForAdmin(q: ListAdminInvoicesDto['query']): Promise<Page<AdminInvoiceDto>> {
+  async listForAdmin(q: ListAdminInvoicesDto['query']): Promise<List<AdminInvoiceDto>> {
     await this.expireHolds();
     return this.uow.read(async ({ invoices }) =>
-      toPage(
-        await invoices.list({ status: q.status, claimed: q.claimed }, decodeCursor(q.cursor), q.limit + 1),
-        q.limit,
-        toAdminInvoiceDto,
-      ),
+      toList(await invoices.search({ status: q.status, claimed: q.claimed }, q), q, toAdminInvoiceDto),
     );
   }
 

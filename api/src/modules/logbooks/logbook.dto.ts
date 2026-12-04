@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LOGBOOK_STATUS, REVIEW_ACTION } from '../../core/codes.generated.js';
-import { PageQuery, pageSchema } from '../../core/http/pagination.js';
+import { listQuery, listSchema } from '../../core/http/listing.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
 import { Lesson } from '../lessons/lesson.dto.js';
 import { AttendanceMark } from '../attendance/attendance.dto.js';
@@ -49,7 +49,7 @@ export const LogbookSummary = z
   })
   .meta({ id: 'LogbookSummary' });
 export type LogbookSummaryDto = z.infer<typeof LogbookSummary>;
-export const LogbookPage = pageSchema(LogbookSummary, 'LogbookPage');
+export const LogbookList = listSchema(LogbookSummary, 'LogbookList');
 
 /** Admin review: every lesson with its entry. */
 export const LogbookDetail = LogbookSummary.extend({
@@ -99,6 +99,33 @@ export const StudentLogbookList = z
   })
   .meta({ id: 'StudentLogbookList' });
 
+export const TUTOR_LOGBOOK_NEXT = ['fix', 'write', 'submit', 'wait', 'view'] as const;
+export type TutorLogbookNext = (typeof TUTOR_LOGBOOK_NEXT)[number];
+
+/** One (class, month) of the tutor's logbooks list, with what to do next (rules of tutorMonth). */
+export const TutorLogbookRow = z
+  .object({
+    classId: z.uuid(),
+    className: z.string(),
+    month: z.string(),
+    status: z.enum(LOGBOOK_STATUS),
+    lessons: z.number().int(),
+    written: z.number().int(),
+    /** Ended lessons still without an entry: the count for the `write` step. */
+    missingEnded: z.number().int(),
+    canEdit: z.boolean(),
+    canSubmit: z.boolean(),
+    next: z.enum(TUTOR_LOGBOOK_NEXT),
+  })
+  .meta({ id: 'TutorLogbookRow' });
+export type TutorLogbookRowDto = z.infer<typeof TutorLogbookRow>;
+export const TutorLogbookList = listSchema(TutorLogbookRow, 'TutorLogbookList');
+export const TUTOR_LOGBOOK_SORTS = ['todo', 'class', 'month', 'entries', 'status'] as const;
+export const TutorLogbookListRequest = {
+  query: listQuery(TUTOR_LOGBOOK_SORTS, { sort: 'todo', dir: 'desc' }).strict(),
+};
+export type TutorLogbookListDto = RequestDto<typeof TutorLogbookListRequest>;
+
 export const TutorLogbookRequest = { params: z.object({ classId: z.uuid(), month: monthKey }).strict() };
 export type TutorLogbookRequestDto = RequestDto<typeof TutorLogbookRequest>;
 
@@ -114,8 +141,11 @@ export type UpsertEntryDto = RequestDto<typeof UpsertEntryRequest>;
 export const LogbookIdRequest = { params: z.object({ id: z.uuid() }).strict() };
 export type LogbookIdDto = RequestDto<typeof LogbookIdRequest>;
 
+export const ADMIN_LOGBOOK_SORTS = ['class', 'month', 'tutor', 'entries', 'status', 'createdAt'] as const;
 export const ListLogbooksRequest = {
-  query: PageQuery.extend({ status: z.enum(LOGBOOK_STATUS).optional() }).strict(),
+  query: listQuery(ADMIN_LOGBOOK_SORTS, { sort: 'createdAt', dir: 'desc' })
+    .extend({ status: z.enum(LOGBOOK_STATUS).optional() })
+    .strict(),
 };
 export type ListLogbooksDto = RequestDto<typeof ListLogbooksRequest>;
 

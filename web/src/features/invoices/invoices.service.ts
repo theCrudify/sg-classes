@@ -1,6 +1,7 @@
 import { ApiClient } from '@/lib/api/ApiClient';
 import { getApi } from '@/lib/api/session';
 import type { components } from '@/lib/api/schema';
+import type { QueryOf } from '@/lib/api/list';
 
 export type StudentInvoice = components['schemas']['StudentInvoice'];
 export type AdminInvoice = components['schemas']['AdminInvoice'];
@@ -23,10 +24,8 @@ export class InvoiceService {
       this.api.http.POST('/student/invoices/{id}/claim', { params: { path: { id } }, body: { reference } }),
     );
   }
-  adminList(filter: { status?: InvoiceStatus; claimed?: 'true' | 'false'; cursor?: string }) {
-    return ApiClient.unwrap(
-      this.api.http.GET('/admin/invoices', { params: { query: { limit: 50, ...filter } } }),
-    );
+  adminList(query: QueryOf<'/admin/invoices'>) {
+    return ApiClient.unwrap(this.api.http.GET('/admin/invoices', { params: { query } }));
   }
   markPaid(id: string, method: PaymentMethod, reference: string) {
     return ApiClient.unwrap(

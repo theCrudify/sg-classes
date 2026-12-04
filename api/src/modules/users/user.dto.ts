@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ROLE } from '../../core/codes.generated.js';
-import { PageQuery, pageSchema } from '../../core/http/pagination.js';
+import { listQuery, listSchema } from '../../core/http/listing.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
 
 export const User = z
@@ -16,12 +16,17 @@ export const User = z
   })
   .meta({ id: 'User' });
 export type UserDto = z.infer<typeof User>;
-export const UserPage = pageSchema(User, 'UserPage');
+export const UserList = listSchema(User, 'UserList');
 export const CreatedUser = User.extend({
   temporaryPassword: z.string().describe('Shown once; the user must change it at first sign-in'),
 }).meta({ id: 'CreatedUser' });
 
-export const ListUsersRequest = { query: PageQuery.extend({ role: z.enum(ROLE).optional() }).strict() };
+export const USER_SORTS = ['name', 'email', 'role', 'status', 'createdAt'] as const;
+export const ListUsersRequest = {
+  query: listQuery(USER_SORTS, { sort: 'createdAt', dir: 'desc' })
+    .extend({ role: z.enum(ROLE).optional() })
+    .strict(),
+};
 export type ListUsersDto = RequestDto<typeof ListUsersRequest>;
 export const CreateUserRequest = {
   body: z

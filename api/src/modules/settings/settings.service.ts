@@ -5,7 +5,8 @@ import type { AuthUser } from '../../core/http/AuthUser.js';
 import type { Clock } from '../../lib/clock.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
 import type { ISettingsRepository, SettingRow } from './settings.repository.js';
-import type { SettingItemDto } from './settings.dto.js';
+import type { ListSettingsDto, SettingItemDto } from './settings.dto.js';
+import { listInMemory, type List } from '../../core/http/listing.js';
 import { toSettingDto } from './settings.mapper.js';
 
 export type SettingKey =
@@ -68,8 +69,16 @@ export class SettingsService {
     return (await this.get(key)) === true;
   }
 
-  async list(): Promise<SettingItemDto[]> {
-    return [...(await this.rows()).values()].map(toSettingDto);
+  async list(query: ListSettingsDto['query']): Promise<List<SettingItemDto>> {
+    return listInMemory([...(await this.rows()).values()].map(toSettingDto), query, {
+      text: (s) => [s.key, s.description, s.updatedByName],
+      sort: {
+        key: (s) => s.key,
+        description: (s) => s.description,
+        range: (s) => s.minValue,
+        updatedAt: (s) => s.updatedAt,
+      },
+    });
   }
 
   async update(admin: AuthUser, key: string, value: number | string | boolean): Promise<SettingItemDto> {

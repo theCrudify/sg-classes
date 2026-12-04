@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PageQuery, pageSchema } from '../../core/http/pagination.js';
+import { listQuery, listSchema } from '../../core/http/listing.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
 
 export const AuditItem = z
@@ -16,10 +16,13 @@ export const AuditItem = z
     createdAt: z.iso.datetime(),
   })
   .meta({ id: 'AuditItem' });
-export const AuditPage = pageSchema(AuditItem, 'AuditPage');
+export const AuditList = listSchema(AuditItem, 'AuditList');
 export type AuditItemDto = z.infer<typeof AuditItem>;
 
+export const AUDIT_SORTS = ['createdAt', 'actor', 'action', 'entity'] as const;
 export const ListAuditRequest = {
-  query: PageQuery.extend({ entity: z.string().max(50).optional() }).strict(),
+  query: listQuery(AUDIT_SORTS, { sort: 'createdAt', dir: 'desc' })
+    .extend({ entity: z.string().max(50).optional() })
+    .strict(),
 };
 export type ListAuditDto = RequestDto<typeof ListAuditRequest>;

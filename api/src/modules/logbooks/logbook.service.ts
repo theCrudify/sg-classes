@@ -2,7 +2,7 @@ import { REVIEW_ACTION, NOTIFICATION_KIND, LOGBOOK_STATUS } from '../../core/cod
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { ConflictError, NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
-import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
+import { toList, type List } from '../../core/http/listing.js';
 import { LessonPolicy } from '../../domain/LessonPolicy.js';
 import { LogbookStateMachine } from '../../domain/LogbookStateMachine.js';
 import { WibMonth } from '../../domain/WibMonth.js';
@@ -26,8 +26,10 @@ import type {
   LogbookSummaryDto,
   StudentLogbookDto,
   TutorLogbookDto,
+  TutorLogbookListDto,
+  TutorLogbookRowDto,
 } from './logbook.dto.js';
-import { toEntryDto, toLogbookSummaryDto, toReviewDto } from './logbook.mapper.js';
+import { toEntryDto, toLogbookSummaryDto, toReviewDto, toTutorLogbookRowDto } from './logbook.mapper.js';
 
 export interface LogbookRepos {
   logbooks: ILogbookRepository;
@@ -149,13 +151,14 @@ export class LogbookService {
     return this.summary(logbookId);
   }
 
-  list(q: ListLogbooksDto['query']): Promise<Page<LogbookSummaryDto>> {
+  list(q: ListLogbooksDto['query']): Promise<List<LogbookSummaryDto>> {
+    return this.uow.read(async ({ logbooks }) => toList(await logbooks.search(q), q, toLogbookSummaryDto));
+  }
+
+  /** Every (class, month) of the tutor's classes with lessons or a logbook, urgent first by default. */
+  tutorList(tutor: AuthUser, q: TutorLogbookListDto['query']): Promise<List<TutorLogbookRowDto>> {
     return this.uow.read(async ({ logbooks }) =>
-      toPage(
-        await logbooks.list({ status: q.status }, decodeCursor(q.cursor), q.limit + 1),
-        q.limit,
-        toLogbookSummaryDto,
-      ),
+      toList(await logbooks.tutorList(tutor.id, this.clock.now(), q), q, toTutorLogbookRowDto),
     );
   }
 

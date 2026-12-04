@@ -1,45 +1,30 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { buttonClass } from '@/components/ui/Button';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable } from '@/components/ui/DataTable';
-import { codeLabeler } from '@/features/meta/meta.service';
 import { studentService } from '@/features/students/students.service';
 import { formatHours } from '@/lib/format/money';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 
-export default async function AdminStudentsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ cursor?: string }>;
-}) {
-  const { cursor } = await searchParams;
+export default async function AdminStudentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = listParams<SortOf<'/admin/students'>>(await searchParams);
   const t = await getTranslations('admin.students');
   const tc = await getTranslations('common');
   const locale = await getLocale();
-  const [page, label] = await Promise.all([
-    studentService().then((s) => s.list(cursor)),
-    codeLabeler(locale),
-  ]);
+  const page = await studentService().then((s) => s.list(params));
   return (
     <>
       <PageHeader title={t('title')} description={t('subtitle')} />
-      {page.items.length === 0 ? (
+      {page.total === 0 && !params.q ? (
         <EmptyState title={t('empty')} />
       ) : (
         <DataTable
           caption={t('title')}
-          columns={[{ label: t('student') }, { label: t('classes') }]}
+          server={serverList(page, params)}
+          columns={[{ label: t('student'), sortKey: 'name' }, { label: t('classes') }]}
           rows={page.items.map((s) => ({
             id: s.id,
-            values: [
-              `${s.fullName} ${s.email}`,
-              s.enrollments.length === 0
-                ? t('notEnrolled')
-                : s.enrollments
-                    .map((e) => `${e.className} ${label('enrollment_statuses', e.status)}`)
-                    .join(' '),
-            ],
             cells: [
               <span key="n">
                 <Link href={`/admin/students/${s.id}`} className="font-medium hover:underline">
@@ -67,11 +52,6 @@ export default async function AdminStudentsPage({
             ],
           }))}
         />
-      )}
-      {page.nextCursor && (
-        <Link href={`?cursor=${page.nextCursor}`} className={`${buttonClass('ghost', 'sm')} mt-4`}>
-          {t('more')}
-        </Link>
       )}
     </>
   );

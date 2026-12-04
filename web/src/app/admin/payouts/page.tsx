@@ -8,30 +8,26 @@ import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { PdfLink } from '@/components/ui/PdfLink';
 import { DataTable } from '@/components/ui/DataTable';
-import { codeLabeler, getFeatures } from '@/features/meta/meta.service';
+import { getFeatures } from '@/features/meta/meta.service';
 import { payoutService } from '@/features/payouts/payouts.service';
 import { formatRupiah } from '@/lib/format/money';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 import { currentMonthKey, formatMonth, shiftMonth } from '@/lib/format/time';
 import { GenerateForm, MarkPaid } from './PayoutForms';
 
 /** I2: one payout list per month; gross from approved earnings, net after withholding. */
-export default async function AdminPayoutsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ month?: string }>;
-}) {
+export default async function AdminPayoutsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   if (!(await getFeatures()).payouts) notFound();
   const sp = await searchParams;
-  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.month ?? '')
-    ? sp.month!
-    : shiftMonth(currentMonthKey(), -1);
+  const params = listParams<SortOf<'/admin/payouts'>>(sp);
+  const month =
+    typeof sp.month === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.month)
+      ? sp.month
+      : shiftMonth(currentMonthKey(), -1);
   const t = await getTranslations('admin.payouts');
   const tc = await getTranslations('common');
   const locale = await getLocale();
-  const [{ items }, label] = await Promise.all([
-    payoutService().then((s) => s.adminList(month)),
-    codeLabeler(locale),
-  ]);
+  const page = await payoutService().then((s) => s.adminList({ ...params, month }));
   return (
     <>
       <PageHeader
@@ -60,31 +56,23 @@ export default async function AdminPayoutsPage({
         }
         filters={<GenerateForm month={month} />}
       />
-      {items.length === 0 ? (
+      {page.total === 0 && !params.q ? (
         <EmptyState title={t('empty')} />
       ) : (
         <DataTable
           caption={t('title')}
+          server={serverList(page, params)}
           columns={[
-            { label: t('tutor') },
-            { label: t('lessons'), numeric: true },
-            { label: t('gross'), numeric: true },
-            { label: t('withholding'), numeric: true },
-            { label: t('net'), numeric: true },
-            { label: t('status') },
-            { label: t('actions'), sortable: false },
+            { label: t('tutor'), sortKey: 'tutor' },
+            { label: t('lessons'), numeric: true, sortKey: 'lessons' },
+            { label: t('gross'), numeric: true, sortKey: 'gross' },
+            { label: t('withholding'), numeric: true, sortKey: 'withholding' },
+            { label: t('net'), numeric: true, sortKey: 'net' },
+            { label: t('status'), sortKey: 'status' },
+            { label: t('actions') },
           ]}
-          rows={items.map((p) => ({
+          rows={page.items.map((p) => ({
             id: p.id,
-            values: [
-              p.tutorName,
-              p.lessons,
-              p.gross,
-              p.withholding,
-              p.net,
-              label('payout_statuses', p.status),
-              null,
-            ],
             cells: [
               <span key="t" className="font-medium">
                 {p.tutorName}

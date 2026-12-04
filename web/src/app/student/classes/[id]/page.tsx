@@ -9,27 +9,33 @@ import { HoursBar } from '@/components/ui/HoursBar';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable } from '@/components/ui/DataTable';
-import { codeLabeler } from '@/features/meta/meta.service';
 import { enrollmentService } from '@/features/enrollments/enrollments.service';
 import { logbookService } from '@/features/logbooks/logbooks.service';
 import { ApiError } from '@/lib/api/ApiClient';
 import { formatHours } from '@/lib/format/money';
 import { formatMonth, isFuture } from '@/lib/format/time';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 
 /** Paid classes only: lessons, the hour ledger and approved logbooks (C5). */
-export default async function StudentClassPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function StudentClassPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<SearchParams>;
+}) {
   const { id } = await params;
+  const query = listParams<SortOf<'/student/classes/{classId}/ledger'>>(await searchParams);
   const t = await getTranslations('student.class');
   const tc = await getTranslations('common');
   const locale = await getLocale();
-  const label = await codeLabeler(locale);
   const enrollments = await enrollmentService();
   const detail = await enrollments.myClass(id).catch((e) => {
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
   const [ledger, logbooks] = await Promise.all([
-    enrollments.ledger(id),
+    enrollments.ledger(id, query),
     (await logbookService()).studentList(id),
   ]);
   const upcoming = detail.lessons.filter((l) => isFuture(l.startsAt) && l.status === 'scheduled');
@@ -135,19 +141,19 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
       </section>
       <section className="mt-6">
         <h2 className="mb-3 text-base font-semibold">{t('ledger')}</h2>
-        {ledger.items.length === 0 ? (
+        {ledger.total === 0 && !query.q ? (
           <EmptyState title={t('noLedger')} />
         ) : (
           <DataTable
             caption={t('ledger')}
-            columns={[{ label: t('when') }, { label: t('what') }, { label: t('change'), numeric: true }]}
+            server={serverList(ledger, query)}
+            columns={[
+              { label: t('when'), sortKey: 'when' },
+              { label: t('what'), sortKey: 'kind' },
+              { label: t('change'), numeric: true, sortKey: 'change' },
+            ]}
             rows={ledger.items.map((e) => ({
               id: e.id,
-              values: [
-                e.lessonStartsAt ?? e.createdAt,
-                `${label('ledger_kinds', e.kind)} ${e.invoiceNumber ?? e.note ?? ''}`,
-                e.deltaMinutes,
-              ],
               cells: [
                 <DateTimeWIB key="w" iso={e.lessonStartsAt ?? e.createdAt} />,
                 <span key="k">

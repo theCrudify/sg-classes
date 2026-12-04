@@ -1,6 +1,10 @@
 import type { Tx } from '../../core/db/Database.js';
 import type { InvoiceKind, InvoiceStatus } from '../../core/codes.generated.js';
+import { Prisma } from '../../generated/prisma/client.js';
+import { likePattern, limitOffset, orderBy } from '../../core/db/listSql.js';
+import { type ListQuery } from '../../core/http/listing.js';
 import { afterCursor, type Cursor, NEWEST_FIRST } from '../../core/http/pagination.js';
+import type { ADMIN_INVOICE_SORTS } from './invoice.dto.js';
 
 export interface InvoiceRow {
   id: string;
@@ -63,6 +67,11 @@ export interface IInvoiceRepository {
   find(id: string, filter?: InvoiceFilter): Promise<InvoiceRow | null>;
   lock(id: string): Promise<InvoiceRow | null>;
   list(filter: InvoiceFilter, cursor: Cursor | undefined, take: number): Promise<InvoiceRow[]>;
+  /** The admin's table: filtered, searched, sorted and paged in one SQL query. */
+  search(
+    filter: InvoiceFilter,
+    q: ListQuery<(typeof ADMIN_INVOICE_SORTS)[number]>,
+  ): Promise<(InvoiceRow & { total_count: number })[]>;
   update(id: string, change: InvoiceChange): Promise<void>;
   countPaid(enrollmentId: string, exceptId: string): Promise<number>;
   isMethodEnabled(code: string): Promise<boolean>;
@@ -154,6 +163,36 @@ export class InvoiceRepository implements IInvoiceRepository {
       select,
     });
     return rows.map((r) => flatten(r as Selected));
+  }
+
+  search(filter: InvoiceFilter, q: ListQuery<(typeof ADMIN_INVOICE_SORTS)[number]>) {
+    const like = likePattern(q.q);
+    const sorts = {
+      number: Prisma.sql`i.number`,
+      student: Prisma.sql`lower(p.full_name)`,
+      amount: Prisma.sql`i.amount`,
+      dueAt: Prisma.sql`i.due_at`,
+      status: Prisma.sql`s.sort_order`,
+      createdAt: Prisma.sql`i.created_at`,
+    };
+    const claimed = filter.claimed ?? null;
+    return this.db.$queryRaw<(InvoiceRow & { total_count: number })[]>`
+      select i.id, i.number, i.enrollment_id, i.student_id, p.full_name as student_name, i.class_id,
+             c.name as class_name, i.kind, i.hours, i.rate_snapshot, i.amount, i.credit_applied, i.amount_due,
+             i.status, i.issued_at, i.due_at, i.paid_at, i.payment_method, i.payment_ref, i.claimed_at,
+             i.claim_ref, i.voided_at, i.void_reason, i.created_at, count(*) over()::int as total_count
+      from app.invoices i
+      join app.invoice_statuses s on s.code = i.status
+      join app.profiles p on p.id = i.student_id
+      join app.classes c on c.id = i.class_id
+      where (${filter.studentId ?? null}::uuid is null or i.student_id = ${filter.studentId ?? null}::uuid)
+        and (${filter.status ?? null}::text is null or i.status = ${filter.status ?? null})
+        and (${claimed}::boolean is null or (i.claimed_at is not null) = ${claimed}::boolean)
+        and (${like}::text is null or i.number ilike ${like} or p.full_name ilike ${like} or c.name ilike ${like}
+             or i.claim_ref ilike ${like} or i.payment_ref ilike ${like}
+             or s.label_en ilike ${like} or s.label_id ilike ${like})
+      ${orderBy(sorts, q, Prisma.sql`i.id`)}
+      ${limitOffset(q)}`;
   }
 
   async update(id: string, change: InvoiceChange): Promise<void> {

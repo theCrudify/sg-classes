@@ -1,7 +1,9 @@
 import { HowItWorks } from '@/components/ui/HowItWorks';
+import { TodoList } from '@/components/ui/TodoList';
+import { formatDateTime } from '@/lib/format/time';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { ArrowRight, CalendarClock, GraduationCap, Receipt, Search } from 'lucide-react';
+import { ArrowRight, CalendarClock, GraduationCap, Search } from 'lucide-react';
 import { buttonClass } from '@/components/ui/Button';
 import { Callout, Card } from '@/components/ui/Card';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
@@ -13,7 +15,7 @@ import { enrollmentService } from '@/features/enrollments/enrollments.service';
 import { invoiceService } from '@/features/invoices/invoices.service';
 import { getFeatures } from '@/features/meta/meta.service';
 import { getMe } from '@/lib/api/session';
-import { formatHours } from '@/lib/format/money';
+import { formatHours, formatRupiah } from '@/lib/format/money';
 import { TopUpButton } from './TopUpButton';
 
 export default async function StudentHome() {
@@ -34,6 +36,29 @@ export default async function StudentHome() {
     .sort((a, b) => a.nextLessonAt!.localeCompare(b.nextLessonAt!))[0];
   const dueTotal = unpaid.reduce((s, i) => s + i.amountDue, 0);
   const firstName = me?.fullName.split(' ')[0] ?? '';
+  const todos = [
+    ...pendingStart.map((i) => ({
+      key: i.id,
+      text: t('pendingInvoice', { className: i.className }),
+      hint: t('todoPayHint', { amount: formatRupiah(i.amountDue), date: formatDateTime(i.dueAt, locale) }),
+      href: '/student/invoices',
+      action: t('payNow'),
+      urgent: true,
+    })),
+    ...classes
+      .filter((c) => c.openInvoice)
+      .map((c) => ({
+        key: c.openInvoice!.id,
+        text: t('todoTopUp', { className: c.className }),
+        hint: t('todoTopUpHint', {
+          amount: formatRupiah(c.openInvoice!.amount),
+          hours: formatHours(c.balanceMinutes, locale),
+        }),
+        href: '/student/invoices',
+        action: t('payNow'),
+        urgent: c.balanceMinutes === 0,
+      })),
+  ];
 
   return (
     <div className="flex flex-col gap-5">
@@ -47,16 +72,13 @@ export default async function StudentHome() {
           </Link>
         }
       />
-      <HowItWorks
-        title={t('howTitle')}
-        steps={[t('how1'), t('how2'), t('how3'), t('how4')]}
-        open={classes.length === 0}
-      />
+      <TodoList title={t('todoTitle')} done={t('allDone')} items={todos} />
       <StatStrip>
         <Stat
           emphasis
           label={t('summaryHours')}
           value={tc('hours', { hours: formatHours(totalMinutes, locale) })}
+          hint={t('summaryHoursHint', { count: classes.length })}
         />
         <Stat
           label={t('nextLesson')}
@@ -79,19 +101,6 @@ export default async function StudentHome() {
           href={dueTotal > 0 ? '/student/invoices' : undefined}
         />
       </StatStrip>
-
-      {pendingStart.map((i) => (
-        <Callout key={i.id} icon={<Receipt />}>
-          <span className="font-semibold">{t('pendingInvoice', { className: i.className })}</span>{' '}
-          <Money amount={i.amountDue} /> · {t('dueBy')} <DateTimeWIB iso={i.dueAt} />{' '}
-          <Link
-            href="/student/invoices"
-            className="inline-flex items-center gap-1 font-semibold underline underline-offset-4"
-          >
-            {t('payNow')} <ArrowRight className="size-3.5" />
-          </Link>
-        </Callout>
-      ))}
 
       <section>
         <h2 className="mb-4 text-lg font-semibold">{t('title')}</h2>
@@ -189,6 +198,11 @@ export default async function StudentHome() {
           </div>
         )}
       </section>
+      <HowItWorks
+        title={t('howTitle')}
+        steps={[t('how1'), t('how2'), t('how3'), t('how4')]}
+        open={classes.length === 0}
+      />
     </div>
   );
 }

@@ -4,7 +4,8 @@ import type { AuthUser } from '../../core/http/AuthUser.js';
 import { WibMonth } from '../../domain/WibMonth.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
 import type { ICostRepository } from './cost.repository.js';
-import type { CostDto, CreateCostDto } from './cost.dto.js';
+import type { CostDto, CreateCostDto, ListCostsDto } from './cost.dto.js';
+import { toList, type List } from '../../core/http/listing.js';
 import { toCostDto } from './cost.mapper.js';
 
 export interface CostRepos {
@@ -16,9 +17,9 @@ export interface CostRepos {
 export class CostService {
   constructor(private readonly uow: IUnitOfWork<CostRepos>) {}
 
-  async list(monthKey?: string): Promise<CostDto[]> {
-    const month = monthKey ? WibMonth.parse(monthKey).dateKey : undefined;
-    return (await this.uow.read(({ costs }) => costs.list(month))).map(toCostDto);
+  async list(query: ListCostsDto['query']): Promise<List<CostDto>> {
+    const month = query.month ? WibMonth.parse(query.month).dateKey : undefined;
+    return toList(await this.uow.read(({ costs }) => costs.search(month, query)), query, toCostDto);
   }
 
   async create(admin: AuthUser, body: CreateCostDto['body']): Promise<CostDto> {

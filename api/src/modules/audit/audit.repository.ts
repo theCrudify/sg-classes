@@ -1,6 +1,9 @@
 import type { Tx } from '../../core/db/Database.js';
-import { afterCursor, type Cursor, NEWEST_FIRST } from '../../core/http/pagination.js';
+import { Prisma } from '../../generated/prisma/client.js';
+import { likePattern, limitOffset, orderBy } from '../../core/db/listSql.js';
+import { type ListQuery } from '../../core/http/listing.js';
 import { toJson } from '../../lib/json.js';
+import type { AUDIT_SORTS } from './audit.dto.js';
 
 export interface AuditEntry {
   actorId: string | null;
@@ -27,7 +30,10 @@ export interface AuditRow {
 
 export interface IAuditRepository {
   record(entry: AuditEntry): Promise<void>;
-  list(filter: { entity?: string }, cursor: Cursor | undefined, take: number): Promise<AuditRow[]>;
+  /** Searched by action, entity, actor or reason, sorted and paged in SQL; `entity` filters exactly. */
+  list(
+    q: ListQuery<(typeof AUDIT_SORTS)[number]> & { entity?: string | undefined },
+  ): Promise<(AuditRow & { total_count: number })[]>;
 }
 
 export class AuditRepository implements IAuditRepository {
@@ -47,24 +53,23 @@ export class AuditRepository implements IAuditRepository {
     });
   }
 
-  async list(filter: { entity?: string }, cursor: Cursor | undefined, take: number): Promise<AuditRow[]> {
-    const rows = await this.db.audit_log.findMany({
-      where: { ...(filter.entity ? { entity: filter.entity } : {}), ...afterCursor(cursor) },
-      orderBy: NEWEST_FIRST,
-      take,
-      select: {
-        id: true,
-        actor_id: true,
-        action: true,
-        entity: true,
-        entity_id: true,
-        before: true,
-        after: true,
-        reason: true,
-        created_at: true,
-        profiles: { select: { full_name: true } },
-      },
-    });
-    return rows.map(({ profiles, ...r }) => ({ ...r, actor_name: profiles?.full_name ?? null }));
+  list(q: ListQuery<(typeof AUDIT_SORTS)[number]> & { entity?: string | undefined }) {
+    const like = likePattern(q.q);
+    const sorts = {
+      createdAt: Prisma.sql`a.created_at`,
+      actor: Prisma.sql`lower(p.full_name)`,
+      action: Prisma.sql`a.action`,
+      entity: Prisma.sql`a.entity`,
+    };
+    return this.db.$queryRaw<(AuditRow & { total_count: number })[]>`
+      select a.id, a.actor_id, p.full_name as actor_name, a.action, a.entity, a.entity_id, a.before, a.after,
+             a.reason, a.created_at, count(*) over()::int as total_count
+      from app.audit_log a
+      left join app.profiles p on p.id = a.actor_id
+      where (${q.entity ?? null}::text is null or a.entity = ${q.entity ?? null})
+        and (${like}::text is null or a.action ilike ${like} or a.entity ilike ${like}
+             or p.full_name ilike ${like} or a.reason ilike ${like})
+      ${orderBy(sorts, q, Prisma.sql`a.id`)}
+      ${limitOffset(q)}`;
   }
 }

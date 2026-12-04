@@ -8,23 +8,32 @@ import { DataTable } from '@/components/ui/DataTable';
 import { studentService } from '@/features/students/students.service';
 import { ApiError } from '@/lib/api/ApiClient';
 import { formatHours } from '@/lib/format/money';
-import { codeLabeler, getFeatures } from '@/features/meta/meta.service';
+import { getFeatures } from '@/features/meta/meta.service';
 import { RefundButton } from './RefundButton';
 import { AdjustButton } from './AdjustButton';
 import { settingsService } from '@/features/settings/settings.service';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 
-export default async function AdminStudentPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AdminStudentPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<SearchParams>;
+}) {
   const { id } = await params;
+  const query = listParams<SortOf<'/admin/students/{id}/ledger'>>(await searchParams);
+  const students = await studentService();
   const t = await getTranslations('admin.students');
   const tc = await getTranslations('common');
   const locale = await getLocale();
-  const s = await (await studentService()).get(id).catch((e) => {
+  const s = await students.get(id).catch((e) => {
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
-  const [features, label, maxAdjustMinutes] = await Promise.all([
+  const [ledger, features, maxAdjustMinutes] = await Promise.all([
+    students.ledger(id, query),
     getFeatures(),
-    codeLabeler(locale),
     settingsService().then((x) => x.int('lesson_max_minutes')),
   ]);
   return (
@@ -63,20 +72,15 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
       <h2 className="mb-3 text-[15px] font-semibold tracking-tight text-navy">{t('ledger')}</h2>
       <DataTable
         caption={t('ledger')}
+        server={serverList(ledger, query)}
         columns={[
-          { label: t('when') },
-          { label: t('class') },
-          { label: t('what') },
-          { label: t('change'), numeric: true },
+          { label: t('when'), sortKey: 'when' },
+          { label: t('class'), sortKey: 'class' },
+          { label: t('what'), sortKey: 'kind' },
+          { label: t('change'), numeric: true, sortKey: 'change' },
         ]}
-        rows={s.ledger.map((e) => ({
+        rows={ledger.items.map((e) => ({
           id: e.id,
-          values: [
-            e.lessonStartsAt ?? e.createdAt,
-            e.className,
-            `${label('ledger_kinds', e.kind)} ${e.invoiceNumber ?? e.note ?? ''}`,
-            e.deltaMinutes,
-          ],
           cells: [
             <DateTimeWIB key="w" iso={e.lessonStartsAt ?? e.createdAt} />,
             e.className,

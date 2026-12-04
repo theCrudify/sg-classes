@@ -1,74 +1,95 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { cn } from './cn';
 import { Table, Td, Th, Tr } from './Table';
 
-export type Column = { label: string; numeric?: boolean; sortable?: boolean };
-/** `values` drive sort and search (one per column); `cells` are what is shown. */
-export type Row = { id: string; values: (string | number | null)[]; cells: ReactNode[] };
+/** `sortKey` is the API's `sort` value for this column; only columns with one can be sorted. */
+export type Column = { label: string; numeric?: boolean; sortKey?: string };
+/**
+ * The API searches, sorts and pages (`?q=&sort=&dir=&page=&limit=`); the table only writes those
+ * to the URL and the page fetches again. `prefix` keeps two tables on one page apart.
+ */
+export type ServerList = {
+  total: number;
+  page: number;
+  limit: number;
+  q?: string;
+  sort?: string;
+  dir?: 'asc' | 'desc';
+  prefix?: string;
+};
+export type Row = { id: string; cells: ReactNode[] };
 
 const SIZES = [10, 25, 50];
-
-export function compare(a: string | number | null, b: string | number | null): number {
-  if (a === b) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
-}
-
-/** Rows that contain every word of the query, sorted, then sliced to one page. */
-export function view(rows: Row[], query: string, sort: { col: number; dir: 1 | -1 } | null) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const hit = words.length
-    ? rows.filter((r) => {
-        const text = r.values.join(' ').toLowerCase();
-        return words.every((w) => text.includes(w));
-      })
-    : rows;
-  if (!sort) return hit;
-  return [...hit].sort((a, b) => {
-    const x = a.values[sort.col] ?? null;
-    const y = b.values[sort.col] ?? null;
-    // Empty values stay at the bottom whichever way the column is sorted.
-    if (x === null || y === null) return compare(x, y);
-    return sort.dir * compare(x, y);
-  });
-}
 
 export function DataTable({
   caption,
   columns,
   rows,
-  pageSize = 10,
+  server,
 }: {
   caption: string;
   columns: Column[];
   rows: Row[];
-  pageSize?: number;
+  server: ServerList;
 }) {
   const t = useTranslations('common.table');
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<{ col: number; dir: 1 | -1 } | null>(null);
-  const [size, setSize] = useState(pageSize);
-  const [page, setPage] = useState(0);
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [pending, startTransition] = useTransition();
+  const [query, setQuery] = useState(server.q ?? '');
 
-  const shown = useMemo(() => view(rows, query, sort), [rows, query, sort]);
-  const pages = Math.max(1, Math.ceil(shown.length / size));
-  const current = Math.min(page, pages - 1);
-  const start = current * size;
-  const slice = shown.slice(start, start + size);
-
-  const toggle = (col: number) => {
-    setSort((s) => (s?.col !== col ? { col, dir: 1 } : s.dir === 1 ? { col, dir: -1 } : null));
-    setPage(0);
+  const p = server.prefix ?? '';
+  const go = (patch: Record<string, string | null>) => {
+    const next = new URLSearchParams(params.toString());
+    for (const [k, v] of Object.entries(patch)) {
+      if (v === null || v === '') next.delete(p + k);
+      else next.set(p + k, v);
+    }
+    const qs = next.toString();
+    startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   };
 
+  // Search waits for the user to stop typing before asking the API.
+  const typed = useRef(false);
+  useEffect(() => {
+    if (!typed.current) return;
+    const id = setTimeout(() => go({ q: query.trim() || null, page: null }), 350);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the query should trigger a search
+  }, [query]);
+
+  const sortCol = columns.findIndex((c) => c.sortKey && c.sortKey === server.sort);
+  const sort = sortCol >= 0 ? { col: sortCol, dir: server.dir === 'desc' ? -1 : 1 } : null;
+  const size = server.limit;
+  const total = server.total;
+  const pages = Math.max(1, Math.ceil(total / size));
+  const current = Math.min(server.page - 1, pages - 1);
+  const start = current * size;
+  const slice = rows;
+
+  const sortable = (c: Column) => !!c.sortKey;
+  // Click cycles ascending → descending → the API's default order.
+  const toggle = (col: number) => {
+    const next = sort?.col !== col ? 'asc' : sort.dir === 1 ? 'desc' : null;
+    go({ sort: next ? columns[col]!.sortKey! : null, dir: next, page: null });
+  };
+  const setPage = (n: number) => go({ page: n > 0 ? String(n + 1) : null });
+  const setSize = (n: number) => go({ limit: String(n), page: null });
+
   return (
-    <div className="overflow-hidden rounded-[var(--radius-card)] border border-cloud bg-white shadow-[var(--shadow-card)]">
+    <div
+      aria-busy={pending}
+      className={cn(
+        'overflow-hidden rounded-[var(--radius-card)] border border-cloud bg-white shadow-[var(--shadow-card)] transition-opacity',
+        pending && 'opacity-60',
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cloud px-4 py-2.5 sm:px-5">
         <label className="relative w-full max-w-xs">
           <span className="sr-only">{t('search')}</span>
@@ -77,8 +98,8 @@ export function DataTable({
             type="search"
             value={query}
             onChange={(e) => {
+              typed.current = true;
               setQuery(e.target.value);
-              setPage(0);
             }}
             placeholder={t('search')}
             className="h-8 w-full rounded-[var(--radius-control)] border border-cloud bg-surface/60 pr-3 pl-8 text-xs text-navy outline-none transition-colors placeholder:text-muted/80 hover:border-navy/30 focus:border-navy focus:bg-white"
@@ -88,10 +109,7 @@ export function DataTable({
           {t('perPage')}
           <select
             value={size}
-            onChange={(e) => {
-              setSize(Number(e.target.value));
-              setPage(0);
-            }}
+            onChange={(e) => setSize(Number(e.target.value))}
             className="h-8 rounded-[var(--radius-control)] border border-cloud bg-white px-2 text-xs font-medium text-navy transition-colors hover:border-navy/30"
           >
             {SIZES.map((s) => (
@@ -115,7 +133,7 @@ export function DataTable({
                   numeric={c.numeric}
                   aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
                 >
-                  {c.sortable === false ? (
+                  {!sortable(c) ? (
                     c.label
                   ) : (
                     <button
@@ -158,9 +176,7 @@ export function DataTable({
       </Table>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cloud bg-canvas/35 px-4 py-2.5 text-xs text-muted sm:px-5">
         <span className="num">
-          {shown.length === 0
-            ? t('empty')
-            : t('range', { from: start + 1, to: start + slice.length, total: shown.length })}
+          {total === 0 ? t('empty') : t('range', { from: start + 1, to: start + slice.length, total })}
         </span>
         <nav aria-label={t('pagination')} className="flex items-center gap-1">
           <button

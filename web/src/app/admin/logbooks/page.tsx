@@ -4,27 +4,21 @@ import { cn } from '@/components/ui/cn';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable } from '@/components/ui/DataTable';
-import { codeLabeler } from '@/features/meta/meta.service';
 import { logbookService, type LogbookStatus } from '@/features/logbooks/logbooks.service';
 import { formatMonth } from '@/lib/format/time';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 
 const FILTERS = ['submitted', 'changes_requested', 'draft', 'approved'] as const;
 
-export default async function AdminLogbooksPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string; cursor?: string }>;
-}) {
+export default async function AdminLogbooksPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
+  const params = listParams<SortOf<'/admin/logbooks'>>(sp);
   const status = (
-    (FILTERS as readonly string[]).includes(sp.status ?? '') ? sp.status : 'submitted'
+    (FILTERS as readonly string[]).includes(String(sp.status ?? '')) ? sp.status : 'submitted'
   ) as LogbookStatus;
   const t = await getTranslations('admin.logbooks');
   const locale = await getLocale();
-  const [page, label] = await Promise.all([
-    logbookService().then((s) => s.list(status, sp.cursor)),
-    codeLabeler(locale),
-  ]);
+  const page = await logbookService().then((s) => s.list({ ...params, status }));
   return (
     <>
       <PageHeader
@@ -50,21 +44,21 @@ export default async function AdminLogbooksPage({
           </nav>
         }
       />
-      {page.items.length === 0 ? (
+      {page.total === 0 && !params.q ? (
         <EmptyState title={t('empty')} />
       ) : (
         <DataTable
           caption={t('title')}
+          server={serverList(page, params)}
           columns={[
-            { label: t('class') },
-            { label: t('month') },
-            { label: t('tutor') },
-            { label: t('entries'), numeric: true },
-            { label: t('status') },
+            { label: t('class'), sortKey: 'class' },
+            { label: t('month'), sortKey: 'month' },
+            { label: t('tutor'), sortKey: 'tutor' },
+            { label: t('entries'), numeric: true, sortKey: 'entries' },
+            { label: t('status'), sortKey: 'status' },
           ]}
           rows={page.items.map((l) => ({
             id: l.id,
-            values: [l.className, l.month, l.tutorName, l.entryCount, label('logbook_statuses', l.status)],
             cells: [
               <Link key="c" href={`/admin/logbooks/${l.id}`} className="font-medium hover:underline">
                 {l.className}
