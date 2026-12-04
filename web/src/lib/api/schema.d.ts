@@ -6425,6 +6425,7 @@ export interface components {
             earnedMargin: number;
             /** @description Direct costs plus shared costs allocated by hours taught */
             overhead: number;
+            /** @description earnedMargin − overhead */
             marginAfterOverhead: number;
         };
         Profitability: {

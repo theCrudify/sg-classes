@@ -24,7 +24,7 @@ export const ClassProfit = z
     consumedValue: z.number().int().describe('Hours debited × package rate'),
     earnedMargin: z.number().int().describe('consumedValue − (tutorCost + tutorCostAccrued)'),
     overhead: z.number().int().describe('Direct costs plus shared costs allocated by hours taught'),
-    marginAfterOverhead: z.number().int(),
+    marginAfterOverhead: z.number().int().describe('earnedMargin − overhead'),
   })
   .meta({ id: 'ClassProfit' });
 export type ClassProfitDto = z.infer<typeof ClassProfit>;

@@ -9,12 +9,12 @@ import { getFeatures } from '@/features/meta/meta.service';
 import { reportService } from '@/features/reports/reports.service';
 import { formatMonth } from '@/lib/format/time';
 import { TrendChart } from './TrendChart';
+import { TutorPay } from '@/features/reports/components/TutorPay';
 
 /** I3: margin before and after overhead, next month's forecast and the trend. */
 export default async function AdminReportsPage() {
   if (!(await getFeatures()).costsForecast) notFound();
   const t = await getTranslations('admin.reports');
-  const td = await getTranslations('admin.dashboard');
   const locale = await getLocale();
   const costs = await costService();
   const [forecast, trends, profit] = await Promise.all([
@@ -58,6 +58,7 @@ export default async function AdminReportsPage() {
             { label: t('revenue'), numeric: true },
             { label: t('tutorCost'), numeric: true },
             { label: t('margin'), numeric: true },
+            { label: t('earnedMargin'), numeric: true },
             { label: t('overhead'), numeric: true },
             { label: t('afterOverhead'), numeric: true },
           ]}
@@ -66,8 +67,9 @@ export default async function AdminReportsPage() {
             values: [
               c.className,
               c.revenue,
-              c.tutorCost + c.tutorCostAccrued,
+              c.tutorCost,
               c.margin,
+              c.earnedMargin,
               c.overhead,
               c.marginAfterOverhead,
             ],
@@ -76,15 +78,9 @@ export default async function AdminReportsPage() {
                 {c.className}
               </span>,
               <Money key="r" amount={c.revenue} />,
-              <span key="t" className="flex flex-col items-end">
-                <Money amount={c.tutorCost + c.tutorCostAccrued} />
-                {c.tutorCostAccrued > 0 && (
-                  <span className="text-[11px] text-muted">
-                    {td('awaiting', { amount: new Intl.NumberFormat('id-ID').format(c.tutorCostAccrued) })}
-                  </span>
-                )}
-              </span>,
+              <TutorPay key="t" approved={c.tutorCost} awaiting={c.tutorCostAccrued} />,
               <Money key="m" amount={c.margin} />,
+              <Money key="e" amount={c.earnedMargin} />,
               <Money key="o" amount={c.overhead} />,
               <span
                 key="a"
