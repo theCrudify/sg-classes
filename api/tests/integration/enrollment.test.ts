@@ -302,4 +302,25 @@ describe.skipIf(!hasStack)('enrollment and invoicing (Part E)', () => {
     ).toBe(403);
     expect((await enroll(SEEDED.bima)).status).toBe(403);
   });
+
+  it('the admin sees who is on a class with status and hours left; a tutor cannot', async () => {
+    const paid = await enroll(SEEDED.citra);
+    await markPaid(paid.body.invoice.id);
+    await enroll(SEEDED.dimas);
+    const res = await request(app)
+      .get(`/api/v1/admin/classes/${SEED_CLASS}/students`)
+      .set(await as(SEEDED.admin));
+    expect(res.status).toBe(200);
+    expect(res.body.items).toEqual([
+      expect.objectContaining({ fullName: 'Citra Dewi', status: 'active', balanceMinutes: 720 }),
+      expect.objectContaining({ fullName: 'Dimas Saputra', status: 'pending', balanceMinutes: 0 }),
+    ]);
+    expect(
+      (
+        await request(app)
+          .get(`/api/v1/admin/classes/${SEED_CLASS}/students`)
+          .set(await as(SEEDED.ayu))
+      ).status,
+    ).toBe(403);
+  });
 });

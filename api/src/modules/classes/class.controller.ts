@@ -26,6 +26,10 @@ export class ClassController extends BaseController {
     this.ok(res, await this.classes.get(this.dto<GetClassDto>(req).params.id));
   };
 
+  students = async (req: Request, res: Response) => {
+    this.ok(res, await this.classes.students(this.dto<GetClassDto>(req).params.id));
+  };
+
   create = async (req: Request, res: Response) => {
     this.created(res, await this.classes.create(this.user(req), this.dto<CreateClassDto>(req).body));
   };

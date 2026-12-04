@@ -22,6 +22,9 @@ export class ClassService {
       this.api.http.GET('/admin/classes', { params: { query: { limit: 50, cursor } } }),
     );
   }
+  students(id: string) {
+    return ApiClient.unwrap(this.api.http.GET('/admin/classes/{id}/students', { params: { path: { id } } }));
+  }
   get(id: string) {
     return ApiClient.unwrap(this.api.http.GET('/admin/classes/{id}', { params: { path: { id } } }));
   }

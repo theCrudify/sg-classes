@@ -495,6 +495,80 @@ export interface paths {
         };
         trace?: never;
     };
+    "/admin/classes/{id}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Students on a class with their status and hours left */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Students */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClassStudents"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description FORBIDDEN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/classes/{id}/preview-change": {
         parameters: {
             query?: never;
@@ -5753,6 +5827,22 @@ export interface components {
             tutorRate: number;
             /** @default false */
             confirmUnprofitable: boolean;
+        };
+        ClassStudents: {
+            items: components["schemas"]["ClassStudent"][];
+        };
+        ClassStudent: {
+            /** Format: uuid */
+            enrollmentId: string;
+            /** Format: uuid */
+            studentId: string;
+            fullName: string;
+            email: string;
+            /** @enum {string} */
+            status: "active" | "ended" | "exhausted" | "pending";
+            /** Format: date-time */
+            activatedAt: string | null;
+            balanceMinutes: number;
         };
         ClassPatchBody: {
             name?: string;

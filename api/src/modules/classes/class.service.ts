@@ -14,6 +14,7 @@ import type { ClassRow, IClassRepository } from './class.repository.js';
 import type {
   AdminClassDto,
   CatalogClassDto,
+  ClassStudentsDto,
   ChangeImpactDto,
   ClassPatchDto,
   CreateClassDto,
@@ -86,6 +87,25 @@ export class ClassService {
     const row = await this.uow.read(({ classes }) => classes.findById(id));
     if (!row) throw new NotFoundError('Class not found.');
     return toAdminClassDto(row);
+  }
+
+  /** Who is on the class: every live enrollment with its status and hours left. */
+  async students(id: string): Promise<ClassStudentsDto> {
+    return this.uow.read(async ({ classes }) => {
+      if (!(await classes.findById(id))) throw new NotFoundError('Class not found.');
+      const rows = await classes.students(id);
+      return {
+        items: rows.map((r) => ({
+          enrollmentId: r.enrollment_id,
+          studentId: r.student_id,
+          fullName: r.full_name,
+          email: r.email,
+          status: r.status as ClassStudentsDto['items'][number]['status'],
+          activatedAt: r.activated_at?.toISOString() ?? null,
+          balanceMinutes: Number(r.balance_minutes),
+        })),
+      };
+    });
   }
 
   tutors(): Promise<{ id: string; fullName: string }[]> {

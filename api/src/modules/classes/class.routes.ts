@@ -5,6 +5,7 @@ import type { ClassController } from './class.controller.js';
 import {
   AdminClass,
   AdminClassPage,
+  ClassStudents,
   CatalogPage,
   ChangeImpact,
   CreateClassRequest,
@@ -51,6 +52,17 @@ registry.registerPath({
   request: { params: GetClassRequest.params },
   responses: {
     200: { description: 'Class', ...json(AdminClass) },
+    ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
+  },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/admin/classes/{id}/students',
+  tags: ['Admin'],
+  summary: 'Students on a class with their status and hours left',
+  request: { params: GetClassRequest.params },
+  responses: {
+    200: { description: 'Students', ...json(ClassStudents) },
     ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
   },
 });
@@ -115,6 +127,7 @@ export function classRoutes(r: RoleRouters, c: ClassController): void {
   r.admin.get('/classes', validate(ListClassesRequest), c.list);
   r.admin.post('/classes', validate(CreateClassRequest), c.create);
   r.admin.get('/classes/:id', validate(GetClassRequest), c.get);
+  r.admin.get('/classes/:id/students', validate(GetClassRequest), c.students);
   r.admin.patch('/classes/:id', validate(UpdateClassRequest), c.update);
   r.admin.post('/classes/:id/preview-change', validate(UpdateClassRequest), c.previewChange);
   r.admin.get('/tutors', c.tutors);
