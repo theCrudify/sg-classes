@@ -376,20 +376,23 @@
       "revenue": "Revenue",
       "tutorCost": "Tutor cost",
       "margin": "Margin",
-      "earnedMargin": "Earned",
-      "marginHelp": "Margin = paid invoices − approved tutor earnings, as the brief defines it. Earned margin counts only hours already used, so prepaid hours are not mistaken for profit.",
+      "earnedMargin": "Margin earned",
+      "marginHelp": "Margin earned = hours already taught × the student rate − tutor cost of every lesson taught (approved, or awaiting approval). Prepaid money is not margin until the hours are taught.",
       "lowHoursTitle": "Low on hours",
       "noneLow": "Nobody is low on hours.",
       "eyebrow": "Dashboard",
       "greeting": "Good to see you, {name}",
       "subtitle": "Hours, invoices, reviews and margin across every class.",
       "newClass": "New class",
-      "revenueHint": "From Rp{revenue} paid",
       "openInvoices": "Open invoices to collect",
       "claimsHint": "Students say they paid",
       "logbooksHint": "Submitted, waiting for you",
       "allClasses": "All classes",
-      "lowHoursHint": "Students below the top-up threshold"
+      "lowHoursHint": "Students below the top-up threshold",
+      "earnedLabel": "Margin earned",
+      "earnedHint": "Rp{paid} paid · Rp{prepaid} prepaid, not taught yet",
+      "prepaid": "Prepaid",
+      "awaiting": "Rp{amount} awaiting approval"
     },
     "students": {
       "title": "Students",
@@ -544,7 +547,8 @@
       "cashExpected": "Cash expected (open invoices)",
       "perClass": "Per class, all time",
       "class": "Class",
-      "help": "Forecast uses lessons already scheduled next month: tutor cost at each lesson's rate, revenue at each active student's package rate."
+      "help": "Forecast uses lessons already scheduled next month: tutor cost at each lesson's rate, revenue at each active student's package rate.",
+      "trendHelp": "Cash basis: revenue is counted in the month it was paid, tutor cost in the month the lesson was taught (approved or awaiting approval). A prepaid month shows high, the months that use the hours show the cost."
     },
     "adjust": {
       "adjust": "Adjust hours",

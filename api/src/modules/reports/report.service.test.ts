@@ -15,6 +15,7 @@ const row: ProfitRow = {
   tutor_rate: 100000n,
   revenue: 3600000n,
   tutor_cost: 150000n,
+  tutor_cost_accrued: 0n,
   consumed_minutes: 180,
   consumed_value: 450000n,
   overhead: 0n,
@@ -31,5 +32,33 @@ describe('ReportService', () => {
     ).profitability();
     expect(result.items[0]).toMatchObject({ margin: 3450000, earnedMargin: 300000, consumedHours: 3 });
     expect(result.totals.margin).toBe(3450000);
+  });
+
+  it('counts lessons taught but not yet approved as tutor cost, so prepaid money is not margin', async () => {
+    // Paid Rp3.6M; 15 h used (Rp2.25M); Rp600k approved and one 90-minute lesson awaiting approval.
+    const taught = {
+      ...row,
+      tutor_cost: 600000n,
+      tutor_cost_accrued: 150000n,
+      consumed_minutes: 900,
+      consumed_value: 2250000n,
+    };
+    const reports = { profitability: async () => [taught] } as unknown as IReportRepository;
+    const settlement = { settleDue: async () => undefined } as unknown as SettlementService;
+    const result = await new ReportService(
+      new FakeUnitOfWork({ reports }),
+      fakeSettings(),
+      settlement,
+    ).profitability();
+    expect(result.items[0]).toMatchObject({
+      tutorCostAccrued: 150000,
+      margin: 2850000,
+      earnedMargin: 1500000,
+    });
+    expect(result.totals).toMatchObject({
+      tutorCost: 600000,
+      tutorCostAccrued: 150000,
+      earnedMargin: 1500000,
+    });
   });
 });

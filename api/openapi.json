@@ -2944,9 +2944,13 @@
             "type": "integer",
             "description": "Approved tutor earnings"
           },
+          "tutorCostAccrued": {
+            "type": "integer",
+            "description": "Lessons taught but not yet approved, at their snapshot tutor rate"
+          },
           "margin": {
             "type": "integer",
-            "description": "revenue − tutorCost, as the brief defines it"
+            "description": "revenue − (tutorCost + tutorCostAccrued): what students paid minus what tutors earn"
           },
           "consumedHours": {
             "type": "number"
@@ -2957,7 +2961,7 @@
           },
           "earnedMargin": {
             "type": "integer",
-            "description": "consumedValue − tutorCost"
+            "description": "consumedValue − (tutorCost + tutorCostAccrued)"
           },
           "overhead": {
             "type": "integer",
@@ -2977,6 +2981,7 @@
           "tutorRate",
           "revenue",
           "tutorCost",
+          "tutorCostAccrued",
           "margin",
           "consumedHours",
           "consumedValue",
@@ -3003,6 +3008,9 @@
               "tutorCost": {
                 "type": "integer"
               },
+              "tutorCostAccrued": {
+                "type": "integer"
+              },
               "margin": {
                 "type": "integer"
               },
@@ -3019,6 +3027,7 @@
             "required": [
               "revenue",
               "tutorCost",
+              "tutorCostAccrued",
               "margin",
               "earnedMargin",
               "overhead",

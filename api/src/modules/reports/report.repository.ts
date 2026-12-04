@@ -11,6 +11,7 @@ export interface ProfitRow {
   tutor_rate: bigint;
   revenue: bigint;
   tutor_cost: bigint;
+  tutor_cost_accrued: bigint;
   consumed_minutes: number;
   consumed_value: bigint;
   overhead: bigint;
@@ -97,6 +98,14 @@ export class ReportRepository implements IReportRepository {
         group by e.class_id
       ), cost as (
         select class_id, sum(amount) as tutor_cost from app.tutor_earnings group by class_id
+      ), accrued as (
+        -- Taught but not yet approved: the tutor will be paid for it, so margin counts it now.
+        select l.class_id,
+               round(sum(extract(epoch from l.ends_at - l.starts_at) / 60 * l.tutor_rate_snapshot / 60.0)) as amount
+        from app.lessons l
+        where l.is_active and l.ends_at <= now()
+          and not exists (select 1 from app.tutor_earnings te where te.lesson_id = l.id)
+        group by l.class_id
       ), consumed as (
         select e.class_id, sum(-h.delta_minutes) as minutes,
                sum(round(-h.delta_minutes * h.rate_snapshot / 60.0)) as value
@@ -110,6 +119,7 @@ export class ReportRepository implements IReportRepository {
       select c.id as class_id, c.name as class_name, c.status, c.capacity,
              coalesce(seats.taken, 0)::int as seats_taken, r.student_rate, r.tutor_rate,
              (coalesce(paid.revenue, 0) - coalesce(refunded.refunds, 0))::bigint as revenue, coalesce(cost.tutor_cost, 0)::bigint as tutor_cost,
+             coalesce(accrued.amount, 0)::bigint as tutor_cost_accrued,
              coalesce(consumed.minutes, 0)::int as consumed_minutes, coalesce(consumed.value, 0)::bigint as consumed_value,
              coalesce(overhead.amount, 0)::bigint as overhead
       from app.classes c
@@ -117,6 +127,7 @@ export class ReportRepository implements IReportRepository {
       left join paid on paid.class_id = c.id
       left join refunded on refunded.class_id = c.id
       left join cost on cost.class_id = c.id
+      left join accrued on accrued.class_id = c.id
       left join consumed on consumed.class_id = c.id
       left join seats on seats.class_id = c.id
       left join overhead on overhead.class_id = c.id
@@ -164,7 +175,7 @@ export class ReportRepository implements IReportRepository {
     return row?.total ?? 0n;
   }
 
-  /** Per class per WIB month: revenue (paid − credit notes), tutor cost, overhead. One query. */
+  /** Per class per WIB month: revenue (paid − credit notes), tutor cost of lessons taught, overhead. One query. */
   trends(from: Date, to: Date): Promise<TrendRow[]> {
     return this.db.$queryRaw<TrendRow[]>`
       with
@@ -196,8 +207,12 @@ export class ReportRepository implements IReportRepository {
         select e.class_id, date_trunc('month', f.created_at at time zone 'Asia/Jakarta')::date as month, sum(f.amount) as amount
         from app.refunds f join app.enrollments e on e.id = f.enrollment_id group by 1, 2
       ), cost as (
-        select te.class_id, l.month, sum(te.amount) as amount
-        from app.tutor_earnings te join app.lessons l on l.id = te.lesson_id group by 1, 2
+        -- Approved earnings, plus taught lessons still awaiting approval at their snapshot rate.
+        select l.class_id, l.month,
+               sum(coalesce(te.amount, round(extract(epoch from l.ends_at - l.starts_at) / 60 * l.tutor_rate_snapshot / 60.0))) as amount
+        from app.lessons l left join app.tutor_earnings te on te.lesson_id = l.id
+        where te.lesson_id is not null or (l.is_active and l.ends_at <= now())
+        group by 1, 2
       )
       select m.month, c.id as class_id, c.name as class_name,
              (coalesce(p.amount, 0) - coalesce(r.amount, 0))::bigint as revenue,

@@ -12,10 +12,17 @@ export const ClassProfit = z
     tutorRate: z.number().int(),
     revenue: z.number().int().describe('Paid invoices minus credit notes'),
     tutorCost: z.number().int().describe('Approved tutor earnings'),
-    margin: z.number().int().describe('revenue − tutorCost, as the brief defines it'),
+    tutorCostAccrued: z
+      .number()
+      .int()
+      .describe('Lessons taught but not yet approved, at their snapshot tutor rate'),
+    margin: z
+      .number()
+      .int()
+      .describe('revenue − (tutorCost + tutorCostAccrued): what students paid minus what tutors earn'),
     consumedHours: z.number(),
     consumedValue: z.number().int().describe('Hours debited × package rate'),
-    earnedMargin: z.number().int().describe('consumedValue − tutorCost'),
+    earnedMargin: z.number().int().describe('consumedValue − (tutorCost + tutorCostAccrued)'),
     overhead: z.number().int().describe('Direct costs plus shared costs allocated by hours taught'),
     marginAfterOverhead: z.number().int(),
   })
@@ -28,6 +35,7 @@ export const Profitability = z
     totals: z.object({
       revenue: z.number().int(),
       tutorCost: z.number().int(),
+      tutorCostAccrued: z.number().int(),
       margin: z.number().int(),
       earnedMargin: z.number().int(),
       overhead: z.number().int(),

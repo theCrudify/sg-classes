@@ -81,18 +81,26 @@ export class ReportService {
     };
   }
 
-  /** I3: margin as the brief defines it, beside the earned margin. */
+  /** I3: margin (paid − what tutors earn, taught lessons included), beside the earned margin. */
   async profitability(): Promise<ProfitabilityDto> {
     await this.settlement.settleDue();
     const items = (await this.uow.read(({ reports }) => reports.profitability())).map(toClassProfitDto);
     const sum = (
-      k: 'revenue' | 'tutorCost' | 'margin' | 'earnedMargin' | 'overhead' | 'marginAfterOverhead',
+      k:
+        | 'revenue'
+        | 'tutorCost'
+        | 'tutorCostAccrued'
+        | 'margin'
+        | 'earnedMargin'
+        | 'overhead'
+        | 'marginAfterOverhead',
     ) => items.reduce((s, i) => s + i[k], 0);
     return {
       items,
       totals: {
         revenue: sum('revenue'),
         tutorCost: sum('tutorCost'),
+        tutorCostAccrued: sum('tutorCostAccrued'),
         margin: sum('margin'),
         earnedMargin: sum('earnedMargin'),
         overhead: sum('overhead'),

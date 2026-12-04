@@ -18,8 +18,12 @@ export default async function AdminDashboard() {
   const locale = await getLocale();
   const [d, me] = await Promise.all([(await reportService()).dashboard(), getMe()]);
   const totals = d.classes.reduce(
-    (s, c) => ({ revenue: s.revenue + c.revenue, margin: s.margin + c.margin }),
-    { revenue: 0, margin: 0 },
+    (s, c) => ({
+      revenue: s.revenue + c.revenue,
+      earned: s.earned + c.earnedMargin,
+      prepaid: s.prepaid + Math.max(0, c.revenue - c.consumedValue),
+    }),
+    { revenue: 0, earned: 0, prepaid: 0 },
   );
   return (
     <>
@@ -37,9 +41,12 @@ export default async function AdminDashboard() {
       <StatStrip className="mb-6">
         <Stat
           emphasis
-          label={t('margin')}
-          value={<Money amount={totals.margin} />}
-          hint={t('revenueHint', { revenue: new Intl.NumberFormat('id-ID').format(totals.revenue) })}
+          label={t('earnedLabel')}
+          value={<Money amount={totals.earned} />}
+          hint={t('earnedHint', {
+            paid: new Intl.NumberFormat('id-ID').format(totals.revenue),
+            prepaid: new Intl.NumberFormat('id-ID').format(totals.prepaid),
+          })}
         />
         <Stat
           label={t('unpaid', { count: d.unpaidInvoices.count })}
@@ -60,8 +67,8 @@ export default async function AdminDashboard() {
           hint={t('logbooksHint')}
         />
       </StatStrip>
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <section className="lg:col-span-2">
+      <div className="flex flex-col gap-6">
+        <section>
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 className="text-[15px] font-semibold tracking-tight text-navy">{t('classes')}</h2>
             <Link
@@ -76,37 +83,42 @@ export default async function AdminDashboard() {
             pageSize={5}
             columns={[
               { label: t('class') },
-              { label: t('seats') },
               { label: t('revenue'), numeric: true },
-              { label: t('margin'), numeric: true },
+              { label: t('tutorCost'), numeric: true },
               { label: t('earnedMargin'), numeric: true },
+              { label: t('prepaid'), numeric: true },
             ]}
             rows={d.classes.map((c) => ({
               id: c.classId,
-              values: [c.className, c.seatsTaken, c.revenue, c.margin, c.earnedMargin],
+              values: [
+                c.className,
+                c.revenue,
+                c.tutorCost + c.tutorCostAccrued,
+                c.earnedMargin,
+                c.revenue - c.consumedValue,
+              ],
               cells: [
-                <Link key="n" href={`/admin/classes/${c.classId}`} className="font-medium hover:underline">
+                <Link
+                  key="n"
+                  href={`/admin/classes/${c.classId}`}
+                  className="font-medium whitespace-nowrap hover:underline"
+                >
                   {c.className}
                 </Link>,
-                <div key="s" className="flex items-center gap-2.5">
-                  <div className="h-1.5 w-14 overflow-hidden rounded-full bg-canvas ring-1 ring-inset ring-cloud">
-                    <div
-                      className="h-full rounded-full bg-navy"
-                      style={{
-                        width: `${Math.min(100, (c.seatsTaken / Math.max(c.capacity, 1)) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                  <span className="num text-xs text-muted">
-                    {c.seatsTaken}/{c.capacity}
-                  </span>
-                </div>,
                 <Money key="r" amount={c.revenue} />,
-                <span key="m" className={cn('font-semibold', c.margin < 0 && 'text-danger-strong')}>
-                  <Money amount={c.margin} />
+                <span key="t" className="flex flex-col items-end">
+                  <Money amount={c.tutorCost + c.tutorCostAccrued} />
+                  {c.tutorCostAccrued > 0 && (
+                    <span className="text-[11px] text-muted">
+                      {t('awaiting', { amount: new Intl.NumberFormat('id-ID').format(c.tutorCostAccrued) })}
+                    </span>
+                  )}
                 </span>,
-                <span key="e" className={cn(c.earnedMargin < 0 ? 'text-danger-strong' : 'text-muted')}>
+                <span key="e" className={cn('font-semibold', c.earnedMargin < 0 && 'text-danger-strong')}>
                   <Money amount={c.earnedMargin} />
+                </span>,
+                <span key="p" className="text-muted">
+                  <Money amount={Math.max(0, c.revenue - c.consumedValue)} />
                 </span>,
               ],
             }))}
