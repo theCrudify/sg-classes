@@ -158,8 +158,8 @@ const routes = async (req, res) => {
     );
     await pool.query(
       `insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at)
-       values (gen_random_uuid(), $1, $1::text, $2, 'email', now(), now())`,
-      [id, JSON.stringify({ sub: id, email: b.email, email_verified: true })],
+       values (gen_random_uuid(), $1, $3, $2, 'email', now(), now())`,
+      [id, JSON.stringify({ sub: id, email: b.email, email_verified: true }), id],
     );
     return send(res, 200, userJson(await byId(id)));
   }
