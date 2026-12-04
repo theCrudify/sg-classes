@@ -191,7 +191,8 @@
       "todoPayHint": "{amount} · paling lambat {date}. Jam dan jadwal muncul setelah admin mengonfirmasi pembayaran.",
       "todoTopUp": "Isi ulang jam kelas {className}",
       "todoTopUpHint": "{amount} · sisa {hours} jam. Bayar agar kursi Anda tetap aman.",
-      "summaryHoursHint": "Dari {count} kelas"
+      "summaryHoursHint": "Dari {count} kelas",
+      "dueBy": "paling lambat"
     },
     "catalog": {
       "title": "Cari kelas",
@@ -461,7 +462,11 @@
       "check": "Periksa",
       "view": "Lihat",
       "revenueHint": "Semua pembayaran yang sudah dikonfirmasi",
-      "prepaidHint": "Bagian pembayaran untuk jam yang belum diajarkan"
+      "prepaidHint": "Bagian pembayaran untuk jam yang belum diajarkan",
+      "openInvoices": "Tagihan terbuka yang perlu ditagih",
+      "claims": "Siswa lapor sudah bayar",
+      "logbooks": "Logbook perlu dicek",
+      "margin": "Margin"
     },
     "students": {
       "title": "Siswa",
@@ -708,7 +713,12 @@
       "todoSubmitHint": "Semua catatan sudah lengkap. Ajukan agar admin bisa menyetujui honor Anda.",
       "submit": "Ajukan",
       "pendingHint": "Honor pertemuan bulan ini yang belum disetujui",
-      "approvedHint": "Sudah pasti. Rinciannya di halaman Honor"
+      "approvedHint": "Sudah pasti. Rinciannya di halaman Honor",
+      "toWrite": "Catatan belum diisi",
+      "toWriteHint": "Pertemuan selesai tanpa catatan",
+      "needsEntries": "Logbook yang perlu diisi",
+      "allWritten": "Semua pertemuan yang selesai sudah ada catatannya.",
+      "missing": "{count} catatan belum diisi"
     },
     "schedule": {
       "title": "Jadwal",
@@ -854,7 +864,14 @@
       "paidStatus": "Sudah ditransfer",
       "processingStatus": "Sedang diproses",
       "ref": "Ref.",
-      "slip": "Slip"
+      "slip": "Slip",
+      "approved": "Disetujui bulan ini",
+      "pending": "Sudah diajar, belum disetujui",
+      "allTime": "Total disetujui",
+      "lesson": "Pertemuan",
+      "minutes": "Menit",
+      "rate": "Honor / jam",
+      "payoutLine": "{gross} − pajak {withheld} ="
     },
     "spec": {
       "package": "Paket",

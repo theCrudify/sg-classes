@@ -191,7 +191,8 @@
       "todoPayHint": "{amount} · due {date}. Your hours and schedule appear once the admin confirms the payment.",
       "todoTopUp": "Top up your hours for {className}",
       "todoTopUpHint": "{amount} · {hours} hours left. Pay to keep your seat.",
-      "summaryHoursHint": "{count, plural, one {Across 1 class} other {Across # classes}}"
+      "summaryHoursHint": "{count, plural, one {Across 1 class} other {Across # classes}}",
+      "dueBy": "due by"
     },
     "catalog": {
       "title": "Find a class",
@@ -461,7 +462,11 @@
       "check": "Review",
       "view": "View",
       "revenueHint": "All confirmed payments",
-      "prepaidHint": "Part of the payments for hours still to be taught"
+      "prepaidHint": "Part of the payments for hours still to be taught",
+      "openInvoices": "Open invoices to collect",
+      "claims": "Students say they paid",
+      "logbooks": "Logbooks to check",
+      "margin": "Margin"
     },
     "students": {
       "title": "Students",
@@ -708,7 +713,12 @@
       "todoSubmitHint": "Every entry is written. Submit it so the admin can approve your pay.",
       "submit": "Submit",
       "pendingHint": "Pay for lessons taught this month, not approved yet",
-      "approvedHint": "Final. See Earnings for the details"
+      "approvedHint": "Final. See Earnings for the details",
+      "toWrite": "Entries to write",
+      "toWriteHint": "Ended lessons without a note",
+      "needsEntries": "Logbooks needing entries",
+      "allWritten": "Every ended lesson has its entry.",
+      "missing": "{count, plural, one {1 entry missing} other {# entries missing}}"
     },
     "schedule": {
       "title": "Schedule",
@@ -854,7 +864,14 @@
       "paidStatus": "Transferred",
       "processingStatus": "Being processed",
       "ref": "Ref.",
-      "slip": "Payslip"
+      "slip": "Payslip",
+      "approved": "Approved this month",
+      "pending": "Taught, not approved yet",
+      "allTime": "Approved all time",
+      "lesson": "Lesson",
+      "minutes": "Minutes",
+      "rate": "Rate / h",
+      "payoutLine": "{gross} − {withheld} tax ="
     },
     "spec": {
       "package": "Package",
