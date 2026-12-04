@@ -1,3 +1,4 @@
+import { taughtPending } from '@/features/earnings/pending';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Badge, type Tone } from '@/components/ui/Badge';
@@ -38,6 +39,7 @@ export default async function TutorEarningsPage({
     <>
       <PageHeader
         title={t('title')}
+        description={t('subtitle')}
         filters={
           <nav className="flex items-center gap-3 text-sm">
             <Link href={`?month=${shiftMonth(month, -1)}`} className="underline">
@@ -52,7 +54,7 @@ export default async function TutorEarningsPage({
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Stat label={t('approved')} value={<Money amount={s.monthApproved} />} />
-        <Stat label={t('pending')} value={<Money amount={s.monthPending} />} />
+        <Stat label={t('pending')} value={<Money amount={taughtPending(s.lines)} />} />
         <Stat label={t('allTime')} value={<Money amount={s.allTimeApproved} />} />
       </div>
       {s.lines.length === 0 ? (

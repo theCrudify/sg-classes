@@ -40,6 +40,7 @@ export default async function AdminInvoicesPage({
     <>
       <PageHeader
         title={t('title')}
+        description={t('subtitle')}
         filters={
           <nav
             aria-label={t('filter')}

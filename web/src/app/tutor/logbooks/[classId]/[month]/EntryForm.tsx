@@ -44,6 +44,7 @@ export function EntryForm({
         <Input
           id={`topic-${lessonId}`}
           name="topic"
+          placeholder={t('topicPlaceholder')}
           defaultValue={entry?.topic ?? ''}
           readOnly={readOnly}
           required
@@ -55,6 +56,7 @@ export function EntryForm({
             <Textarea
               id={`${f}-${lessonId}`}
               name={f}
+              placeholder={t(`${f}Placeholder`)}
               defaultValue={entry?.[f] ?? ''}
               readOnly={readOnly}
               required

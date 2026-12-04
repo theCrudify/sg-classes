@@ -56,6 +56,7 @@ export default async function StudentClassPage({ params }: { params: Promise<{ i
               total: detail.packageHours,
             })}
           />
+          <p className="mt-2 text-xs leading-relaxed text-muted">{t('howHours')}</p>
           <p className="mt-3 text-sm text-muted">{t('tutor', { name: detail.tutorName })}</p>
           {detail.status === 'exhausted' && (
             <div className="mt-3">

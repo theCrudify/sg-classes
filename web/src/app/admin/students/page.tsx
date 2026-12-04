@@ -23,7 +23,7 @@ export default async function AdminStudentsPage({
   ]);
   return (
     <>
-      <PageHeader title={t('title')} />
+      <PageHeader title={t('title')} description={t('subtitle')} />
       {page.items.length === 0 ? (
         <EmptyState title={t('empty')} />
       ) : (
