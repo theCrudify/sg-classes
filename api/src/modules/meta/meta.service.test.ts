@@ -51,4 +51,17 @@ describe('MetaService', () => {
       flags: { is_open: false, is_paid: true },
     });
   });
+
+  it('reports the lesson length rules from settings beside the feature switches', async () => {
+    const settings = {
+      flag: async () => true,
+      int: async (k: string) =>
+        ({ lesson_min_minutes: 30, lesson_max_minutes: 240, lesson_step_minutes: 15 })[k] ?? 0,
+    };
+    const features = await new MetaService(new FakeMeta(), settings as never).features();
+    expect(features).toMatchObject({
+      packages: true,
+      lessonRules: { minMinutes: 30, maxMinutes: 240, stepMinutes: 15 },
+    });
+  });
 });

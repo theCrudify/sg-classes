@@ -4028,6 +4028,26 @@
           },
           "costsForecast": {
             "type": "boolean"
+          },
+          "lessonRules": {
+            "type": "object",
+            "properties": {
+              "minMinutes": {
+                "type": "integer"
+              },
+              "maxMinutes": {
+                "type": "integer"
+              },
+              "stepMinutes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "minMinutes",
+              "maxMinutes",
+              "stepMinutes"
+            ],
+            "description": "Allowed lesson length from app_settings"
           }
         },
         "required": [
@@ -4035,7 +4055,8 @@
           "refunds",
           "notifications",
           "payouts",
-          "costsForecast"
+          "costsForecast",
+          "lessonRules"
         ],
         "description": "Which extensions are switched on (A7.1 quality gate)"
       },

@@ -692,7 +692,28 @@
       "rescheduleMessage": "{when}. Siswa diberi tahu jadwal barunya. Waktu dalam WIB.",
       "save": "Simpan",
       "rescheduled": "Pertemuan diperbarui.",
-      "tutor": "Tutor (pengganti untuk pertemuan ini saja)"
+      "tutor": "Tutor (pengganti untuk pertemuan ini saja)",
+      "subtitle": "Pilih kelas, pilih tanggal di kalendernya, lalu tambah pertemuan. Waktu dalam WIB.",
+      "pickClass": "Kelas",
+      "calendarHint": "Klik tanggal untuk menjadwalkan {className}. Pertemuan abu-abu milik kelas Anda yang lain.",
+      "today": "Hari ini",
+      "more": "+{count} lagi",
+      "legendThis": "Kelas ini",
+      "legendOther": "Kelas Anda yang lain",
+      "legendCancelled": "Dibatalkan",
+      "monthCount": "{count} pertemuan bulan ini",
+      "addFor": "Tambah pertemuan · {date}",
+      "dayLessons": "Pertemuan pada {date}",
+      "noneThatDay": "Tidak ada pertemuan pada hari ini.",
+      "otherClass": "kelas lain",
+      "date": "Tanggal",
+      "startTime": "Jam mulai",
+      "duration": "Durasi",
+      "durationOption": "{minutes} menit",
+      "nextDay": "selesai keesokan hari",
+      "pastNote": "Tanggal ini sudah lewat: pertemuan dicatat sebagai pertemuan yang terlewat ditambahkan. Bisa selama logbook bulan itu masih draf.",
+      "hoursLong": "{hours} jam",
+      "decimal": ","
     },
     "class": {
       "logbook": "Logbook bulan ini",
@@ -703,7 +724,8 @@
       "roster": "Siswa",
       "noStudents": "Belum ada siswa.",
       "lessons": "Pertemuan Anda",
-      "noLessons": "Belum ada pertemuan."
+      "noLessons": "Belum ada pertemuan.",
+      "openSchedule": "Atur jadwal kelas ini"
     },
     "logbooks": {
       "title": "Logbook",
