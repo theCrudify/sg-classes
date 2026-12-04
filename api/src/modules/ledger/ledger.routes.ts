@@ -53,7 +53,7 @@ registry.registerPath({
   request: { params: AdjustmentRequest.params, body: json(AdjustmentRequest.body) },
   responses: {
     201: { description: 'Latest ledger rows', ...json(LedgerPage) },
-    ...errorResponses('FORBIDDEN', 'NOT_FOUND'),
+    ...errorResponses('FORBIDDEN', 'NOT_FOUND', 'ADJUSTMENT_TOO_LARGE'),
   },
 });
 

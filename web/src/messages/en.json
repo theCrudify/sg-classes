@@ -109,7 +109,8 @@
     "MONTH_NOT_ENDED": "You can submit once the month has ended. You can still add lessons.",
     "PACKAGE_NOT_OFFERED": "This class does not offer that package.",
     "REFUND_EXCEEDS_BALANCE": "You cannot refund more hours than the student has left.",
-    "PAYOUT_MONTH_OPEN": "Every logbook of this month must be approved first."
+    "PAYOUT_MONTH_OPEN": "Every logbook of this month must be approved first.",
+    "ADJUSTMENT_TOO_LARGE": "An adjustment is at most {hours} hours, the longest lesson. Use a refund or an invoice for more."
   },
   "designSystem": {
     "title": "Design system",
@@ -490,7 +491,8 @@
       "markPaidTitle": "Mark this refund as paid out?",
       "markPaidMessage": "{number} for {amount} is recorded as transferred to the student.",
       "paidDone": "Refund marked as paid out.",
-      "asCredit": "Keep as account credit for the student's next invoice instead of paying out"
+      "asCredit": "Keep as account credit for the student's next invoice instead of paying out",
+      "hoursRange": "Up to {max} h, in quarter hours."
     },
     "payouts": {
       "title": "Payouts",
@@ -549,10 +551,10 @@
       "title": "Adjust hours of {className}",
       "message": "A ledger row the student sees, with your reason. Use minus to remove hours.",
       "hours": "Hours (+ or −)",
-      "hint": "Quarter hours, e.g. 1 or -0.5",
       "reason": "Reason",
       "confirm": "Post adjustment",
-      "done": "Hours adjusted."
+      "done": "Hours adjusted.",
+      "range": "From {min} h to +{max} h, in quarter hours. One lesson at most; use a refund or an invoice for more."
     },
     "users": {
       "title": "Accounts",

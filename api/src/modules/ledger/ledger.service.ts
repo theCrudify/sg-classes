@@ -1,5 +1,5 @@
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
-import { NotFoundError } from '../../core/errors/AppError.js';
+import { AppError, NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
 import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
 import type { Clock } from '../../lib/clock.js';
@@ -8,6 +8,7 @@ import type { IAuditRepository } from '../audit/audit.repository.js';
 import type { IEnrollmentRepository } from '../enrollments/enrollment.repository.js';
 import type { IBalanceRestorer } from '../lessons/lesson.service.js';
 import type { ILedgerRepository } from './ledger.repository.js';
+import type { SettingsService } from '../settings/settings.service.js';
 import type { SettlementService } from './settlement.service.js';
 import type { LedgerEntryDto, ListStudentsDto, StudentDetailDto, StudentSummaryDto } from './ledger.dto.js';
 import { toLedgerEntryDto, toStudentSummaryDto } from './ledger.mapper.js';
@@ -24,6 +25,7 @@ export class LedgerService implements IBalanceRestorer {
     private readonly uow: IUnitOfWork<LedgerRepos>,
     private readonly settlement: SettlementService,
     private readonly clock: Clock,
+    private readonly settings: Pick<SettingsService, 'int'>,
   ) {}
 
   async students(q: ListStudentsDto['query']): Promise<Page<StudentSummaryDto>> {
@@ -68,13 +70,23 @@ export class LedgerService implements IBalanceRestorer {
     });
   }
 
-  /** D10: a signed hour adjustment with a reason; a ledger row like any other, audit-logged. */
+  /**
+   * D10: a signed hour adjustment with a reason; a ledger row like any other, audit-logged.
+   * It corrects one lesson at most, so it is capped at the longest allowed lesson; larger
+   * changes go through a refund or a new invoice.
+   */
   async adjust(
     admin: AuthUser,
     enrollmentId: string,
     minutes: number,
     reason: string,
   ): Promise<LedgerEntryDto[]> {
+    const max = await this.settings.int('lesson_max_minutes');
+    if (Math.abs(minutes) > max) {
+      throw new AppError('ADJUSTMENT_TOO_LARGE', `An adjustment is at most ${max / 60} hours, one lesson.`, {
+        maxMinutes: max,
+      });
+    }
     await this.uow.run(async ({ ledger, enrollments, audit }) => {
       const enrollment = await enrollments.lock(enrollmentId);
       if (!enrollment) throw new NotFoundError('Enrollment not found.');

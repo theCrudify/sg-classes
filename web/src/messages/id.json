@@ -109,7 +109,8 @@
     "MONTH_NOT_ENDED": "Logbook bisa diajukan setelah bulan berakhir. Pertemuan masih bisa ditambahkan.",
     "PACKAGE_NOT_OFFERED": "Kelas ini tidak menyediakan paket tersebut.",
     "REFUND_EXCEEDS_BALANCE": "Jam yang direfund tidak boleh melebihi sisa jam siswa.",
-    "PAYOUT_MONTH_OPEN": "Semua logbook bulan ini harus disetujui dulu."
+    "PAYOUT_MONTH_OPEN": "Semua logbook bulan ini harus disetujui dulu.",
+    "ADJUSTMENT_TOO_LARGE": "Penyesuaian maksimal {hours} jam, sepanjang satu pertemuan terpanjang. Lebih dari itu pakai refund atau tagihan."
   },
   "designSystem": {
     "title": "Sistem desain",
@@ -490,7 +491,8 @@
       "markPaidTitle": "Tandai refund ini sudah dibayarkan?",
       "markPaidMessage": "{number} senilai {amount} dicatat sudah ditransfer ke siswa.",
       "paidDone": "Refund ditandai sudah dibayarkan.",
-      "asCredit": "Simpan sebagai saldo kredit untuk tagihan siswa berikutnya, bukan ditransfer"
+      "asCredit": "Simpan sebagai saldo kredit untuk tagihan siswa berikutnya, bukan ditransfer",
+      "hoursRange": "Maksimal {max} jam, kelipatan seperempat jam."
     },
     "payouts": {
       "title": "Pembayaran honor",
@@ -549,10 +551,10 @@
       "title": "Sesuaikan jam {className}",
       "message": "Baris riwayat jam yang terlihat oleh siswa, beserta alasan Anda. Pakai minus untuk mengurangi jam.",
       "hours": "Jam (+ atau −)",
-      "hint": "Kelipatan seperempat jam, mis. 1 atau -0,5",
       "reason": "Alasan",
       "confirm": "Simpan penyesuaian",
-      "done": "Jam disesuaikan."
+      "done": "Jam disesuaikan.",
+      "range": "Dari {min} jam sampai +{max} jam, kelipatan seperempat jam. Maksimal satu pertemuan; lebih dari itu pakai refund atau tagihan."
     },
     "users": {
       "title": "Akun",

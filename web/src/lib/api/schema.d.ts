@@ -1935,6 +1935,15 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description ADJUSTMENT_TOO_LARGE */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -5663,7 +5672,7 @@ export interface components {
         ErrorResponse: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_LESSON_TIME" | "PACKAGE_NOT_OFFERED" | "DUPLICATE_ENROLLMENT" | "CAPACITY_FULL" | "CAPACITY_BELOW_ENROLLED" | "LESSON_OVERLAP" | "TUTOR_SCHEDULE_CONFLICT" | "LESSON_NOT_ENDED" | "LESSON_ALREADY_STARTED" | "LOGBOOK_LOCKED" | "LOGBOOK_INCOMPLETE" | "LOGBOOK_NOT_SUBMITTED" | "ALREADY_APPROVED" | "INVOICE_NOT_UNPAID" | "INVOICE_NOT_PAID" | "PAYMENT_ALREADY_CONSUMED" | "CLASS_NOT_ARCHIVABLE" | "MONTH_NOT_ENDED" | "REFUND_EXCEEDS_BALANCE" | "PAYOUT_MONTH_OPEN" | "INTERNAL";
+                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_LESSON_TIME" | "PACKAGE_NOT_OFFERED" | "DUPLICATE_ENROLLMENT" | "CAPACITY_FULL" | "CAPACITY_BELOW_ENROLLED" | "LESSON_OVERLAP" | "TUTOR_SCHEDULE_CONFLICT" | "LESSON_NOT_ENDED" | "LESSON_ALREADY_STARTED" | "LOGBOOK_LOCKED" | "LOGBOOK_INCOMPLETE" | "LOGBOOK_NOT_SUBMITTED" | "ALREADY_APPROVED" | "INVOICE_NOT_UNPAID" | "INVOICE_NOT_PAID" | "PAYMENT_ALREADY_CONSUMED" | "CLASS_NOT_ARCHIVABLE" | "MONTH_NOT_ENDED" | "REFUND_EXCEEDS_BALANCE" | "PAYOUT_MONTH_OPEN" | "ADJUSTMENT_TOO_LARGE" | "INTERNAL";
                 message: string;
                 details: {
                     [key: string]: unknown;

@@ -11,6 +11,7 @@ import { formatHours } from '@/lib/format/money';
 import { codeLabeler, getFeatures } from '@/features/meta/meta.service';
 import { RefundButton } from './RefundButton';
 import { AdjustButton } from './AdjustButton';
+import { settingsService } from '@/features/settings/settings.service';
 
 export default async function AdminStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,7 +22,11 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
-  const [features, label] = await Promise.all([getFeatures(), codeLabeler(locale)]);
+  const [features, label, maxAdjustMinutes] = await Promise.all([
+    getFeatures(),
+    codeLabeler(locale),
+    settingsService().then((x) => x.int('lesson_max_minutes')),
+  ]);
   return (
     <>
       <PageHeader eyebrow={s.email} title={s.fullName} />
@@ -38,7 +43,12 @@ export default async function AdminStudentPage({ params }: { params: Promise<{ i
               </p>
             </div>
             <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-cloud bg-canvas/45 px-5 py-2.5">
-              <AdjustButton enrollmentId={e.enrollmentId} className={e.className} />
+              <AdjustButton
+                enrollmentId={e.enrollmentId}
+                className={e.className}
+                maxHours={maxAdjustMinutes / 60}
+                hoursLeft={e.balanceMinutes / 60}
+              />
               {features.refunds && e.balanceMinutes > 0 && (
                 <RefundButton
                   enrollmentId={e.enrollmentId}
