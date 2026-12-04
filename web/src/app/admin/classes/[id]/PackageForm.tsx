@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Field, Input } from '@/components/ui/Field';
 import { FormError, SubmitButton } from '@/components/ui/FormBits';
 import type { ActionResult } from '@/lib/api/errors';
+import { useToast } from '@/components/ui/Toast';
 
 export function PackageForm({
   action,
@@ -12,7 +13,12 @@ export function PackageForm({
   action: (prev: ActionResult | null, form: FormData) => Promise<ActionResult>;
 }) {
   const t = useTranslations('admin.packages');
-  const [state, formAction] = useActionState(action, null);
+  const toast = useToast();
+  const [state, formAction] = useActionState(async (prev: ActionResult | null, form: FormData) => {
+    const r = await action(prev, form);
+    if (r.ok) toast(t('added'));
+    return r;
+  }, null);
   return (
     <form action={formAction} className="flex flex-wrap items-end gap-2">
       <Field id="pkg-hours" label={t('hours')}>

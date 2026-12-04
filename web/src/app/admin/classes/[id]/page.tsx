@@ -1,65 +1,140 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
+import { Badge } from '@/components/ui/Badge';
+import { buttonClass } from '@/components/ui/Button';
 import { Callout, Card, CardTitle } from '@/components/ui/Card';
-import { TutorPay } from '@/features/reports/components/TutorPay';
-import { formatRupiah } from '@/lib/format/money';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { DataTable } from '@/components/ui/DataTable';
+import { timeRangeWIB } from '@/components/ui/DateChip';
+import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
+import { HoursBar } from '@/components/ui/HoursBar';
+import { Money } from '@/components/ui/Money';
+import { PageHeader, Stat, StatStrip } from '@/components/ui/States';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { RescheduleLesson } from '@/app/tutor/schedule/RescheduleLesson';
+import { archiveClassAction } from '@/features/classes/classes.actions';
+import { classService } from '@/features/classes/classes.service';
 import { ProfitTable } from '@/features/classes/components/ProfitTable';
 import { profitableFrom } from '@/features/classes/economics';
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { Money } from '@/components/ui/Money';
-import { EmptyState, PageHeader, Stat, StatStrip } from '@/components/ui/States';
-import { StatusBadge } from '@/components/ui/StatusBadge';
-import { archiveClassAction } from '@/features/classes/classes.actions';
-import { ClassForm } from '@/features/classes/components/ClassForm';
-import { classService } from '@/features/classes/classes.service';
-import { ApiError } from '@/lib/api/ApiClient';
-import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
-import { DataTable } from '@/components/ui/DataTable';
-import { lessonService } from '@/features/lessons/lessons.service';
-import { reportService } from '@/features/reports/reports.service';
-import { formatRange, isFuture, isoToWibLocal, monthStartIso } from '@/lib/format/time';
-import { getLocale } from 'next-intl/server';
-import { LessonActions } from './LessonActions';
-import { RescheduleLesson } from '@/app/tutor/schedule/RescheduleLesson';
+import { wibDay } from '@/features/lessons/calendar';
+import { MonthCalendar } from '@/features/lessons/components/MonthCalendar';
 import { adminChangeLessonAction } from '@/features/lessons/lessons.actions';
-import { PackageForm } from './PackageForm';
+import { lessonService } from '@/features/lessons/lessons.service';
 import { codeLabeler, getFeatures } from '@/features/meta/meta.service';
-import { upsertPackageAction } from '@/features/classes/classes.actions';
-import { Badge } from '@/components/ui/Badge';
+import { TutorPay } from '@/features/reports/components/TutorPay';
+import { reportService } from '@/features/reports/reports.service';
+import { ApiError } from '@/lib/api/ApiClient';
+import { formatHours, formatRupiah } from '@/lib/format/money';
+import {
+  currentMonthKey,
+  formatDate,
+  formatMonth,
+  formatRange,
+  isFuture,
+  isoToWibLocal,
+  nowIso,
+  shiftMonth,
+} from '@/lib/format/time';
+import { LessonActions } from './LessonActions';
 
-export default async function AdminClassPage({ params }: { params: Promise<{ id: string }> }) {
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Everything about one class: its terms, its tutor, who is on it, its schedule and its money. */
+export default async function AdminClassPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ month?: string; day?: string }>;
+}) {
   const { id } = await params;
+  const sp = await searchParams;
   const t = await getTranslations('admin.classes');
-  const classes = await classService();
-  const locale = await getLocale();
-  const tl = await getTranslations('admin.lessons');
-  const label = await codeLabeler(locale);
-  const [lessons, report] = await Promise.all([
-    (await lessonService()).adminLessons({ classId: id, from: monthStartIso(-2) }),
-    (await reportService()).profitability(),
-  ]);
-  const pnl = report.items.find((r) => r.classId === id);
-  const features = await getFeatures();
-  const [packages, attendance] = features.packages
-    ? await Promise.all([classes.packages(id), classes.attendance(id)])
-    : [{ items: [] }, { items: [] }];
   const tp = await getTranslations('admin.packages');
-  const [cls, tutors] = await Promise.all([
+  const ts = await getTranslations('tutor.schedule');
+  const tc = await getTranslations('common');
+  const locale = await getLocale();
+  const classes = await classService();
+  const today = wibDay(nowIso());
+  const month =
+    sp.month && MONTH.test(sp.month)
+      ? sp.month
+      : sp.day && DAY.test(sp.day)
+        ? sp.day.slice(0, 7)
+        : currentMonthKey();
+  const day =
+    sp.day && DAY.test(sp.day) && sp.day.startsWith(month)
+      ? sp.day
+      : today.startsWith(month)
+        ? today
+        : `${month}-01`;
+
+  const [cls, tutors, students, lessons, upcoming, report, features, label] = await Promise.all([
     classes.get(id).catch((e) => {
       if (e instanceof ApiError && e.status === 404) notFound();
       throw e;
     }),
     classes.tutors(),
+    classes.students(id),
+    lessonService().then((s) =>
+      s.adminLessons({
+        classId: id,
+        from: `${month}-01T00:00:00+07:00`,
+        to: `${shiftMonth(month, 1)}-01T00:00:00+07:00`,
+      }),
+    ),
+    lessonService().then((s) => s.adminLessons({ classId: id, from: nowIso() })),
+    reportService().then((s) => s.profitability()),
+    getFeatures(),
+    getLocale().then(codeLabeler),
   ]);
+  const [packages, attendance] = features.packages
+    ? await Promise.all([classes.packages(id), classes.attendance(id)])
+    : [{ items: [] }, { items: [] }];
+  const pnl = report.items.find((r) => r.classId === id);
   const archived = cls.status === 'archived';
+  const href = (q: { month?: string; day?: string }) => {
+    const p = new URLSearchParams({ month: q.month ?? month });
+    if (q.day) p.set('day', q.day);
+    return `/admin/classes/${id}?${p}#schedule`;
+  };
+  const scheduled = lessons.items.filter((l) => l.status === 'scheduled');
+  const dayLessons = lessons.items
+    .filter((l) => wibDay(l.startsAt) === day)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const next = upcoming.items
+    .filter((l) => l.status === 'scheduled' && isFuture(l.startsAt))
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+  const from = profitableFrom(cls.studentRate, cls.tutorRate);
+  const weekdays = Array.from({ length: 7 }, (_, i) =>
+    new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { weekday: 'short', timeZone: 'UTC' })
+      .format(new Date(Date.UTC(2026, 10, 2 + i)))
+      .replace('.', ''),
+  );
+  const initials = cls.tutorName
+    .split(' ')
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('');
+
   return (
     <>
       <PageHeader
-        eyebrow={cls.tutorName}
+        eyebrow={t('eyebrow')}
         title={cls.name}
+        description={cls.description || undefined}
         action={
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusBadge group="class_statuses" code={cls.status} />
+            {!archived && (
+              <Link href={`/admin/classes/${id}/edit`} className={buttonClass('primary')}>
+                <Pencil />
+                {t('edit')}
+              </Link>
+            )}
             <ConfirmDialog
               trigger={archived ? t('reopen') : t('archive')}
               title={archived ? t('reopenTitle') : t('archiveTitle')}
@@ -74,21 +149,235 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
           </div>
         }
       />
-      <StatStrip className="mb-4">
-        <Stat label={t('seats')} value={`${cls.seatsTaken} / ${cls.capacity}`} />
-        <Stat label={t('packagePrice')} value={<Money amount={cls.packagePrice} />} />
-        <Stat
-          label={t('profitableFrom')}
-          value={
-            profitableFrom(cls.studentRate, cls.tutorRate) <= cls.capacity
-              ? t('studentsCount', { count: profitableFrom(cls.studentRate, cls.tutorRate) })
-              : t('neverProfitable')
-          }
-        />
-        <Stat label={t('tutor')} value={<span className="text-base font-medium">{cls.tutorName}</span>} />
-      </StatStrip>
+
+      {/* Terms and tutor */}
+      <div className="mb-5 grid gap-5 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardTitle>{t('specTitle')}</CardTitle>
+          <dl className="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
+            {[
+              [
+                t('packagePrice'),
+                <>
+                  <Money amount={cls.packagePrice} />{' '}
+                  <span className="text-muted">· {t('packageHoursValue', { hours: cls.packageHours })}</span>
+                </>,
+              ],
+              [
+                t('seats'),
+                <span key="s" className="num">
+                  {cls.seatsTaken} / {cls.capacity}
+                </span>,
+              ],
+              [t('studentRate'), <Money key="sr" amount={cls.studentRate} />],
+              [t('tutorRate'), <Money key="tr" amount={cls.tutorRate} />],
+              [
+                t('profitableFrom'),
+                from <= cls.capacity ? t('studentsCount', { count: from }) : t('neverProfitable'),
+              ],
+              [
+                t('lessonRulesLabel'),
+                t('lessonRulesValue', {
+                  min: features.lessonRules.minMinutes,
+                  max: features.lessonRules.maxMinutes,
+                  step: features.lessonRules.stepMinutes,
+                }),
+              ],
+            ].map(([k, v], i) => (
+              <div key={i} className="flex flex-col gap-0.5 border-b border-cloud pb-3">
+                <dt className="text-xs font-medium text-muted">{k}</dt>
+                <dd className="font-semibold text-navy">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+        <Card>
+          <CardTitle>{t('tutor')}</CardTitle>
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 place-items-center rounded-full bg-navy text-sm font-semibold text-gold">
+              {initials}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-navy">{cls.tutorName}</p>
+              <p className="truncate text-xs text-muted">
+                {t('tutorRateLine', { rate: formatRupiah(cls.tutorRate) })}
+              </p>
+            </div>
+          </div>
+          <dl className="mt-4 flex flex-col gap-3 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted">{t('lessonsInMonth', { month: formatMonth(month, locale) })}</dt>
+              <dd className="num font-semibold">{scheduled.length}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted">{t('nextLesson')}</dt>
+              <dd className="text-right font-semibold">{next ? <DateTimeWIB iso={next.startsAt} /> : '—'}</dd>
+            </div>
+          </dl>
+        </Card>
+      </div>
+
+      {/* Students */}
+      <section className="mb-6">
+        <h2 className="mb-3 text-[15px] font-semibold tracking-tight text-navy">
+          {t('studentsTitle', { count: students.items.length, capacity: cls.capacity })}
+        </h2>
+        {students.items.length === 0 ? (
+          <Callout>{t('noStudents')}</Callout>
+        ) : (
+          <DataTable
+            caption={t('studentsTitle', { count: students.items.length, capacity: cls.capacity })}
+            columns={[
+              { label: t('student') },
+              { label: t('status') },
+              { label: t('hoursLeft') },
+              { label: t('activeSince') },
+            ]}
+            rows={students.items.map((s) => ({
+              id: s.enrollmentId,
+              values: [
+                `${s.fullName} ${s.email}`,
+                label('enrollment_statuses', s.status),
+                s.balanceMinutes,
+                s.activatedAt,
+              ],
+              cells: [
+                <span key="n">
+                  <Link href={`/admin/students/${s.studentId}`} className="font-medium hover:underline">
+                    {s.fullName}
+                  </Link>
+                  <span className="block text-xs text-muted">{s.email}</span>
+                </span>,
+                <StatusBadge key="s" group="enrollment_statuses" code={s.status} />,
+                <div key="h" className="min-w-40">
+                  <HoursBar
+                    minutes={s.balanceMinutes}
+                    ofMinutes={cls.packageHours * 60}
+                    low={s.status === 'exhausted'}
+                    label={tc('hoursLeft', {
+                      hours: formatHours(s.balanceMinutes, locale),
+                      total: cls.packageHours,
+                    })}
+                  />
+                </div>,
+                s.activatedAt ? (
+                  <DateTimeWIB key="a" iso={s.activatedAt} dateOnly />
+                ) : (
+                  <span key="a" className="text-muted">
+                    {t('notPaidYet')}
+                  </span>
+                ),
+              ],
+            }))}
+          />
+        )}
+      </section>
+
+      {/* Schedule */}
+      <section id="schedule" className="mb-6 scroll-mt-20">
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <Card>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-[15px] font-semibold tracking-tight text-navy">
+                  {t('scheduleTitle', { month: formatMonth(month, locale) })}
+                </h2>
+                <p className="text-xs text-muted">{t('scheduleHint')}</p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href={href({ month: shiftMonth(month, -1) })}
+                  scroll={false}
+                  className={buttonClass('ghost', 'sm')}
+                  aria-label={formatMonth(shiftMonth(month, -1), locale)}
+                >
+                  <ChevronLeft />
+                </Link>
+                <Link
+                  href={href({ month: today.slice(0, 7), day: today })}
+                  scroll={false}
+                  className={buttonClass('ghost', 'sm')}
+                >
+                  {ts('today')}
+                </Link>
+                <Link
+                  href={href({ month: shiftMonth(month, 1) })}
+                  scroll={false}
+                  className={buttonClass('ghost', 'sm')}
+                  aria-label={formatMonth(shiftMonth(month, 1), locale)}
+                >
+                  <ChevronRight />
+                </Link>
+              </div>
+            </div>
+            <MonthCalendar
+              month={month}
+              selected={day}
+              today={today}
+              locale={locale}
+              weekdays={weekdays}
+              moreLabel={(n) => ts('more', { count: n })}
+              hrefFor={(d) => href({ day: d })}
+              lessons={lessons.items.map((l) => ({
+                id: l.id,
+                startsAt: l.startsAt,
+                endsAt: l.endsAt,
+                mine: true,
+                cancelled: l.status !== 'scheduled',
+              }))}
+            />
+          </Card>
+          <Card>
+            <CardTitle>{ts('dayLessons', { date: formatDate(`${day}T12:00:00+07:00`, locale) })}</CardTitle>
+            {dayLessons.length === 0 ? (
+              <p className="text-sm text-muted">{ts('noneThatDay')}</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-cloud">
+                {dayLessons.map((l) => (
+                  <li key={l.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="num text-sm font-semibold text-navy">
+                          {timeRangeWIB(l.startsAt, l.endsAt)}
+                        </p>
+                        <p className="text-xs text-muted">{l.tutorName}</p>
+                        {l.statusReason && <p className="text-xs text-muted">{l.statusReason}</p>}
+                      </div>
+                      <StatusBadge group="lesson_statuses" code={l.status} />
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {l.status === 'scheduled' && isFuture(l.startsAt) && (
+                        <RescheduleLesson
+                          id={l.id}
+                          when={formatRange(l.startsAt, l.endsAt, locale)}
+                          startsAt={isoToWibLocal(l.startsAt)}
+                          endsAt={isoToWibLocal(l.endsAt)}
+                          action={adminChangeLessonAction}
+                          tutors={tutors}
+                          tutorId={l.tutorId}
+                        />
+                      )}
+                      {l.status === 'scheduled' && (isFuture(l.startsAt) || !isFuture(l.endsAt)) && (
+                        <LessonActions
+                          id={l.id}
+                          when={formatRange(l.startsAt, l.endsAt, locale)}
+                          ended={!isFuture(l.endsAt)}
+                          students={cls.seatsTaken}
+                        />
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      </section>
+
+      {/* Money */}
+      <h2 className="mb-3 text-[15px] font-semibold tracking-tight text-navy">{t('moneyTitle')}</h2>
       {pnl && (pnl.revenue !== 0 || pnl.tutorCost + pnl.tutorCostAccrued !== 0) ? (
-        <StatStrip className="mb-6">
+        <StatStrip className="mb-5">
           <Stat
             label={t('revenue')}
             value={<Money amount={pnl.revenue} />}
@@ -108,7 +397,7 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
           />
         </StatStrip>
       ) : (
-        <div className="mb-6">
+        <div className="mb-5">
           <Callout>{t('noMoneyYet')}</Callout>
         </div>
       )}
@@ -122,60 +411,12 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
           enrolled={cls.seatsTaken}
         />
       </Card>
-      <section className="mb-6">
-        <h2 className="mb-3 text-[15px] font-semibold tracking-tight text-navy">{tl('title')}</h2>
-        {lessons.items.length === 0 ? (
-          <EmptyState title={tl('empty')} />
-        ) : (
-          <DataTable
-            caption={tl('title')}
-            columns={[
-              { label: tl('when') },
-              { label: tl('tutor') },
-              { label: tl('status') },
-              { label: tl('actions'), sortable: false },
-            ]}
-            rows={lessons.items.map((l) => ({
-              id: l.id,
-              values: [l.startsAt, l.tutorName, label('lesson_statuses', l.status), null],
-              cells: [
-                <DateTimeWIB key="w" iso={l.startsAt} endIso={l.endsAt} />,
-                l.tutorName,
-                <span key="s">
-                  <StatusBadge group="lesson_statuses" code={l.status} />
-                  {l.statusReason && <span className="mt-1 block text-xs text-muted">{l.statusReason}</span>}
-                </span>,
-                <span key="a" className="flex flex-wrap gap-1.5">
-                  {l.status === 'scheduled' && isFuture(l.startsAt) && (
-                    <RescheduleLesson
-                      id={l.id}
-                      when={formatRange(l.startsAt, l.endsAt, locale)}
-                      startsAt={isoToWibLocal(l.startsAt)}
-                      endsAt={isoToWibLocal(l.endsAt)}
-                      action={adminChangeLessonAction}
-                      tutors={tutors}
-                      tutorId={l.tutorId}
-                    />
-                  )}
-                  {l.status === 'scheduled' && (isFuture(l.startsAt) || !isFuture(l.endsAt)) && (
-                    <LessonActions
-                      id={l.id}
-                      when={formatRange(l.startsAt, l.endsAt, locale)}
-                      ended={!isFuture(l.endsAt)}
-                      students={cls.seatsTaken}
-                    />
-                  )}
-                </span>,
-              ],
-            }))}
-          />
-        )}
-      </section>
+
       {features.packages && (
-        <div className="mb-6 grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           <Card>
             <CardTitle>{tp('title')}</CardTitle>
-            <ul className="mb-4 flex flex-wrap gap-2">
+            <ul className="flex flex-wrap gap-2">
               {packages.items.map((p) => (
                 <li key={p.id}>
                   <Badge tone={p.isActive ? 'success' : 'muted'}>
@@ -184,7 +425,6 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
                 </li>
               ))}
             </ul>
-            {!archived && <PackageForm action={upsertPackageAction.bind(null, id)} />}
           </Card>
           <Card>
             <CardTitle>{tp('attendance')}</CardTitle>
@@ -211,12 +451,6 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
             )}
           </Card>
         </div>
-      )}
-      {!archived && (
-        <Card>
-          <CardTitle>{t('edit')}</CardTitle>
-          <ClassForm tutors={tutors} initial={cls} defaultPackageHours={cls.packageHours} />
-        </Card>
       )}
     </>
   );

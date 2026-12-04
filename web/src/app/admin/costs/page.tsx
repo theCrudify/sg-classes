@@ -1,16 +1,16 @@
+import Link from 'next/link';
+import { Plus } from 'lucide-react';
+import { buttonClass } from '@/components/ui/Button';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Card } from '@/components/ui/Card';
 import { Money } from '@/components/ui/Money';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable } from '@/components/ui/DataTable';
-import { classService } from '@/features/classes/classes.service';
 import { costService } from '@/features/costs/costs.service';
 import { getCodes, getFeatures } from '@/features/meta/meta.service';
 import { formatRupiah } from '@/lib/format/money';
-import { currentMonthKey, formatMonth } from '@/lib/format/time';
-import { CostForm } from './CostForm';
+import { formatMonth } from '@/lib/format/time';
 import { DeleteCost } from './DeleteCost';
 
 /** I3 overhead: shared costs are allocated to classes by hours taught that month. */
@@ -18,26 +18,23 @@ export default async function AdminCostsPage() {
   if (!(await getFeatures()).costsForecast) notFound();
   const t = await getTranslations('admin.costs');
   const locale = await getLocale();
-  const [costs, classes, codes] = await Promise.all([
-    (await costService()).list(),
-    (await classService()).list(),
-    getCodes(),
-  ]);
+  const [costs, codes] = await Promise.all([(await costService()).list(), getCodes()]);
   const categories = (codes.cost_categories ?? []).map((c) => ({
     code: c.code,
     label: locale === 'id' ? c.labelId : c.labelEn,
   }));
   return (
     <>
-      <PageHeader title={t('title')} />
-      <Card className="mb-6">
-        <CostForm
-          month={currentMonthKey()}
-          classes={classes.items.map((c) => ({ id: c.id, name: c.name }))}
-          categories={categories}
-        />
-        <p className="mt-3 text-xs text-muted">{t('help')}</p>
-      </Card>
+      <PageHeader
+        title={t('title')}
+        description={t('help')}
+        action={
+          <Link href="/admin/costs/new" className={buttonClass('primary')}>
+            <Plus />
+            {t('add')}
+          </Link>
+        }
+      />
       {costs.items.length === 0 ? (
         <EmptyState title={t('empty')} />
       ) : (

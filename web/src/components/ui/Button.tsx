@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 import { cn } from './cn';
 
 export type ButtonVariant = 'primary' | 'accent' | 'ghost' | 'destructive';
@@ -25,6 +25,6 @@ export function Button({
   className,
   type = 'button',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: 'sm' | 'md' }) {
+}: ComponentPropsWithRef<'button'> & { variant?: ButtonVariant; size?: 'sm' | 'md' }) {
   return <button type={type} className={cn(buttonClass(variant, size), className)} {...props} />;
 }

@@ -1,12 +1,14 @@
+import Link from 'next/link';
+import { UserPlus } from 'lucide-react';
+import { buttonClass } from '@/components/ui/Button';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable } from '@/components/ui/DataTable';
 import { codeLabeler } from '@/features/meta/meta.service';
 import { userService } from '@/features/users/users.service';
-import { CreateUserForm, ToggleActive } from './UserForms';
+import { ToggleActive } from './UserForms';
 
 /** D10: no self sign-up; admins create and deactivate tutor and student accounts. */
 export default async function AdminUsersPage() {
@@ -17,11 +19,16 @@ export default async function AdminUsersPage() {
   ]);
   return (
     <>
-      <PageHeader title={t('title')} />
-      <Card className="mb-6">
-        <CreateUserForm />
-        <p className="mt-3 text-xs text-muted">{t('help')}</p>
-      </Card>
+      <PageHeader
+        title={t('title')}
+        description={t('help')}
+        action={
+          <Link href="/admin/users/new" className={buttonClass('primary')}>
+            <UserPlus />
+            {t('create')}
+          </Link>
+        }
+      />
       <DataTable
         caption={t('title')}
         columns={[

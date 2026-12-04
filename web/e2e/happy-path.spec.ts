@@ -40,7 +40,7 @@ test('enroll, pay, teach, log, approve, earn and read', async ({ page }) => {
 
   await login(page, USERS.ayu);
   // Pick the class and the day on its calendar, then a start time and a length.
-  await page.goto(`/tutor/schedule?class=${MATH_CLASS}&day=${wibLocal(-1, 10, '14:00').slice(0, 10)}`);
+  await page.goto(`/tutor/schedule/new?class=${MATH_CLASS}&day=${wibLocal(-1, 10, '14:00').slice(0, 10)}`);
   await page.getByLabel('Start time').fill('14:00');
   await page.getByLabel('Length').selectOption('90');
   await page.getByRole('button', { name: 'Add lesson' }).click();

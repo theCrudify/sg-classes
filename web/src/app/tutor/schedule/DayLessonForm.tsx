@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { Field, Input, Select } from '@/components/ui/Field';
 import { Callout } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -29,13 +30,19 @@ export function DayLessonForm({
   const t = useTranslations('tutor.schedule');
   const tv = useTranslations('validation');
   const toast = useToast();
+  const router = useRouter();
   const options = durationOptions(rules);
   const [date, setDate] = useState(day);
   const [time, setTime] = useState('14:00');
   const [minutes, setMinutes] = useState(options.includes(90) ? 90 : (options[0] ?? rules.minMinutes));
   const [state, action, pending] = useActionState(async (prev: ActionResult | null, form: FormData) => {
     const r = await scheduleLessonAction(prev, form);
-    if (r.ok) toast(t('scheduled'));
+    // After the confirmation, go back to the calendar on the day of the new lesson.
+    const at = String(form.get('startsAt') ?? '').slice(0, 10);
+    if (r.ok)
+      toast(t('scheduled'), 'success', {
+        onClose: () => router.push(`/tutor/schedule?class=${classId}&day=${at}`),
+      });
     return r;
   }, null);
   const times = date && time ? lessonTimes(date, time, minutes) : null;
