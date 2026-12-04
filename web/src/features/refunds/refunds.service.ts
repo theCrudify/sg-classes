@@ -1,16 +1,15 @@
 import { ApiClient } from '@/lib/api/ApiClient';
 import { getApi } from '@/lib/api/session';
 import type { components } from '@/lib/api/schema';
+import type { QueryOf } from '@/lib/api/list';
 
 export type Refund = components['schemas']['Refund'];
 
 export class RefundService {
   constructor(private readonly api: ApiClient) {}
 
-  adminList(cursor?: string) {
-    return ApiClient.unwrap(
-      this.api.http.GET('/admin/refunds', { params: { query: { limit: 50, cursor } } }),
-    );
+  adminList(query: QueryOf<'/admin/refunds'>) {
+    return ApiClient.unwrap(this.api.http.GET('/admin/refunds', { params: { query } }));
   }
   studentList() {
     return ApiClient.unwrap(this.api.http.GET('/student/refunds', { params: { query: { limit: 50 } } }));

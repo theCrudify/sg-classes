@@ -1,53 +1,80 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { BookOpen, CalendarDays, ChevronRight } from 'lucide-react';
-import { Card, CardTitle } from '@/components/ui/Card';
+import { BookOpen } from 'lucide-react';
+import { buttonClass } from '@/components/ui/Button';
+import { DataTable } from '@/components/ui/DataTable';
+import { cn } from '@/components/ui/cn';
 import { EmptyState, PageHeader } from '@/components/ui/States';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { lessonService } from '@/features/lessons/lessons.service';
-import { currentMonthKey, formatMonth, shiftMonth } from '@/lib/format/time';
+import { logbookService } from '@/features/logbooks/logbooks.service';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
+import { currentMonthKey, formatMonth } from '@/lib/format/time';
 
-export default async function TutorLogbooksPage() {
+const URGENT = new Set(['fix', 'write', 'submit']);
+
+export default async function TutorLogbooksPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = listParams<SortOf<'/tutor/logbooks'>>(await searchParams);
   const t = await getTranslations('tutor.logbooks');
   const locale = await getLocale();
-  const classes = await (await lessonService()).tutorClasses();
+  // The API sorts by what to do first (fix, write, submit), then the newest month.
+  const [classes, page] = await Promise.all([
+    lessonService().then((s) => s.tutorClasses()),
+    logbookService().then((s) => s.tutorList(params)),
+  ]);
   const month = currentMonthKey();
-  const months = [month, shiftMonth(month, -1), shiftMonth(month, -2)];
+
   return (
     <>
       <PageHeader title={t('title')} description={t('subtitle')} />
       {classes.items.length === 0 ? (
         <EmptyState icon={<BookOpen />} title={t('empty')} />
+      ) : page.total === 0 && !params.q ? (
+        <EmptyState icon={<BookOpen />} title={t('noLessons')} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {classes.items.map((c) => (
-            <Card key={c.id}>
-              <CardTitle icon={<BookOpen />}>
-                <Link href={`/tutor/classes/${c.id}`} className="hover:underline">
-                  {c.name}
-                </Link>
-              </CardTitle>
-              <ul className="flex flex-col gap-2">
-                {months.map((m, i) => (
-                  <li key={m}>
-                    <Link
-                      href={`/tutor/logbooks/${c.id}/${m}`}
-                      className="group flex items-center gap-3 rounded-lg border border-cloud px-3 py-2.5 text-sm transition-colors hover:border-navy/30 hover:bg-canvas"
-                    >
-                      <CalendarDays className="size-4 text-navy/60" />
-                      <span className="font-medium">{formatMonth(m, locale)}</span>
-                      {i === 0 && (
-                        <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-navy">
-                          {t('current')}
-                        </span>
-                      )}
-                      <ChevronRight className="ml-auto size-4 text-navy/40 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ))}
-        </div>
+        <DataTable
+          caption={t('title')}
+          server={serverList(page, params)}
+          columns={[
+            { label: t('class'), sortKey: 'class' },
+            { label: t('month'), sortKey: 'month' },
+            { label: t('entries'), numeric: true, sortKey: 'entries' },
+            { label: t('status'), sortKey: 'status' },
+            { label: t('next'), sortKey: 'todo' },
+            { label: t('actionCol') },
+          ]}
+          rows={page.items.map((lb) => {
+            const urgent = URGENT.has(lb.next);
+            return {
+              id: `${lb.classId}-${lb.month}`,
+              cells: [
+                <Link key="c" href={`/tutor/classes/${lb.classId}`} className="font-medium hover:underline">
+                  {lb.className}
+                </Link>,
+                <span key="m" className="whitespace-nowrap">
+                  {formatMonth(lb.month, locale)}
+                  {lb.month === month && (
+                    <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold">
+                      {t('current')}
+                    </span>
+                  )}
+                </span>,
+                t('progress', { done: lb.written, total: lb.lessons }),
+                <StatusBadge key="s" group="logbook_statuses" code={lb.status} />,
+                <span key="h" className="text-xs text-muted">
+                  {t(`hint.${lb.next}`)}
+                </span>,
+                <Link
+                  key="a"
+                  href={`/tutor/logbooks/${lb.classId}/${lb.month}`}
+                  className={cn(buttonClass(urgent ? 'accent' : 'ghost', 'sm'), 'whitespace-nowrap')}
+                >
+                  {t(`action.${lb.next}`, { count: lb.next === 'write' ? lb.missingEnded : 0 })}
+                </Link>,
+              ],
+            };
+          })}
+        />
       )}
     </>
   );

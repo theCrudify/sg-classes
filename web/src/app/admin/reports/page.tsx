@@ -10,9 +10,11 @@ import { reportService } from '@/features/reports/reports.service';
 import { formatMonth } from '@/lib/format/time';
 import { TrendChart } from './TrendChart';
 import { TutorPay } from '@/features/reports/components/TutorPay';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 
 /** I3: margin before and after overhead, next month's forecast and the trend. */
-export default async function AdminReportsPage() {
+export default async function AdminReportsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = listParams<SortOf<'/admin/reports/profitability'>>(await searchParams);
   if (!(await getFeatures()).costsForecast) notFound();
   const t = await getTranslations('admin.reports');
   const locale = await getLocale();
@@ -20,7 +22,7 @@ export default async function AdminReportsPage() {
   const [forecast, trends, profit] = await Promise.all([
     costs.forecast(),
     costs.trends(),
-    (await reportService()).profitability(),
+    (await reportService()).profitability(params),
   ]);
   const labels = {
     revenue: t('revenue'),
@@ -53,26 +55,18 @@ export default async function AdminReportsPage() {
         <h2 className="mb-3 text-[15px] font-semibold tracking-tight text-navy">{t('perClass')}</h2>
         <DataTable
           caption={t('perClass')}
+          server={serverList(profit, params)}
           columns={[
-            { label: t('class') },
-            { label: t('revenue'), numeric: true },
-            { label: t('tutorCost'), numeric: true },
-            { label: t('margin'), numeric: true },
-            { label: t('earnedMargin'), numeric: true },
-            { label: t('overhead'), numeric: true },
-            { label: t('afterOverhead'), numeric: true },
+            { label: t('class'), sortKey: 'className' },
+            { label: t('revenue'), numeric: true, sortKey: 'revenue' },
+            { label: t('tutorCost'), numeric: true, sortKey: 'tutorCost' },
+            { label: t('margin'), numeric: true, sortKey: 'margin' },
+            { label: t('earnedMargin'), numeric: true, sortKey: 'earnedMargin' },
+            { label: t('overhead'), numeric: true, sortKey: 'overhead' },
+            { label: t('afterOverhead'), numeric: true, sortKey: 'marginAfterOverhead' },
           ]}
           rows={profit.items.map((c) => ({
             id: c.classId,
-            values: [
-              c.className,
-              c.revenue,
-              c.tutorCost,
-              c.margin,
-              c.earnedMargin,
-              c.overhead,
-              c.marginAfterOverhead,
-            ],
             cells: [
               <span key="n" className="font-medium">
                 {c.className}

@@ -1,6 +1,7 @@
 import { ApiClient } from '@/lib/api/ApiClient';
 import { getApi } from '@/lib/api/session';
 import type { components } from '@/lib/api/schema';
+import type { QueryOf } from '@/lib/api/list';
 
 export type AdminClass = components['schemas']['AdminClass'];
 export type CatalogClass = components['schemas']['CatalogClass'];
@@ -17,13 +18,13 @@ export class ClassService {
       this.api.http.GET('/student/catalog', { params: { query: { limit: 50, cursor } } }),
     );
   }
-  list(cursor?: string) {
-    return ApiClient.unwrap(
-      this.api.http.GET('/admin/classes', { params: { query: { limit: 50, cursor } } }),
-    );
+  list(query: QueryOf<'/admin/classes'>) {
+    return ApiClient.unwrap(this.api.http.GET('/admin/classes', { params: { query } }));
   }
-  students(id: string) {
-    return ApiClient.unwrap(this.api.http.GET('/admin/classes/{id}/students', { params: { path: { id } } }));
+  students(id: string, query: QueryOf<'/admin/classes/{id}/students'>) {
+    return ApiClient.unwrap(
+      this.api.http.GET('/admin/classes/{id}/students', { params: { path: { id }, query } }),
+    );
   }
   get(id: string) {
     return ApiClient.unwrap(this.api.http.GET('/admin/classes/{id}', { params: { path: { id } } }));
