@@ -9,6 +9,8 @@ export type CalendarLesson = {
   endsAt: string;
   mine: boolean;
   cancelled: boolean;
+  /** The class colour when several classes share the calendar. */
+  color?: string;
 };
 
 /**
@@ -77,10 +79,14 @@ export function MonthCalendar({
                 {list.slice(0, 3).map((l) => (
                   <span
                     key={l.id}
+                    style={l.mine && l.color && !l.cancelled ? { backgroundColor: l.color } : undefined}
                     className={cn(
                       'num truncate rounded px-1.5 py-0.5 text-[11px] font-medium',
-                      l.mine ? 'bg-navy text-white' : 'bg-cloud/70 text-muted',
-                      l.cancelled && 'bg-transparent text-muted line-through',
+                      l.cancelled
+                        ? 'text-muted line-through'
+                        : l.mine
+                          ? 'bg-navy text-white'
+                          : 'bg-cloud/70 text-muted',
                     )}
                   >
                     {formatClock(l.startsAt, locale)}–{formatClock(l.endsAt, locale)}

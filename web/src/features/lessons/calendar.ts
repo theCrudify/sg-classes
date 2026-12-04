@@ -52,3 +52,6 @@ export function durationOptions(rules: {
   for (let m = first; m <= rules.maxMinutes; m += rules.stepMinutes) out.push(m);
   return out;
 }
+
+/** A steady colour per class (by its position in the tutor's list); tokens live in globals.css. */
+export const classColor = (index: number) => `var(--color-class-${(index % 8) + 1})`;
