@@ -1,11 +1,13 @@
 import { taughtPending } from '@/features/earnings/pending';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Badge, type Tone } from '@/components/ui/Badge';
+import { buttonClass } from '@/components/ui/Button';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { Money } from '@/components/ui/Money';
 import { formatRupiah } from '@/lib/format/money';
-import { EmptyState, PageHeader, Stat } from '@/components/ui/States';
+import { EmptyState, PageHeader, Stat, StatStrip } from '@/components/ui/States';
 import { DataTable } from '@/components/ui/DataTable';
 import { earningsService } from '@/features/earnings/earnings.service';
 import { currentMonthKey, formatMonth, shiftMonth } from '@/lib/format/time';
@@ -40,23 +42,33 @@ export default async function TutorEarningsPage({
       <PageHeader
         title={t('title')}
         description={t('subtitle')}
-        filters={
-          <nav className="flex items-center gap-3 text-sm">
-            <Link href={`?month=${shiftMonth(month, -1)}`} className="underline">
-              ←
+        action={
+          <nav className="flex items-center gap-1.5">
+            <Link
+              href={`?month=${shiftMonth(month, -1)}`}
+              aria-label={formatMonth(shiftMonth(month, -1), locale)}
+              className={buttonClass('ghost', 'sm')}
+            >
+              <ChevronLeft />
             </Link>
-            <span className="font-medium">{formatMonth(month, locale)}</span>
-            <Link href={`?month=${shiftMonth(month, 1)}`} className="underline">
-              →
+            <span className="min-w-32 text-center text-sm font-semibold text-navy">
+              {formatMonth(month, locale)}
+            </span>
+            <Link
+              href={`?month=${shiftMonth(month, 1)}`}
+              aria-label={formatMonth(shiftMonth(month, 1), locale)}
+              className={buttonClass('ghost', 'sm')}
+            >
+              <ChevronRight />
             </Link>
           </nav>
         }
       />
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Stat label={t('approved')} value={<Money amount={s.monthApproved} />} />
+      <StatStrip className="mb-6">
+        <Stat emphasis label={t('approved')} value={<Money amount={s.monthApproved} />} />
         <Stat label={t('pending')} value={<Money amount={taughtPending(s.lines)} />} />
         <Stat label={t('allTime')} value={<Money amount={s.allTimeApproved} />} />
-      </div>
+      </StatStrip>
       {s.lines.length === 0 ? (
         <EmptyState title={t('empty')} />
       ) : (
@@ -89,18 +101,28 @@ export default async function TutorEarningsPage({
       {payouts.length > 0 && (
         <Card className="mt-6">
           <CardTitle>{t('payouts')}</CardTitle>
-          <ul className="flex flex-col gap-2 text-sm">
+          <ul className="flex flex-col divide-y divide-cloud text-sm">
             {payouts.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
-                <span>{formatMonth(p.month, locale)}</span>
-                <span className="num">
-                  {t('payoutLine', { gross: formatRupiah(p.gross), withheld: formatRupiah(p.withholding) })}{' '}
-                  <strong>
+              <li
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+              >
+                <span className="font-medium text-navy">{formatMonth(p.month, locale)}</span>
+                <span className="num text-xs text-muted">
+                  {t('payoutLine', { gross: formatRupiah(p.gross), withheld: formatRupiah(p.withholding) })} ·{' '}
+                  <strong className="text-sm text-navy">
                     <Money amount={p.net} />
                   </strong>
                 </span>
-                <StatusBadge group="payout_statuses" code={p.status} />
-                <PdfLink href={`/files/payslips/${p.id}`} label={t('slip')} printLabel={tc('print')} />
+                <div className="flex items-center gap-2">
+                  <StatusBadge group="payout_statuses" code={p.status} />
+                  <PdfLink
+                    href={`/files/payslips/${p.id}`}
+                    fileName={`payslip-${p.month}.pdf`}
+                    label={t('slip')}
+                    printLabel={tc('print')}
+                  />
+                </div>
               </li>
             ))}
           </ul>

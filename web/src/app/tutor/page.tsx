@@ -2,22 +2,13 @@ import { taughtPending } from '@/features/earnings/pending';
 import { HowItWorks } from '@/components/ui/HowItWorks';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import {
-  ArrowRight,
-  BookOpen,
-  CalendarClock,
-  CalendarPlus,
-  Clock,
-  Hourglass,
-  PenLine,
-  Wallet,
-} from 'lucide-react';
+import { ArrowRight, CalendarPlus } from 'lucide-react';
 import { buttonClass } from '@/components/ui/Button';
 import { Card, CardTitle } from '@/components/ui/Card';
 import { DateChip } from '@/components/ui/DateChip';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { Money } from '@/components/ui/Money';
-import { PageHeader, Stat } from '@/components/ui/States';
+import { PageHeader, Stat, StatStrip } from '@/components/ui/States';
 import { earningsService } from '@/features/earnings/earnings.service';
 import { lessonService } from '@/features/lessons/lessons.service';
 import { logbookService } from '@/features/logbooks/logbooks.service';
@@ -63,45 +54,35 @@ export default async function TutorHome() {
         }
       />
       <HowItWorks title={t('howTitle')} steps={[t('how1'), t('how2'), t('how3'), t('how4')]} />
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatStrip className="mb-6">
         <Stat
           emphasis
-          icon={<Wallet />}
           label={t('approved', { month: formatMonth(month, locale) })}
           value={<Money amount={statement.monthApproved} />}
           href="/tutor/earnings"
         />
         <Stat
-          icon={<Hourglass />}
           label={t('pending')}
           value={<Money amount={taughtPending(statement.lines)} />}
           href="/tutor/earnings"
         />
         <Stat
-          icon={<CalendarClock />}
           label={t('upcomingLabel')}
           value={scheduled.length}
           href="/tutor/schedule"
           hint={t('upcomingHint')}
         />
-        <Stat
-          icon={<PenLine />}
-          label={t('toWrite')}
-          value={toWrite}
-          href="/tutor/logbooks"
-          hint={t('toWriteHint')}
-        />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-5">
+        <Stat label={t('toWrite')} value={toWrite} href="/tutor/logbooks" hint={t('toWriteHint')} />
+      </StatStrip>
+      <div className="grid gap-5 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardTitle
-            icon={<Clock />}
             action={
               <Link
                 href="/tutor/schedule"
-                className="inline-flex items-center gap-1 text-sm font-semibold hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-navy hover:underline"
               >
-                {t('schedule')} <ArrowRight className="size-4" />
+                {t('schedule')} <ArrowRight className="size-3.5" />
               </Link>
             }
           >
@@ -110,37 +91,35 @@ export default async function TutorHome() {
           {scheduled.length === 0 ? (
             <p className="text-sm text-muted">{t('noLessons')}</p>
           ) : (
-            <ul className="-mx-2 flex flex-col">
-              {scheduled.slice(0, 5).map((l) => {
-                return (
-                  <li key={l.id} className="flex items-center gap-4 rounded-lg px-2 py-2.5 hover:bg-canvas">
-                    <DateChip iso={l.startsAt} locale={locale} />
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">{l.className}</p>
-                      <p className="text-sm text-muted">
-                        <DateTimeWIB iso={l.startsAt} endIso={l.endsAt} />
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
+            <ul className="flex flex-col divide-y divide-cloud">
+              {scheduled.slice(0, 5).map((l) => (
+                <li key={l.id} className="flex items-center gap-3.5 py-2.5 first:pt-0 last:pb-0">
+                  <DateChip iso={l.startsAt} locale={locale} />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-navy">{l.className}</p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      <DateTimeWIB iso={l.startsAt} endIso={l.endsAt} />
+                    </p>
+                  </div>
+                </li>
+              ))}
             </ul>
           )}
         </Card>
         <Card className="lg:col-span-2">
-          <CardTitle icon={<BookOpen />}>{t('needsEntries')}</CardTitle>
+          <CardTitle>{t('needsEntries')}</CardTitle>
           {needing.length === 0 ? (
             <p className="text-sm text-muted">{t('allWritten')}</p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col divide-y divide-cloud">
               {needing.map((v) => (
                 <li
                   key={`${v.classId}-${v.month}`}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-cloud px-3 py-2.5"
+                  className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                 >
                   <div className="min-w-0 text-sm">
-                    <p className="truncate font-semibold">{v.className}</p>
-                    <p className="text-muted">
+                    <p className="truncate font-semibold text-navy">{v.className}</p>
+                    <p className="text-xs text-muted">
                       {formatMonth(v.month, locale)} · {t('missing', { count: v.missingCount })}
                     </p>
                   </div>

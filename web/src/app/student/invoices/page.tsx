@@ -38,23 +38,20 @@ export default async function StudentInvoicesPage() {
         <ul className="flex flex-col gap-4">
           {page.items.map((i) => (
             <li key={i.id}>
-              <Card className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex items-start gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-navy [&_svg]:size-5">
-                      <Receipt />
-                    </span>
-                    <div>
-                      <p className="num text-xs font-semibold tracking-wide text-muted">{i.number}</p>
-                      <h2 className="font-semibold">{i.className}</h2>
-                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm">
-                        <StatusBadge group="invoice_kinds" code={i.kind} /> · {t('line', { hours: i.hours })}{' '}
-                        <Money amount={i.rate} />
-                      </p>
+              <Card className="flex flex-col overflow-hidden p-0">
+                <div className="flex flex-wrap items-start justify-between gap-4 px-5 py-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="num text-xs font-semibold tracking-wide text-muted">{i.number}</span>
+                      <StatusBadge group="invoice_kinds" code={i.kind} />
                     </div>
+                    <h2 className="mt-1 text-base font-semibold tracking-tight text-navy">{i.className}</h2>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {t('line', { hours: i.hours })} · <Money amount={i.rate} />
+                    </p>
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <Money amount={i.amount} className="text-2xl font-bold" />
+                    <Money amount={i.amount} className="text-xl font-semibold tracking-tight text-navy" />
                     {i.creditApplied > 0 && (
                       <span className="num text-xs text-muted">
                         {t('creditApplied')} <Money amount={i.creditApplied} /> · {t('amountDue')}{' '}
@@ -65,8 +62,8 @@ export default async function StudentInvoicesPage() {
                   </div>
                 </div>
                 {i.status === 'unpaid' && (
-                  <>
-                    <p className="text-sm">
+                  <div className="flex flex-col gap-3 border-t border-cloud/75 px-5 py-4">
+                    <p className="text-xs font-medium text-muted">
                       {t('dueBy')} <DateTimeWIB iso={i.dueAt} />
                     </p>
                     <Callout icon={<Banknote />}>
@@ -79,35 +76,38 @@ export default async function StudentInvoicesPage() {
                       <p className="mt-1.5 text-xs text-muted">{t('demo')}</p>
                     </Callout>
                     {i.claimedAt ? (
-                      <p className="text-sm">
-                        {t('claimedOn')} <DateTimeWIB iso={i.claimedAt} /> · {i.claimRef}
+                      <p className="text-xs text-muted">
+                        {t('claimedOn')} <DateTimeWIB iso={i.claimedAt} /> ·{' '}
+                        <span className="font-medium text-navy">{i.claimRef}</span>
                       </p>
                     ) : (
                       <ClaimForm id={i.id} />
                     )}
-                  </>
+                  </div>
                 )}
-                <div className="flex flex-wrap items-center gap-2 border-t border-cloud pt-4">
-                  <PdfLink
-                    href={`/files/documents/invoice/${i.id}`}
-                    fileName={`invoice-${i.number}.pdf`}
-                    label={t('downloadInvoice')}
-                    printLabel={tc('print')}
-                  />
-                  {i.status === 'paid' && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cloud bg-canvas/45 px-5 py-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     <PdfLink
-                      href={`/files/documents/receipt/${i.id}`}
-                      fileName={`receipt-${i.number}.pdf`}
-                      label={t('downloadReceipt')}
+                      href={`/files/documents/invoice/${i.id}`}
+                      fileName={`invoice-${i.number}.pdf`}
+                      label={t('downloadInvoice')}
                       printLabel={tc('print')}
                     />
+                    {i.status === 'paid' && (
+                      <PdfLink
+                        href={`/files/documents/receipt/${i.id}`}
+                        fileName={`receipt-${i.number}.pdf`}
+                        label={t('downloadReceipt')}
+                        printLabel={tc('print')}
+                      />
+                    )}
+                  </div>
+                  {i.paidAt && (
+                    <p className="text-xs text-muted">
+                      {t('paidOn')} <DateTimeWIB iso={i.paidAt} />
+                    </p>
                   )}
                 </div>
-                {i.paidAt && (
-                  <p className="text-sm text-muted">
-                    {t('paidOn')} <DateTimeWIB iso={i.paidAt} />
-                  </p>
-                )}
               </Card>
             </li>
           ))}

@@ -102,7 +102,12 @@ export default async function AdminPayoutsPage({
               </span>,
               <StatusBadge key="s" group="payout_statuses" code={p.status} />,
               <span key="x" className="flex flex-wrap items-center gap-2">
-                <PdfLink href={`/files/payslips/${p.id}`} label={t('slip')} printLabel={tc('print')} />
+                <PdfLink
+                  href={`/files/payslips/${p.id}`}
+                  fileName={`payslip-${p.month}-${p.tutorName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`}
+                  label={t('slip')}
+                  printLabel={tc('print')}
+                />
                 {p.status === 'draft' && <MarkPaid id={p.id} name={p.tutorName} net={formatRupiah(p.net)} />}
               </span>,
             ],
