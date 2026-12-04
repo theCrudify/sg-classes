@@ -22,6 +22,9 @@ export const Features = z
     notifications: z.boolean(),
     payouts: z.boolean(),
     costsForecast: z.boolean(),
+    lessonRules: z
+      .object({ minMinutes: z.number().int(), maxMinutes: z.number().int(), stepMinutes: z.number().int() })
+      .describe('Allowed lesson length from app_settings'),
   })
   .meta({ id: 'Features', description: 'Which extensions are switched on (A7.1 quality gate)' });
 export type FeaturesDto = z.infer<typeof Features>;

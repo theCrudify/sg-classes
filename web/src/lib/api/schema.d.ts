@@ -6693,6 +6693,12 @@ export interface components {
             notifications: boolean;
             payouts: boolean;
             costsForecast: boolean;
+            /** @description Allowed lesson length from app_settings */
+            lessonRules: {
+                minMinutes: number;
+                maxMinutes: number;
+                stepMinutes: number;
+            };
         };
         Settings: {
             items: components["schemas"]["Setting"][];
