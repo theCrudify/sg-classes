@@ -116,3 +116,4 @@ Two Vercel projects (`api/`, `web/`) in Singapore plus a hosted Supabase project
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — data model, where rules are enforced, design system.
 - [DECISIONS.md](DECISIONS.md) — the open decisions, improvements, deviations and next steps.
+- [docs/PROSES-BISNIS.md](docs/PROSES-BISNIS.md) — the business process start to end, in Bahasa Indonesia (roles, money and hours, every rule, a worked example).
