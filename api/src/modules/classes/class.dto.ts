@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CLASS_STATUS } from '../../core/codes.generated.js';
+import { CLASS_STATUS, ENROLLMENT_STATUS } from '../../core/codes.generated.js';
 import { PageQuery, pageSchema } from '../../core/http/pagination.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
 import { Package } from '../packages/package.dto.js';
@@ -28,6 +28,20 @@ export const AdminClass = z
   .meta({ id: 'AdminClass' });
 export type AdminClassDto = z.infer<typeof AdminClass>;
 export const AdminClassPage = pageSchema(AdminClass, 'AdminClassPage');
+
+export const ClassStudent = z
+  .object({
+    enrollmentId: z.uuid(),
+    studentId: z.uuid(),
+    fullName: z.string(),
+    email: z.string(),
+    status: z.enum(ENROLLMENT_STATUS),
+    activatedAt: z.iso.datetime().nullable(),
+    balanceMinutes: z.number().int(),
+  })
+  .meta({ id: 'ClassStudent' });
+export const ClassStudents = z.object({ items: z.array(ClassStudent) }).meta({ id: 'ClassStudents' });
+export type ClassStudentsDto = z.infer<typeof ClassStudents>;
 
 /** D6: public fields only. No tutor rate, roster or schedule. */
 export const CatalogClass = z

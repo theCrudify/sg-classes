@@ -1,17 +1,19 @@
 'use server';
 
-import { redirect } from 'next/navigation';
 import { parseForm, runAction } from '@/features/shared/action';
 import type { ActionResult } from '@/lib/api/errors';
 import { classService, type ChangeImpact } from './classes.service';
 import { ClassFormSchema, formToObject } from './classes.schema';
 
-export async function createClassAction(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+/** Returns the new class's id; the form confirms in a dialog, then opens the class. */
+export async function createClassAction(
+  _prev: ActionResult<{ id: string }> | null,
+  form: FormData,
+): Promise<ActionResult<{ id: string }>> {
   const parsed = parseForm(ClassFormSchema, formToObject(form));
   if (!parsed.ok) return parsed.result;
   const result = await runAction(async () => (await classService()).create(parsed.data), ['/admin/classes']);
-  if (!result.ok) return result;
-  redirect(`/admin/classes/${result.data!.id}`);
+  return result.ok ? { ok: true, data: { id: result.data!.id } } : result;
 }
 
 /** Dry run of the same edit: the impact dialog shows exactly what saving applies (D2). */

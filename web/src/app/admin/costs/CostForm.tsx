@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { Field, Input, Select } from '@/components/ui/Field';
 import { FormError, SubmitButton } from '@/components/ui/FormBits';
 import { useToast } from '@/components/ui/Toast';
@@ -20,15 +21,16 @@ export function CostForm({
   const t = useTranslations('admin.costs');
   const tv = useTranslations('validation');
   const toast = useToast();
+  const router = useRouter();
   const [state, action] = useActionState(async (prev: ActionResult | null, form: FormData) => {
     const r = await createCostAction(prev, form);
-    if (r.ok) toast(t('saved'));
+    if (r.ok) toast(t('saved'), 'success', { onClose: () => router.push('/admin/costs') });
     return r;
   }, null);
   const err = state && !state.ok ? state.error : undefined;
   const fe = (n: string) => err?.fieldErrors?.[n]?.map((k) => (tv.has(k) ? tv(k) : k));
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-5 sm:items-end">
+    <form action={action} className="grid gap-4 sm:grid-cols-2">
       <Field id="month" label={t('month')} errors={fe('month')}>
         <Input id="month" name="month" type="month" defaultValue={month} />
       </Field>

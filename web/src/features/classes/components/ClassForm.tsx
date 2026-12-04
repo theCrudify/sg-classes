@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useState, useTransition } from 'react';
+import { useActionState, useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { formatRupiah } from '@/lib/format/money';
@@ -49,7 +50,14 @@ export function ClassForm({
     studentRate: initial?.studentRate ?? 150000,
     tutorRate: initial?.tutorRate ?? 100000,
   });
+  const router = useRouter();
   const [createState, createAction] = useActionState(createClassAction, null);
+  useEffect(() => {
+    if (createState?.ok) {
+      const id = createState.data!.id;
+      toast(t('created'), 'success', { onClose: () => router.push(`/admin/classes/${id}`) });
+    }
+  }, [createState, toast, t, router]);
   const [impact, setImpact] = useState<ChangeImpact | null>(null);
   const [editError, setEditError] = useState<ActionError | undefined>();
   const [pending, start] = useTransition();
@@ -89,7 +97,7 @@ export function ClassForm({
     start(async () => {
       const r = await updateClassAction(initial!.id, form);
       setImpact(null);
-      if (r.ok) toast(t('saved'));
+      if (r.ok) toast(t('saved'), 'success', { onClose: () => router.push(`/admin/classes/${initial!.id}`) });
       else setEditError(r.error);
     });
   }

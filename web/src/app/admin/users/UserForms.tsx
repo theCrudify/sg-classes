@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { useToast } from '@/components/ui/Toast';
 import { useTranslations } from 'next-intl';
 import { Callout } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -12,11 +13,16 @@ import { createUserAction, setActiveAction } from '@/features/users/users.action
 export function CreateUserForm() {
   const t = useTranslations('admin.users');
   const tv = useTranslations('validation');
-  const [state, action] = useActionState<ActionResult<string> | null, FormData>(createUserAction, null);
+  const toast = useToast();
+  const [state, action] = useActionState<ActionResult<string> | null, FormData>(async (prev, form) => {
+    const r = await createUserAction(prev, form);
+    if (r.ok) toast(`${t('created')} ${r.data}`, 'success', { title: t('createdTitle') });
+    return r;
+  }, null);
   const err = state && !state.ok ? state.error : undefined;
   const fe = (n: string) => err?.fieldErrors?.[n]?.map((k) => (tv.has(k) ? tv(k) : k));
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-5 sm:items-end">
+    <form action={action} className="grid gap-4 sm:grid-cols-2">
       <Field id="fullName" label={t('name')} errors={fe('fullName')}>
         <Input id="fullName" name="fullName" required />
       </Field>
@@ -32,14 +38,16 @@ export function CreateUserForm() {
           <option value="tutor">{t('roles.tutor')}</option>
         </Select>
       </Field>
-      <SubmitButton>{t('create')}</SubmitButton>
+      <div className="sm:col-span-2">
+        <SubmitButton>{t('create')}</SubmitButton>
+      </div>
       {err && !err.fieldErrors && (
-        <div className="sm:col-span-5">
+        <div className="sm:col-span-2">
           <FormError error={err} />
         </div>
       )}
       {state?.ok && (
-        <div className="sm:col-span-5">
+        <div className="sm:col-span-2">
           <Callout>
             {t('created')} <code className="num font-semibold">{state.data}</code>
           </Callout>
