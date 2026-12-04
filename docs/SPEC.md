@@ -167,11 +167,12 @@ By default (A7.1 settings), lessons last 30 to 240 minutes in 15-minute steps. E
 
 - Helps: the admin and the owner see whether each class makes money, now and next month.
 - What:
-  - Margin exactly as the brief defines it, paid invoices − approved tutor earnings, beside a labelled earned margin (hours consumed × rate − earnings), so prepaid hours are never mistaken for profit.
+  - Margin exactly as the brief defines it: what students paid (paid invoices − credit notes) − what tutors earned (approved tutor earnings). It moves when a logbook is approved.
+  - Beside it, a labelled earned margin, shown as "Profit so far": hours already debited × package rate − tutor pay for every taught lesson, approved or awaiting approval. Paid-but-untaught money is shown apart as prepaid, so it is never mistaken for profit. It complements the brief's margin and never replaces it.
   - Overhead: admins record monthly costs per class or shared (`class_costs`). Shared costs are allocated to classes by hours taught that month, and margin is shown before and after overhead.
   - Forecast for next month: tutor cost from scheduled lessons, revenue from scheduled lessons × active students × package rates, and cash expected from open invoices.
   - Trend charts over the last `trend_months` months: revenue, tutor cost, overhead and margin, per class and in total.
-  - Break-even guard on the class form: live unit economics and break-even seats `ceil(tutor_rate / student_rate)`. A class that cannot profit even when full needs explicit confirmation.
+  - Break-even guard on the class form: live unit economics, break-even seats `ceil(tutor_rate / student_rate)` and a profit-per-package table by class size (what students pay, the tutor's pay for those hours, what is left). A class that cannot profit even when full needs explicit confirmation.
 - Why this over alternatives: it answers the third pain point with numbers the owner can act on before a class loses money.
 - Left out: budgeting across several branches.
 
@@ -186,13 +187,16 @@ Enforced by scoped repository queries and per-role response DTOs. Anything outsi
 | Class basics | All | Assigned classes | Catalog fields; full detail for paid classes |
 | Student rate, invoice amounts | Yes | Never | Catalog price and own invoices |
 | Tutor rate | Yes | Own classes | Never |
-| Roster | Full | Names of students in own classes | Seat count only |
-| Hours and ledger | All | Never | Own |
+| Roster | Full | Names and enrollment status of students in own classes | Seat count only |
+| Hours left | All | Per student in own classes, in minutes: paid hours left and what remains after the scheduled lessons | Own |
+| Hour ledger rows | All | Never | Own |
 | Lessons | All | Own classes; after reassignment, only lessons they taught | Paid classes; upcoming hidden while exhausted |
 | Logbooks and entries | All statuses | Own classes, all statuses | `approved` only, paid classes; after the enrollment ends, only months with an active package |
 | Earnings | All | Own only | Never |
 | Revenue, margin | Yes | Never | Never |
 | Audit log | Yes | Never | Never |
+
+Tutors see hours, never money. Without hours left a tutor could schedule lessons nobody has paid for and still earn the fee, so the tutor class detail lists each student's paid hours and what is left after the scheduled lessons, and the schedule form warns when a lesson goes past them. The brief's limits stay intact: tutors never see student rates, invoice amounts, revenue or margin, and only the admin and that tutor see a tutor's earnings (scenario 13 still deep-scans every tutor response).
 
 ## Part A — Data model and API contract
 
@@ -343,7 +347,7 @@ Base path `/api/v1`. Every route except `/health` and `/api/v1/openapi.json` nee
 | GET | `/student/invoices` | Student | Own invoices |
 | POST | `/student/invoices/:id/claim` | Student | I've paid `{reference}` |
 | GET | `/tutor/classes` | Tutor | Assigned classes with tutor rate |
-| GET | `/tutor/classes/:classId` | Tutor | Class detail and roster names |
+| GET | `/tutor/classes/:classId` | Tutor | Class detail; roster names with status and hours left (A6), and the minutes scheduled lessons will still use |
 | GET | `/tutor/lessons` | Tutor | Own lessons `?from&to` |
 | POST | `/tutor/classes/:classId/lessons` | Tutor | Schedule or backfill `{startsAt, endsAt}` |
 | POST | `/tutor/lessons/:id/cancel` | Tutor | Cancel before start `{reason}` |
@@ -356,7 +360,7 @@ Base path `/api/v1`. Every route except `/health` and `/api/v1/openapi.json` nee
 | GET, PATCH | `/admin/classes/:id` | Admin | Detail, edit |
 | POST | `/admin/classes/:id/preview-change` | Admin | Impact of an edit before saving |
 | GET | `/admin/tutors` | Admin | Tutors for assignment |
-| GET | `/admin/students`, `/admin/students/:id` | Admin | Students, hours per class, ledger |
+| GET | `/admin/students`, `/admin/students/:id`, `/admin/students/:id/ledger` | Admin | Students, hours per class, hour ledger across classes |
 | GET | `/admin/invoices` | Admin | `?status&claimed` |
 | POST | `/admin/invoices/:id/mark-paid` | Admin | `{method, reference}` |
 | POST | `/admin/invoices/:id/revert-payment` | Admin | `{reason}` |
@@ -369,10 +373,12 @@ Base path `/api/v1`. Every route except `/health` and `/api/v1/openapi.json` nee
 | POST | `/admin/logbooks/:id/request-changes` | Admin | `{note, entryNotes?}` |
 | GET | `/admin/reports/profitability` | Admin | Per-class money view |
 | GET | `/admin/reports/tutor-earnings` | Admin | Per tutor per `?month` |
-| GET | `/admin/audit-log` | Admin | `?entity&cursor` |
+| GET | `/admin/audit-log` | Admin | Searched, sorted and paged (list contract below) |
 | GET, POST | `/internal/settle` | Cron | Scheduled settlement (Vercel Cron calls it with GET); needs the CRON\_SECRET bearer, no user token |
 | GET | `/meta/codes` | Any | Reference codes with labels in both languages and their flags |
 | GET, PATCH | `/admin/settings` | Admin | Read and change A7.1 settings within their ranges |
+
+**List contract.** Every list the web app shows as a table is searched, sorted and paged by the API, never in the browser: `?q=&sort=&dir=&page=&limit=` in (limit 10 by default, 100 at most; `sort` is a whitelist per endpoint, so only known columns reach ORDER BY), `{ items, total, page, limit }` out, from one query with `count(*) over()`. Page numbers are used because these tables sort by any column, which a keyset cursor cannot follow. Feeds keep a keyset cursor: lessons on `(starts_at, id)` and in-app notifications on `(created_at, id)`.
 
 | Error code | HTTP | When |
 | --- | --- | --- |
@@ -421,6 +427,12 @@ Endpoints added by the improvements:
 | GET | `/documents/:kind/:id.pdf` | Student, Admin | Invoice, receipt or credit note PDF; a student gets only their own |
 | GET, POST, PATCH | `/admin/users` | Admin | List, create tutor or student, deactivate |
 | POST | `/me/password` | Any | Change password; required at first login |
+| GET | `/admin/classes/:id/students` | Admin | Students on a class with status and hours left |
+| GET | `/admin/classes/:id/attendance` | Admin | Attendance report for a class |
+| GET | `/student/refunds`, `/student/credit` | Student | Own credit notes; account credit available for the next invoice |
+| GET | `/tutor/logbooks` | Tutor | Logbooks of own classes per month with the next step |
+| GET | `/tutor/earnings/lines` | Tutor | The month's lessons with what each earns and its status (I2) |
+| GET | `/meta/features` | Any | Extensions switched on (A7.1 feature flags) |
 
 Error codes added by the improvements: `PACKAGE_NOT_OFFERED` (422), `REFUND_EXCEEDS_BALANCE` (409), `PAYOUT_MONTH_OPEN` (409, a logbook of that month is not approved yet), `ADJUSTMENT_TOO_LARGE` (422, an hour adjustment longer than the longest lesson).
 
