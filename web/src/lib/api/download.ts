@@ -3,9 +3,9 @@ import { getAccessToken } from './session';
 /**
  * Streams a PDF from the API to the browser with the session's bearer token: a plain link
  * cannot carry the Authorization header. The API still decides who may read the document.
- * Saved as a file by default; `?view=1` shows it in the browser's viewer to print.
+ * Opens inline in the browser's PDF viewer by default; `?download=1` forces an attachment.
  */
-export async function proxyPdf(path: string, view = false): Promise<Response> {
+export async function proxyPdf(path: string, attachment = false): Promise<Response> {
   const token = await getAccessToken();
   if (!token) return new Response('Unauthorized', { status: 401 });
   const res = await fetch(
@@ -18,18 +18,20 @@ export async function proxyPdf(path: string, view = false): Promise<Response> {
   if (!res.ok) return new Response(null, { status: res.status });
   // The API names the file (invoice-INV-2026-00001.pdf); fall back to the URL's last segment.
   const named = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1];
-  const filename =
+  const rawName =
     named ??
     `${path
       .split('/')
       .pop()
-      ?.replace(/\.pdf$/, '')}.pdf`;
-  const length = res.headers.get('content-length');
-  return new Response(res.body, {
+      ?.replace(/\.pdf$/i, '')}.pdf`;
+  const filename = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+  const bytes = await res.arrayBuffer();
+  return new Response(bytes, {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `${view ? 'inline' : 'attachment'}; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
-      ...(length ? { 'Content-Length': length } : {}),
+      'Content-Disposition': `${attachment ? 'attachment' : 'inline'}; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      'Content-Length': String(bytes.byteLength),
+      'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'private, no-store',
     },
   });

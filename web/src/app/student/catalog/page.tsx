@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { Clock, GraduationCap, Search, UserRound } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Money } from '@/components/ui/Money';
 import { EmptyState, PageHeader } from '@/components/ui/States';
@@ -21,28 +21,27 @@ export default async function CatalogPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {page.items.map((c) => (
-            <Card key={c.id} className="flex flex-col gap-4">
-              <div className="flex items-start gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-navy text-gold [&_svg]:size-5">
-                  <GraduationCap />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-lg leading-snug font-semibold">{c.name}</h2>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
-                    <UserRound className="size-3.5" /> {t('tutor', { name: c.tutorName })}
-                  </p>
+            <Card key={c.id} className="flex flex-col overflow-hidden p-0">
+              <div className="flex flex-1 flex-col gap-3 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-semibold leading-snug tracking-tight text-navy">
+                      {c.name}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-muted">{t('tutor', { name: c.tutorName })}</p>
+                  </div>
+                  <Badge tone={c.seatsLeft > 0 ? 'success' : 'danger'}>
+                    {t('seatsLeft', { count: c.seatsLeft })}
+                  </Badge>
                 </div>
-                <Badge tone={c.seatsLeft > 0 ? 'success' : 'danger'}>
-                  {t('seatsLeft', { count: c.seatsLeft })}
-                </Badge>
+                {c.description && <p className="text-sm leading-relaxed text-muted">{c.description}</p>}
               </div>
-              {c.description && <p className="text-sm leading-relaxed">{c.description}</p>}
-              <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-cloud pt-4">
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-cloud bg-canvas/45 px-5 py-3.5">
                 <div>
-                  <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
-                    <Clock className="size-3.5" /> {t('package', { hours: c.packageHours })}
+                  <p className="text-[11px] font-medium text-muted">
+                    {t('package', { hours: c.packageHours })}
                   </p>
-                  <Money amount={c.packagePrice} className="text-2xl font-bold" />
+                  <Money amount={c.packagePrice} className="text-lg font-semibold text-navy" />
                 </div>
                 {c.seatsLeft > 0 ? (
                   <EnrollButton
@@ -55,7 +54,7 @@ export default async function CatalogPage() {
                     })}
                   />
                 ) : (
-                  <span className="text-sm text-muted">{t('full')}</span>
+                  <span className="text-xs font-medium text-muted">{t('full')}</span>
                 )}
               </div>
             </Card>
