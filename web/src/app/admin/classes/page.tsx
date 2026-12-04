@@ -1,24 +1,17 @@
 import Link from 'next/link';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { buttonClass } from '@/components/ui/Button';
 import { Money } from '@/components/ui/Money';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable } from '@/components/ui/DataTable';
-import { codeLabeler } from '@/features/meta/meta.service';
 import { classService } from '@/features/classes/classes.service';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 
-export default async function AdminClassesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ cursor?: string }>;
-}) {
-  const { cursor } = await searchParams;
+export default async function AdminClassesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = listParams<SortOf<'/admin/classes'>>(await searchParams);
   const t = await getTranslations('admin.classes');
-  const [page, label] = await Promise.all([
-    classService().then((s) => s.list(cursor)),
-    getLocale().then(codeLabeler),
-  ]);
+  const page = await classService().then((s) => s.list(params));
   const create = (
     <Link href="/admin/classes/new" className={buttonClass('primary')}>
       {t('new')}
@@ -27,29 +20,22 @@ export default async function AdminClassesPage({
   return (
     <>
       <PageHeader title={t('title')} action={create} />
-      {page.items.length === 0 ? (
+      {page.total === 0 && !params.q ? (
         <EmptyState title={t('empty')} action={create} />
       ) : (
         <DataTable
           caption={t('title')}
+          server={serverList(page, params)}
           columns={[
-            { label: t('name') },
-            { label: t('tutor') },
-            { label: t('seats'), numeric: true },
-            { label: t('studentRate'), numeric: true },
-            { label: t('tutorRate'), numeric: true },
-            { label: t('status') },
+            { label: t('name'), sortKey: 'name' },
+            { label: t('tutor'), sortKey: 'tutor' },
+            { label: t('seats'), numeric: true, sortKey: 'seats' },
+            { label: t('studentRate'), numeric: true, sortKey: 'studentRate' },
+            { label: t('tutorRate'), numeric: true, sortKey: 'tutorRate' },
+            { label: t('status'), sortKey: 'status' },
           ]}
           rows={page.items.map((c) => ({
             id: c.id,
-            values: [
-              c.name,
-              c.tutorName,
-              c.seatsTaken,
-              c.studentRate,
-              c.tutorRate,
-              label('class_statuses', c.status),
-            ],
             cells: [
               <Link key="n" href={`/admin/classes/${c.id}`} className="font-medium hover:underline">
                 {c.name}
@@ -62,11 +48,6 @@ export default async function AdminClassesPage({
             ],
           }))}
         />
-      )}
-      {page.nextCursor && (
-        <Link href={`?cursor=${page.nextCursor}`} className={`${buttonClass('ghost', 'sm')} mt-4`}>
-          {t('more')}
-        </Link>
       )}
     </>
   );

@@ -8,13 +8,15 @@ import {
   ListLogbooksRequest,
   LogbookDetail,
   LogbookIdRequest,
-  LogbookPage,
+  LogbookList,
   LogbookSummary,
   RequestChangesRequest,
   StudentClassLogbooksRequest,
   StudentLogbook,
   StudentLogbookList,
   TutorLogbook,
+  TutorLogbookList,
+  TutorLogbookListRequest,
   TutorLogbookRequest,
   UpsertEntryRequest,
 } from './logbook.dto.js';
@@ -24,6 +26,17 @@ const ApproveResult = z
   .object({ logbook: LogbookSummary, earnings: EarningsPreview })
   .meta({ id: 'ApproveResult' });
 
+registry.registerPath({
+  method: 'get',
+  path: '/tutor/logbooks',
+  tags: ['Tutor'],
+  summary: 'Logbooks of my classes per month with the next step; searched, sorted and paged',
+  request: { query: TutorLogbookListRequest.query },
+  responses: {
+    200: { description: 'Page', ...json(TutorLogbookList) },
+    ...errorResponses('FORBIDDEN', 'VALIDATION_FAILED'),
+  },
+});
 registry.registerPath({
   method: 'get',
   path: '/tutor/classes/{classId}/logbooks/{month}',
@@ -63,7 +76,10 @@ registry.registerPath({
   tags: ['Admin'],
   summary: 'Review queue',
   request: { query: ListLogbooksRequest.query },
-  responses: { 200: { description: 'Page', ...json(LogbookPage) }, ...errorResponses('FORBIDDEN') },
+  responses: {
+    200: { description: 'Page', ...json(LogbookList) },
+    ...errorResponses('FORBIDDEN', 'VALIDATION_FAILED'),
+  },
 });
 registry.registerPath({
   method: 'get',
@@ -133,6 +149,7 @@ registry.registerPath({
 });
 
 export function logbookRoutes(r: RoleRouters, c: LogbookController): void {
+  r.tutor.get('/logbooks', validate(TutorLogbookListRequest), c.tutorList);
   r.tutor.get('/classes/:classId/logbooks/:month', validate(TutorLogbookRequest), c.tutorMonth);
   r.tutor.put('/lessons/:id/entry', validate(UpsertEntryRequest), c.upsertEntry);
   r.tutor.post('/logbooks/:id/submit', validate(LogbookIdRequest), c.submit);

@@ -8,10 +8,12 @@ import type { PayoutController } from './payout.controller.js';
 import {
   GeneratePayoutsRequest,
   ListPayoutsRequest,
+  ListTutorPayoutsRequest,
   MarkPayoutPaidRequest,
   Payout,
   PayoutIdRequest,
   PayoutList,
+  PayoutListPage,
 } from './payout.dto.js';
 
 const json = <T>(schema: T) => ({ content: { 'application/json': { schema } } });
@@ -20,9 +22,12 @@ registry.registerPath({
   method: 'get',
   path: '/admin/payouts',
   tags: ['Admin'],
-  summary: 'Payouts by month',
+  summary: 'Payouts by month, searched, sorted and paged',
   request: { query: ListPayoutsRequest.query },
-  responses: { 200: { description: 'Payouts', ...json(PayoutList) }, ...errorResponses('FORBIDDEN') },
+  responses: {
+    200: { description: 'Page', ...json(PayoutListPage) },
+    ...errorResponses('FORBIDDEN', 'VALIDATION_FAILED'),
+  },
 });
 registry.registerPath({
   method: 'post',
@@ -47,8 +52,12 @@ registry.registerPath({
   method: 'get',
   path: '/tutor/payouts',
   tags: ['Tutor'],
-  summary: 'Own payouts',
-  responses: { 200: { description: 'Payouts', ...json(PayoutList) }, ...errorResponses('FORBIDDEN') },
+  summary: 'Own payouts, searched, sorted and paged',
+  request: { query: ListTutorPayoutsRequest.query },
+  responses: {
+    200: { description: 'Page', ...json(PayoutListPage) },
+    ...errorResponses('FORBIDDEN', 'VALIDATION_FAILED'),
+  },
 });
 registry.registerPath({
   method: 'get',
@@ -69,7 +78,7 @@ export function payoutRoutes(r: RoleRouters, c: PayoutController, gate: RequestH
   r.admin.get('/payouts', gate, validate(ListPayoutsRequest), c.adminList);
   r.admin.post('/payouts', gate, validate(GeneratePayoutsRequest), c.generate);
   r.admin.post('/payouts/:id/mark-paid', gate, validate(MarkPayoutPaidRequest), c.markPaid);
-  r.tutor.get('/payouts', gate, c.tutorList);
+  r.tutor.get('/payouts', gate, validate(ListTutorPayoutsRequest), c.tutorList);
   const shared = Router();
   shared.get(
     '/payouts/:id/slip.pdf',

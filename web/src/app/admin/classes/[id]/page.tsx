@@ -22,10 +22,11 @@ import { wibDay } from '@/features/lessons/calendar';
 import { MonthCalendar } from '@/features/lessons/components/MonthCalendar';
 import { adminChangeLessonAction } from '@/features/lessons/lessons.actions';
 import { lessonService } from '@/features/lessons/lessons.service';
-import { codeLabeler, getFeatures } from '@/features/meta/meta.service';
+import { getFeatures } from '@/features/meta/meta.service';
 import { TutorPay } from '@/features/reports/components/TutorPay';
 import { reportService } from '@/features/reports/reports.service';
 import { ApiError } from '@/lib/api/ApiClient';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 import { formatHours, formatRupiah } from '@/lib/format/money';
 import {
   currentMonthKey,
@@ -48,7 +49,7 @@ export default async function AdminClassPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ month?: string; day?: string }>;
+  searchParams: Promise<SearchParams & { month?: string; day?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -58,6 +59,8 @@ export default async function AdminClassPage({
   const tc = await getTranslations('common');
   const locale = await getLocale();
   const classes = await classService();
+  // `r` keeps the roster table's params apart from the schedule's month/day.
+  const rosterParams = listParams<SortOf<'/admin/classes/{id}/students'>>(sp, 'r');
   const today = wibDay(nowIso());
   const month =
     sp.month && MONTH.test(sp.month)
@@ -72,13 +75,13 @@ export default async function AdminClassPage({
         ? today
         : `${month}-01`;
 
-  const [cls, tutors, students, lessons, upcoming, report, features, label] = await Promise.all([
+  const [cls, tutors, students, lessons, upcoming, report, features] = await Promise.all([
     classes.get(id).catch((e) => {
       if (e instanceof ApiError && e.status === 404) notFound();
       throw e;
     }),
     classes.tutors(),
-    classes.students(id),
+    classes.students(id, rosterParams),
     lessonService().then((s) =>
       s.adminLessons({
         classId: id,
@@ -87,9 +90,9 @@ export default async function AdminClassPage({
       }),
     ),
     lessonService().then((s) => s.adminLessons({ classId: id, from: nowIso() })),
-    reportService().then((s) => s.profitability()),
+    // shortcut: first 100 classes of the report, filter by class id on the API when classes outgrow it.
+    reportService().then((s) => s.profitability({ limit: 100 })),
     getFeatures(),
-    getLocale().then(codeLabeler),
   ]);
   const [packages, attendance] = features.packages
     ? await Promise.all([classes.packages(id), classes.attendance(id)])
@@ -220,27 +223,22 @@ export default async function AdminClassPage({
       {/* Students */}
       <section className="mb-6">
         <h2 className="mb-3 text-[15px] font-semibold tracking-tight text-navy">
-          {t('studentsTitle', { count: students.items.length, capacity: cls.capacity })}
+          {t('studentsTitle', { count: students.total, capacity: cls.capacity })}
         </h2>
-        {students.items.length === 0 ? (
+        {students.total === 0 && !rosterParams.q ? (
           <Callout>{t('noStudents')}</Callout>
         ) : (
           <DataTable
-            caption={t('studentsTitle', { count: students.items.length, capacity: cls.capacity })}
+            caption={t('studentsTitle', { count: students.total, capacity: cls.capacity })}
+            server={serverList(students, rosterParams, 'r')}
             columns={[
-              { label: t('student') },
-              { label: t('status') },
-              { label: t('hoursLeft') },
-              { label: t('activeSince') },
+              { label: t('student'), sortKey: 'name' },
+              { label: t('status'), sortKey: 'status' },
+              { label: t('hoursLeft'), sortKey: 'balance' },
+              { label: t('activeSince'), sortKey: 'activatedAt' },
             ]}
             rows={students.items.map((s) => ({
               id: s.enrollmentId,
-              values: [
-                `${s.fullName} ${s.email}`,
-                label('enrollment_statuses', s.status),
-                s.balanceMinutes,
-                s.activatedAt,
-              ],
               cells: [
                 <span key="n">
                   <Link href={`/admin/students/${s.studentId}`} className="font-medium hover:underline">

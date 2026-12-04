@@ -1,13 +1,12 @@
 import { ApiClient } from '@/lib/api/ApiClient';
 import { getApi } from '@/lib/api/session';
+import type { QueryOf } from '@/lib/api/list';
 
 export class AuditService {
   constructor(private readonly api: ApiClient) {}
 
-  list(cursor?: string, entity?: string) {
-    return ApiClient.unwrap(
-      this.api.http.GET('/admin/audit-log', { params: { query: { limit: 50, cursor, entity } } }),
-    );
+  list(query: QueryOf<'/admin/audit-log'>) {
+    return ApiClient.unwrap(this.api.http.GET('/admin/audit-log', { params: { query } }));
   }
 }
 

@@ -1,6 +1,7 @@
 import { ApiClient } from '@/lib/api/ApiClient';
 import { getApi } from '@/lib/api/session';
 import type { components } from '@/lib/api/schema';
+import type { QueryOf } from '@/lib/api/list';
 
 export type StudentClass = components['schemas']['StudentClass'];
 export type StudentClassDetail = components['schemas']['StudentClassDetail'];
@@ -28,11 +29,9 @@ export class EnrollmentService {
       this.api.http.GET('/student/classes/{classId}', { params: { path: { classId } } }),
     );
   }
-  ledger(classId: string, cursor?: string) {
+  ledger(classId: string, query: QueryOf<'/student/classes/{classId}/ledger'>) {
     return ApiClient.unwrap(
-      this.api.http.GET('/student/classes/{classId}/ledger', {
-        params: { path: { classId }, query: { limit: 50, cursor } },
-      }),
+      this.api.http.GET('/student/classes/{classId}/ledger', { params: { path: { classId }, query } }),
     );
   }
 }

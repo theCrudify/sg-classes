@@ -10,7 +10,7 @@ import {
   ListUsersRequest,
   UpdateUserRequest,
   User,
-  UserPage,
+  UserList,
 } from './user.dto.js';
 
 const json = <T>(schema: T) => ({ content: { 'application/json': { schema } } });
@@ -21,7 +21,10 @@ registry.registerPath({
   tags: ['Admin'],
   summary: 'Accounts',
   request: { query: ListUsersRequest.query },
-  responses: { 200: { description: 'Page', ...json(UserPage) }, ...errorResponses('FORBIDDEN') },
+  responses: {
+    200: { description: 'Page', ...json(UserList) },
+    ...errorResponses('FORBIDDEN', 'VALIDATION_FAILED'),
+  },
 });
 registry.registerPath({
   method: 'post',

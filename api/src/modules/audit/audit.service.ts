@@ -1,5 +1,5 @@
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
-import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
+import { toList, type List } from '../../core/http/listing.js';
 import type { IAuditRepository } from './audit.repository.js';
 import type { AuditItemDto, ListAuditDto } from './audit.dto.js';
 import { toAuditDto } from './audit.mapper.js';
@@ -8,10 +8,7 @@ import { toAuditDto } from './audit.mapper.js';
 export class AuditService {
   constructor(private readonly uow: IUnitOfWork<{ audit: IAuditRepository }>) {}
 
-  list(query: ListAuditDto['query']): Promise<Page<AuditItemDto>> {
-    return this.uow.read(async ({ audit }) => {
-      const rows = await audit.list({ entity: query.entity }, decodeCursor(query.cursor), query.limit + 1);
-      return toPage(rows, query.limit, toAuditDto);
-    });
+  list(query: ListAuditDto['query']): Promise<List<AuditItemDto>> {
+    return this.uow.read(async ({ audit }) => toList(await audit.list(query), query, toAuditDto));
   }
 }

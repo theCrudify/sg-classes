@@ -1,6 +1,7 @@
 import { ApiClient, ApiError, type ApiErrorBody } from '@/lib/api/ApiClient';
 import { getApi } from '@/lib/api/session';
 import type { components } from '@/lib/api/schema';
+import type { QueryOf } from '@/lib/api/list';
 
 export type User = components['schemas']['User'];
 export type CreateUser = components['schemas']['CreateUserBody'];
@@ -8,8 +9,8 @@ export type CreateUser = components['schemas']['CreateUserBody'];
 export class UserService {
   constructor(private readonly api: ApiClient) {}
 
-  list(cursor?: string) {
-    return ApiClient.unwrap(this.api.http.GET('/admin/users', { params: { query: { limit: 50, cursor } } }));
+  list(query: QueryOf<'/admin/users'>) {
+    return ApiClient.unwrap(this.api.http.GET('/admin/users', { params: { query } }));
   }
   create(body: CreateUser) {
     return ApiClient.unwrap(this.api.http.POST('/admin/users', { body }));

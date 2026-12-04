@@ -8,21 +8,19 @@ import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable } from '@/components/ui/DataTable';
 import { costService } from '@/features/costs/costs.service';
-import { getCodes, getFeatures } from '@/features/meta/meta.service';
+import { getFeatures } from '@/features/meta/meta.service';
 import { formatRupiah } from '@/lib/format/money';
 import { formatMonth } from '@/lib/format/time';
 import { DeleteCost } from './DeleteCost';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 
 /** I3 overhead: shared costs are allocated to classes by hours taught that month. */
-export default async function AdminCostsPage() {
+export default async function AdminCostsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = listParams<SortOf<'/admin/costs'>>(await searchParams);
   if (!(await getFeatures()).costsForecast) notFound();
   const t = await getTranslations('admin.costs');
   const locale = await getLocale();
-  const [costs, codes] = await Promise.all([(await costService()).list(), getCodes()]);
-  const categories = (codes.cost_categories ?? []).map((c) => ({
-    code: c.code,
-    label: locale === 'id' ? c.labelId : c.labelEn,
-  }));
+  const costs = await (await costService()).list(params);
   return (
     <>
       <PageHeader
@@ -35,27 +33,21 @@ export default async function AdminCostsPage() {
           </Link>
         }
       />
-      {costs.items.length === 0 ? (
+      {costs.total === 0 && !params.q ? (
         <EmptyState title={t('empty')} />
       ) : (
         <DataTable
           caption={t('title')}
+          server={serverList(costs, params)}
           columns={[
-            { label: t('month') },
-            { label: t('class') },
-            { label: t('category') },
-            { label: t('amount'), numeric: true },
-            { label: t('actions'), sortable: false },
+            { label: t('month'), sortKey: 'month' },
+            { label: t('class'), sortKey: 'className' },
+            { label: t('category'), sortKey: 'category' },
+            { label: t('amount'), numeric: true, sortKey: 'amount' },
+            { label: t('actions') },
           ]}
           rows={costs.items.map((c) => ({
             id: c.id,
-            values: [
-              c.month,
-              [c.className ?? t('shared'), c.note].filter(Boolean).join(' '),
-              categories.find((k) => k.code === c.category)?.label ?? c.category,
-              c.amount,
-              null,
-            ],
             cells: [
               formatMonth(c.month, locale),
               <span key="c">

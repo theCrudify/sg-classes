@@ -4,31 +4,27 @@ import { PageHeader } from '@/components/ui/States';
 import { DataTable } from '@/components/ui/DataTable';
 import { settingsService } from '@/features/settings/settings.service';
 import { SettingRow } from './SettingRow';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 
 /** Every tunable from A7.1 with its allowed range and who changed it last. */
-export default async function AdminSettingsPage() {
+export default async function AdminSettingsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = listParams<SortOf<'/admin/settings'>>(await searchParams);
   const t = await getTranslations('admin.settings');
-  const items = await (await settingsService()).list();
+  const page = await (await settingsService()).list(params);
   return (
     <>
       <PageHeader title={t('title')} description={t('subtitle')} />
       <DataTable
         caption={t('title')}
-        pageSize={25}
+        server={serverList(page, params)}
         columns={[
-          { label: t('setting') },
-          { label: t('value'), sortable: false },
-          { label: t('range') },
-          { label: t('changed') },
+          { label: t('setting'), sortKey: 'description' },
+          { label: t('value') },
+          { label: t('range'), sortKey: 'range' },
+          { label: t('changed'), sortKey: 'updatedAt' },
         ]}
-        rows={items.map((s) => ({
+        rows={page.items.map((s) => ({
           id: s.key,
-          values: [
-            `${s.description} ${s.key}`,
-            null,
-            s.minValue !== null ? `${s.minValue}–${s.maxValue}` : null,
-            s.updatedAt,
-          ],
           cells: [
             <span key="k">
               <span className="block font-semibold">{s.description}</span>

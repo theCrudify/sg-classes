@@ -1,41 +1,31 @@
-import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { buttonClass } from '@/components/ui/Button';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { DataTable } from '@/components/ui/DataTable';
 import { auditService } from '@/features/audit/audit.service';
+import { listParams, serverList, type SearchParams, type SortOf } from '@/lib/api/list';
 
-export default async function AdminAuditPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ cursor?: string }>;
-}) {
-  const { cursor } = await searchParams;
+export default async function AdminAuditPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = listParams<SortOf<'/admin/audit-log'>>(await searchParams);
   const t = await getTranslations('admin.audit');
-  const page = await (await auditService()).list(cursor);
+  const page = await (await auditService()).list(params);
   return (
     <>
       <PageHeader title={t('title')} />
-      {page.items.length === 0 ? (
+      {page.total === 0 && !params.q ? (
         <EmptyState title={t('empty')} />
       ) : (
         <DataTable
           caption={t('title')}
+          server={serverList(page, params)}
           columns={[
-            { label: t('when') },
-            { label: t('who') },
-            { label: t('action') },
+            { label: t('when'), sortKey: 'createdAt' },
+            { label: t('who'), sortKey: 'actor' },
+            { label: t('action'), sortKey: 'action' },
             { label: t('details') },
           ]}
           rows={page.items.map((a) => ({
             id: a.id,
-            values: [
-              a.createdAt,
-              a.actorName ?? t('system'),
-              a.action,
-              [a.reason, a.after != null ? JSON.stringify(a.after) : null].filter(Boolean).join(' '),
-            ],
             cells: [
               <DateTimeWIB key="w" iso={a.createdAt} />,
               a.actorName ?? t('system'),
@@ -49,11 +39,6 @@ export default async function AdminAuditPage({
             ],
           }))}
         />
-      )}
-      {page.nextCursor && (
-        <Link href={`?cursor=${page.nextCursor}`} className={`${buttonClass('ghost', 'sm')} mt-4`}>
-          {t('more')}
-        </Link>
       )}
     </>
   );

@@ -282,7 +282,6 @@
       "studentRate": "Student pays / h",
       "tutorRate": "Tutor earns / h",
       "status": "Status",
-      "more": "Show more",
       "packagePrice": "Package price",
       "edit": "Edit class",
       "archive": "Archive",
@@ -381,7 +380,6 @@
       "due": "Due",
       "status": "Status",
       "actions": "Actions",
-      "more": "Show more",
       "claimedRef": "Student says paid: {ref}",
       "markPaid": "Mark as paid",
       "markPaidTitle": "Mark this invoice as paid?",
@@ -474,7 +472,6 @@
       "student": "Student",
       "classes": "Hours left",
       "notEnrolled": "Not enrolled",
-      "more": "Show more",
       "ledger": "Hours history",
       "when": "When",
       "class": "Class",
@@ -528,8 +525,7 @@
       "who": "Who",
       "action": "Action",
       "details": "Details",
-      "system": "System",
-      "more": "Show more"
+      "system": "System"
     },
     "settings": {
       "title": "Settings",
@@ -799,7 +795,29 @@
       "title": "Logbooks",
       "empty": "No classes assigned to you yet.",
       "current": "This month",
-      "subtitle": "Write one note per lesson, then submit the month for review."
+      "subtitle": "One logbook per class per month. Write an entry after each lesson, then submit the month once it has ended. You are paid after the admin approves it.",
+      "noLessons": "No lessons in the last three months.",
+      "progress": "{done} / {total}",
+      "hint": {
+        "fix": "the admin asked for changes",
+        "write": "some taught lessons have no entry",
+        "submit": "complete, ready to submit",
+        "wait": "month still running; submit after it ends",
+        "view": "submitted or approved, nothing to do"
+      },
+      "action": {
+        "fix": "Fix",
+        "write": "Write {count}",
+        "submit": "Submit",
+        "wait": "Open",
+        "view": "View"
+      },
+      "class": "Class",
+      "month": "Month",
+      "entries": "Entries",
+      "status": "Status",
+      "next": "What's next",
+      "actionCol": "Action"
     },
     "logbook": {
       "wholeClass": "Every student in the class reads this logbook. Describe the group; keep private notes about one student out of it.",
@@ -870,7 +888,11 @@
       "lesson": "Lesson",
       "minutes": "Minutes",
       "rate": "Rate / h",
-      "payoutLine": "{gross} − {withheld} tax ="
+      "payoutLine": "{gross} − {withheld} tax =",
+      "tabs": {
+        "month": "Monthly breakdown",
+        "payouts": "Payment history"
+      }
     },
     "spec": {
       "package": "Package",

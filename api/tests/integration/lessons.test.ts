@@ -312,9 +312,9 @@ describe.skipIf(!hasStack)('lessons, settlement and hour ledger (Part E)', () =>
       balanceMinutes: 720,
       status: 'active',
     });
-    const detail = await request(app)
-      .get(`/api/v1/admin/students/${citra.id}`)
+    const ledger = await request(app)
+      .get(`/api/v1/admin/students/${citra.id}/ledger`)
       .set(await as(SEEDED.admin));
-    expect(detail.body.ledger[0]).toMatchObject({ kind: 'purchase', deltaMinutes: 720 });
+    expect(ledger.body.items[0]).toMatchObject({ kind: 'purchase', deltaMinutes: 720 });
   });
 });

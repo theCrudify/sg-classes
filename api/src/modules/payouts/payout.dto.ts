@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PAYOUT_STATUS } from '../../core/codes.generated.js';
+import { listQuery, listSchema } from '../../core/http/listing.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
 
 const monthKey = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM.');
@@ -24,8 +25,22 @@ export const Payout = z
 export type PayoutDto = z.infer<typeof Payout>;
 export const PayoutList = z.object({ items: z.array(Payout) }).meta({ id: 'PayoutList' });
 
-export const ListPayoutsRequest = { query: z.object({ month: monthKey.optional() }).strict() };
+export const PayoutListPage = listSchema(Payout, 'PayoutListPage');
+
+export const PAYOUT_SORTS = ['month', 'tutor', 'lessons', 'gross', 'withholding', 'net', 'status'] as const;
+export const TUTOR_PAYOUT_SORTS = ['month', 'lessons', 'gross', 'withholding', 'net', 'status'] as const;
+export const ListPayoutsRequest = {
+  query: listQuery(PAYOUT_SORTS, { sort: 'tutor', dir: 'asc' })
+    .extend({ month: monthKey.optional() })
+    .strict(),
+};
 export type ListPayoutsDto = RequestDto<typeof ListPayoutsRequest>;
+export const ListTutorPayoutsRequest = {
+  query: listQuery(TUTOR_PAYOUT_SORTS, { sort: 'month', dir: 'desc' })
+    .extend({ month: monthKey.optional() })
+    .strict(),
+};
+export type ListTutorPayoutsDto = RequestDto<typeof ListTutorPayoutsRequest>;
 export const GeneratePayoutsRequest = {
   body: z.object({ month: monthKey }).strict().meta({ id: 'GeneratePayoutsBody' }),
 };

@@ -4,6 +4,8 @@ import type { ClassService } from './class.service.js';
 import type {
   CreateClassDto,
   GetClassDto,
+  AdminClassListDto,
+  ClassStudentsRequestDto,
   ListClassesDto,
   TutorClassRequestDto,
   UpdateClassDto,
@@ -15,7 +17,7 @@ export class ClassController extends BaseController {
   }
 
   list = async (req: Request, res: Response) => {
-    this.ok(res, await this.classes.list(this.dto<ListClassesDto>(req).query));
+    this.ok(res, await this.classes.list(this.dto<AdminClassListDto>(req).query));
   };
 
   catalog = async (req: Request, res: Response) => {
@@ -27,7 +29,8 @@ export class ClassController extends BaseController {
   };
 
   students = async (req: Request, res: Response) => {
-    this.ok(res, await this.classes.students(this.dto<GetClassDto>(req).params.id));
+    const { params, query } = this.dto<ClassStudentsRequestDto>(req);
+    this.ok(res, await this.classes.students(params.id, query));
   };
 
   create = async (req: Request, res: Response) => {

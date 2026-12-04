@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CLASS_STATUS, ENROLLMENT_STATUS } from '../../core/codes.generated.js';
 import { PageQuery, pageSchema } from '../../core/http/pagination.js';
+import { listQuery, listSchema } from '../../core/http/listing.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
 import { Package } from '../packages/package.dto.js';
 
@@ -27,7 +28,7 @@ export const AdminClass = z
   })
   .meta({ id: 'AdminClass' });
 export type AdminClassDto = z.infer<typeof AdminClass>;
-export const AdminClassPage = pageSchema(AdminClass, 'AdminClassPage');
+export const AdminClassList = listSchema(AdminClass, 'AdminClassList');
 
 export const ClassStudent = z
   .object({
@@ -40,8 +41,14 @@ export const ClassStudent = z
     balanceMinutes: z.number().int(),
   })
   .meta({ id: 'ClassStudent' });
-export const ClassStudents = z.object({ items: z.array(ClassStudent) }).meta({ id: 'ClassStudents' });
-export type ClassStudentsDto = z.infer<typeof ClassStudents>;
+export type ClassStudentDto = z.infer<typeof ClassStudent>;
+export const ClassStudentList = listSchema(ClassStudent, 'ClassStudentList');
+export const CLASS_STUDENT_SORTS = ['name', 'status', 'balance', 'activatedAt'] as const;
+export const ClassStudentsRequest = {
+  params: IdParams,
+  query: listQuery(CLASS_STUDENT_SORTS, { sort: 'name', dir: 'asc' }).strict(),
+};
+export type ClassStudentsRequestDto = RequestDto<typeof ClassStudentsRequest>;
 
 /** D6: public fields only. No tutor rate, roster or schedule. */
 export const CatalogClass = z
@@ -63,6 +70,19 @@ export const Tutor = z.object({ id: z.uuid(), fullName: z.string() }).meta({ id:
 export const TutorList = z.object({ items: z.array(Tutor) }).meta({ id: 'TutorList' });
 
 export const ListClassesRequest = { query: PageQuery.strict() };
+export const ADMIN_CLASS_SORTS = [
+  'name',
+  'tutor',
+  'seats',
+  'studentRate',
+  'tutorRate',
+  'status',
+  'createdAt',
+] as const;
+export const AdminClassListRequest = {
+  query: listQuery(ADMIN_CLASS_SORTS, { sort: 'createdAt', dir: 'desc' }).strict(),
+};
+export type AdminClassListDto = RequestDto<typeof AdminClassListRequest>;
 export type ListClassesDto = RequestDto<typeof ListClassesRequest>;
 
 export const CreateClassRequest = {

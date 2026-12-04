@@ -1,6 +1,10 @@
 import type { Tx } from '../../core/db/Database.js';
 import type { RefundStatus } from '../../core/codes.generated.js';
+import { Prisma } from '../../generated/prisma/client.js';
+import { likePattern, limitOffset, orderBy } from '../../core/db/listSql.js';
+import { type ListQuery } from '../../core/http/listing.js';
 import { afterCursor, type Cursor, NEWEST_FIRST } from '../../core/http/pagination.js';
+import type { ADMIN_REFUND_SORTS } from './refund.dto.js';
 
 export interface RefundRow {
   id: string;
@@ -38,6 +42,8 @@ export interface IRefundRepository {
   find(id: string, filter?: { studentId?: string }): Promise<RefundRow | null>;
   lock(id: string): Promise<RefundRow | null>;
   list(filter: { studentId?: string }, cursor: Cursor | undefined, take: number): Promise<RefundRow[]>;
+  /** The admin's table: searched, sorted and paged in one SQL query. */
+  search(q: ListQuery<(typeof ADMIN_REFUND_SORTS)[number]>): Promise<(RefundRow & { total_count: number })[]>;
   markPaid(id: string, status: RefundStatus, by: string, reference: string, at: Date): Promise<void>;
   /** The latest paid package of an enrollment: its rate prices the refund (I1). */
   latestPaid(enrollmentId: string): Promise<PaidPackage | null>;
@@ -128,6 +134,32 @@ export class RefundRepository implements IRefundRepository {
       select,
     });
     return rows.map((r) => flatten(r as Selected));
+  }
+
+  search(q: ListQuery<(typeof ADMIN_REFUND_SORTS)[number]>) {
+    const like = likePattern(q.q);
+    const sorts = {
+      number: Prisma.sql`r.number`,
+      student: Prisma.sql`lower(p.full_name)`,
+      hours: Prisma.sql`r.minutes`,
+      amount: Prisma.sql`r.amount`,
+      status: Prisma.sql`s.sort_order`,
+      createdAt: Prisma.sql`r.created_at`,
+    };
+    return this.db.$queryRaw<(RefundRow & { total_count: number })[]>`
+      select r.id, r.number, r.enrollment_id, r.invoice_id, e.student_id, p.full_name as student_name,
+             c.name as class_name, r.minutes, r.rate_snapshot, r.amount, r.reason, r.status, r.created_at,
+             r.paid_at, r.payment_ref, count(*) over()::int as total_count
+      from app.refunds r
+      join app.refund_statuses s on s.code = r.status
+      join app.enrollments e on e.id = r.enrollment_id
+      join app.profiles p on p.id = e.student_id
+      join app.classes c on c.id = e.class_id
+      where (${like}::text is null or r.number ilike ${like} or p.full_name ilike ${like} or c.name ilike ${like}
+             or r.reason ilike ${like} or r.payment_ref ilike ${like}
+             or s.label_en ilike ${like} or s.label_id ilike ${like})
+      ${orderBy(sorts, q, Prisma.sql`r.id`)}
+      ${limitOffset(q)}`;
   }
 
   async markPaid(id: string, status: RefundStatus, by: string, reference: string, at: Date) {

@@ -3,12 +3,12 @@ import { ROLE, type Role } from '../../core/codes.generated.js';
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { NotFoundError, ValidationError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
-import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
+import { toList, type List } from '../../core/http/listing.js';
 import type { ISupabaseAdmin } from '../../lib/SupabaseAdmin.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
 import type { AuthService } from '../auth/auth.service.js';
 import type { IUserRepository } from './user.repository.js';
-import type { UserDto } from './user.dto.js';
+import type { ListUsersDto, UserDto } from './user.dto.js';
 import { toUserDto } from './user.mapper.js';
 
 export interface UserRepos {
@@ -24,10 +24,8 @@ export class UserService {
     private readonly auth: AuthService,
   ) {}
 
-  list(q: { limit: number; cursor?: string; role?: Role }): Promise<Page<UserDto>> {
-    return this.uow.read(async ({ users }) =>
-      toPage(await users.list(q.role, decodeCursor(q.cursor), q.limit + 1), q.limit, toUserDto),
-    );
+  list(q: ListUsersDto['query']): Promise<List<UserDto>> {
+    return this.uow.read(async ({ users }) => toList(await users.search(q), q, toUserDto));
   }
 
   /** A one-time password the person must change at first sign-in. */

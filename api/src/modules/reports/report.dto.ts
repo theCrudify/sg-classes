@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { CLASS_STATUS } from '../../core/codes.generated.js';
+import { listQuery } from '../../core/http/listing.js';
+import type { RequestDto } from '../../core/middlewares/validate.js';
 
 export const ClassProfit = z
   .object({
@@ -29,9 +31,29 @@ export const ClassProfit = z
   .meta({ id: 'ClassProfit' });
 export type ClassProfitDto = z.infer<typeof ClassProfit>;
 
+export const PROFIT_SORTS = [
+  'className',
+  'revenue',
+  'tutorCost',
+  'margin',
+  'earnedMargin',
+  'prepaid',
+  'overhead',
+  'marginAfterOverhead',
+  'createdAt',
+] as const;
+export const ProfitabilityRequest = {
+  query: listQuery(PROFIT_SORTS, { sort: 'createdAt', dir: 'desc' }).strict(),
+};
+export type ProfitabilityListDto = RequestDto<typeof ProfitabilityRequest>;
+
+/** One page of classes; `totals` stay over every class, whatever the search. */
 export const Profitability = z
   .object({
     items: z.array(ClassProfit),
+    total: z.number().int(),
+    page: z.number().int(),
+    limit: z.number().int(),
     totals: z.object({
       revenue: z.number().int(),
       tutorCost: z.number().int(),
@@ -59,7 +81,13 @@ export const Dashboard = z
         balanceMinutes: z.number().int(),
       }),
     ),
-    classes: z.array(ClassProfit),
+    totals: z
+      .object({
+        revenue: z.number().int(),
+        earnedMargin: z.number().int(),
+        prepaid: z.number().int().describe('Paid but not yet taught: Σ max(0, revenue − consumedValue)'),
+      })
+      .describe('Over every class; the per-class table is GET /admin/reports/profitability'),
   })
   .meta({ id: 'Dashboard' });
 export type DashboardDto = z.infer<typeof Dashboard>;

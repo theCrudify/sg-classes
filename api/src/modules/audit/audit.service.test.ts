@@ -17,17 +17,21 @@ class FakeAudit implements IAuditRepository {
     created_at: new Date(Date.UTC(2026, 0, 3 - i)),
   }));
   async record(_e: AuditEntry) {}
-  async list(filter: { entity?: string }, _c: unknown, take: number) {
-    return this.rows.filter((r) => !filter.entity || r.entity === filter.entity).slice(0, take);
+  async list(q: { entity?: string | undefined; page: number; limit: number }) {
+    const hits = this.rows.filter((r) => !q.entity || r.entity === q.entity);
+    return hits
+      .slice((q.page - 1) * q.limit, q.page * q.limit)
+      .map((r) => ({ ...r, total_count: hits.length }));
   }
 }
 
 describe('AuditService', () => {
-  it('pages with a cursor when more rows exist', async () => {
+  it('pages with a total and keeps the entity filter', async () => {
     const service = new AuditService(new FakeUnitOfWork({ audit: new FakeAudit() }));
-    const page = await service.list({ limit: 2 });
+    const q = { sort: 'createdAt', dir: 'desc', page: 1, limit: 2 } as const;
+    const page = await service.list(q);
+    expect(page).toMatchObject({ total: 3, page: 1, limit: 2 });
     expect(page.items).toHaveLength(2);
-    expect(page.nextCursor).not.toBeNull();
-    expect((await service.list({ limit: 2, entity: 'invoice' })).nextCursor).toBeNull();
+    expect(await service.list({ ...q, entity: 'invoice' })).toMatchObject({ total: 1 });
   });
 });
