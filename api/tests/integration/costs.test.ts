@@ -47,11 +47,17 @@ describe.skipIf(!hasStack)('overhead, forecast and trends (phase 17)', () => {
     expect(cost.status).toBe(201);
     const report = await request(app).get('/api/v1/admin/reports/profitability').set(admin);
     const byName = (n: string) => report.body.items.find((i: { className: string }) => i.className === n);
+    // The lessons are taught but not approved: their tutor cost is accrued, not ignored.
     expect(byName('Math Olympiad — Group A')).toMatchObject({
       overhead: 750000,
-      marginAfterOverhead: -750000,
+      tutorCostAccrued: 3000000,
+      marginAfterOverhead: -3750000,
     });
-    expect(byName('Science Club')).toMatchObject({ overhead: 250000, marginAfterOverhead: -250000 });
+    expect(byName('Science Club')).toMatchObject({
+      overhead: 250000,
+      tutorCostAccrued: 1000000,
+      marginAfterOverhead: -1250000,
+    });
     expect(report.body.totals.overhead).toBe(1000000);
     const listed = await request(app)
       .get(`/api/v1/admin/costs?month=${monthKey(1)}`)

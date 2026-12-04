@@ -6414,12 +6414,14 @@ export interface components {
             revenue: number;
             /** @description Approved tutor earnings */
             tutorCost: number;
-            /** @description revenue − tutorCost, as the brief defines it */
+            /** @description Lessons taught but not yet approved, at their snapshot tutor rate */
+            tutorCostAccrued: number;
+            /** @description revenue − (tutorCost + tutorCostAccrued): what students paid minus what tutors earn */
             margin: number;
             consumedHours: number;
             /** @description Hours debited × package rate */
             consumedValue: number;
-            /** @description consumedValue − tutorCost */
+            /** @description consumedValue − (tutorCost + tutorCostAccrued) */
             earnedMargin: number;
             /** @description Direct costs plus shared costs allocated by hours taught */
             overhead: number;
@@ -6430,6 +6432,7 @@ export interface components {
             totals: {
                 revenue: number;
                 tutorCost: number;
+                tutorCostAccrued: number;
                 margin: number;
                 earnedMargin: number;
                 overhead: number;

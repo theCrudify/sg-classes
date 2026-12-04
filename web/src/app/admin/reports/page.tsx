@@ -14,6 +14,7 @@ import { TrendChart } from './TrendChart';
 export default async function AdminReportsPage() {
   if (!(await getFeatures()).costsForecast) notFound();
   const t = await getTranslations('admin.reports');
+  const td = await getTranslations('admin.dashboard');
   const locale = await getLocale();
   const costs = await costService();
   const [forecast, trends, profit] = await Promise.all([
@@ -31,7 +32,7 @@ export default async function AdminReportsPage() {
     <>
       <PageHeader title={t('title')} />
       <Card className="mb-6">
-        <CardTitle>{t('trend', { months: trends.months.length })}</CardTitle>
+        <CardTitle description={t('trendHelp')}>{t('trend', { months: trends.months.length })}</CardTitle>
         <TrendChart
           data={trends.months.map((m) => ({ ...m, month: formatMonth(m.month, locale) }))}
           labels={labels}
@@ -62,13 +63,27 @@ export default async function AdminReportsPage() {
           ]}
           rows={profit.items.map((c) => ({
             id: c.classId,
-            values: [c.className, c.revenue, c.tutorCost, c.margin, c.overhead, c.marginAfterOverhead],
+            values: [
+              c.className,
+              c.revenue,
+              c.tutorCost + c.tutorCostAccrued,
+              c.margin,
+              c.overhead,
+              c.marginAfterOverhead,
+            ],
             cells: [
               <span key="n" className="font-medium">
                 {c.className}
               </span>,
               <Money key="r" amount={c.revenue} />,
-              <Money key="t" amount={c.tutorCost} />,
+              <span key="t" className="flex flex-col items-end">
+                <Money amount={c.tutorCost + c.tutorCostAccrued} />
+                {c.tutorCostAccrued > 0 && (
+                  <span className="text-[11px] text-muted">
+                    {td('awaiting', { amount: new Intl.NumberFormat('id-ID').format(c.tutorCostAccrued) })}
+                  </span>
+                )}
+              </span>,
               <Money key="m" amount={c.margin} />,
               <Money key="o" amount={c.overhead} />,
               <span

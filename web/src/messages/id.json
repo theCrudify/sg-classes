@@ -376,20 +376,23 @@
       "revenue": "Pendapatan",
       "tutorCost": "Honor tutor",
       "margin": "Margin",
-      "earnedMargin": "Terpakai",
-      "marginHelp": "Margin = tagihan lunas − honor tutor yang disetujui, sesuai brief. Margin terpakai hanya menghitung jam yang sudah dipakai, agar jam prabayar tidak dianggap untung.",
+      "earnedMargin": "Margin diperoleh",
+      "marginHelp": "Margin diperoleh = jam yang sudah diajarkan × tarif siswa − honor tutor untuk semua pertemuan yang sudah diajar (disetujui atau menunggu approval). Uang prabayar belum menjadi margin sampai jamnya diajarkan.",
       "lowHoursTitle": "Sisa jam menipis",
       "noneLow": "Tidak ada siswa yang hampir habis jam.",
       "eyebrow": "Dasbor",
       "greeting": "Senang bertemu lagi, {name}",
       "subtitle": "Jam, tagihan, review dan margin di semua kelas.",
       "newClass": "Kelas baru",
-      "revenueHint": "Dari Rp{revenue} yang dibayar",
       "openInvoices": "Tagihan terbuka yang perlu ditagih",
       "claimsHint": "Siswa melapor sudah bayar",
       "logbooksHint": "Sudah diajukan, menunggu Anda",
       "allClasses": "Semua kelas",
-      "lowHoursHint": "Siswa di bawah batas isi ulang"
+      "lowHoursHint": "Siswa di bawah batas isi ulang",
+      "earnedLabel": "Margin diperoleh",
+      "earnedHint": "Rp{paid} dibayar · Rp{prepaid} prabayar, belum diajarkan",
+      "prepaid": "Prabayar",
+      "awaiting": "Rp{amount} menunggu approval"
     },
     "students": {
       "title": "Siswa",
@@ -544,7 +547,8 @@
       "cashExpected": "Kas diharapkan (tagihan terbuka)",
       "perClass": "Per kelas, sepanjang waktu",
       "class": "Kelas",
-      "help": "Perkiraan memakai jadwal bulan depan yang sudah dibuat: honor tutor sesuai tarif tiap pertemuan, pendapatan sesuai tarif paket tiap siswa aktif."
+      "help": "Perkiraan memakai jadwal bulan depan yang sudah dibuat: honor tutor sesuai tarif tiap pertemuan, pendapatan sesuai tarif paket tiap siswa aktif.",
+      "trendHelp": "Basis kas: pendapatan dihitung di bulan dibayar, honor tutor di bulan pertemuan diajar (disetujui atau menunggu approval). Bulan pembayaran terlihat tinggi, bulan pemakaian jam menanggung biayanya."
     },
     "adjust": {
       "adjust": "Sesuaikan jam",

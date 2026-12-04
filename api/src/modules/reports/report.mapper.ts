@@ -5,6 +5,8 @@ import type { ClassProfitDto } from './report.dto.js';
 export function toClassProfitDto(r: ProfitRow): ClassProfitDto {
   const revenue = Number(r.revenue);
   const tutorCost = Number(r.tutor_cost);
+  const tutorCostAccrued = Number(r.tutor_cost_accrued);
+  const cost = tutorCost + tutorCostAccrued;
   const consumedValue = Number(r.consumed_value);
   const overhead = Number(r.overhead);
   return {
@@ -17,11 +19,12 @@ export function toClassProfitDto(r: ProfitRow): ClassProfitDto {
     tutorRate: Number(r.tutor_rate),
     revenue,
     tutorCost,
-    margin: revenue - tutorCost,
+    tutorCostAccrued,
+    margin: revenue - cost,
     consumedHours: r.consumed_minutes / 60,
     consumedValue,
-    earnedMargin: consumedValue - tutorCost,
+    earnedMargin: consumedValue - cost,
     overhead,
-    marginAfterOverhead: revenue - tutorCost - overhead,
+    marginAfterOverhead: revenue - cost - overhead,
   };
 }
