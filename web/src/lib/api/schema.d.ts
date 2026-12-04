@@ -244,8 +244,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "name" | "tutor" | "seats" | "studentRate" | "tutorRate" | "status" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                 };
                 header?: never;
                 path?: never;
@@ -259,10 +262,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["AdminClassPage"];
+                        "application/json": components["schemas"]["AdminClassList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -502,10 +505,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Students on a class with their status and hours left */
+        /** Students on a class with their status and hours left; searched, sorted and paged */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    sort?: "name" | "status" | "balance" | "activatedAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -514,16 +523,16 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Students */
+                /** @description Page */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ClassStudents"];
+                        "application/json": components["schemas"]["ClassStudentList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -5790,9 +5799,11 @@ export interface components {
             isActive: boolean;
             price: number;
         };
-        AdminClassPage: {
+        AdminClassList: {
             items: components["schemas"]["AdminClass"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         AdminClass: {
             /** Format: uuid */
@@ -5828,8 +5839,11 @@ export interface components {
             /** @default false */
             confirmUnprofitable: boolean;
         };
-        ClassStudents: {
+        ClassStudentList: {
             items: components["schemas"]["ClassStudent"][];
+            total: number;
+            page: number;
+            limit: number;
         };
         ClassStudent: {
             /** Format: uuid */

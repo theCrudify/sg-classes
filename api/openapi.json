@@ -308,7 +308,7 @@
           "price"
         ]
       },
-      "AdminClassPage": {
+      "AdminClassList": {
         "type": "object",
         "properties": {
           "items": {
@@ -317,16 +317,21 @@
               "$ref": "#/components/schemas/AdminClass"
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "limit"
         ]
       },
       "AdminClass": {
@@ -454,7 +459,7 @@
         ],
         "additionalProperties": false
       },
-      "ClassStudents": {
+      "ClassStudentList": {
         "type": "object",
         "properties": {
           "items": {
@@ -462,10 +467,22 @@
             "items": {
               "$ref": "#/components/schemas/ClassStudent"
             }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
-          "items"
+          "items",
+          "total",
+          "page",
+          "limit"
         ]
       },
       "ClassStudent": {
@@ -4481,22 +4498,64 @@
         "parameters": [
           {
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50
+              "type": "string",
+              "maxLength": 100
             },
             "required": false,
-            "name": "limit",
+            "name": "q",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "maxLength": 200
+              "enum": [
+                "name",
+                "tutor",
+                "seats",
+                "studentRate",
+                "tutorRate",
+                "status",
+                "createdAt"
+              ],
+              "default": "createdAt"
             },
             "required": false,
-            "name": "cursor",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
             "in": "query"
           }
         ],
@@ -4506,13 +4565,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminClassPage"
+                  "$ref": "#/components/schemas/AdminClassList"
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {
@@ -4765,7 +4824,7 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Students on a class with their status and hours left",
+        "summary": "Students on a class with their status and hours left; searched, sorted and paged",
         "parameters": [
           {
             "schema": {
@@ -4775,21 +4834,80 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "status",
+                "balance",
+                "activatedAt"
+              ],
+              "default": "name"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
           }
         ],
         "responses": {
           "200": {
-            "description": "Students",
+            "description": "Page",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ClassStudents"
+                  "$ref": "#/components/schemas/ClassStudentList"
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {

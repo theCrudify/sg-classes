@@ -4,6 +4,7 @@ import { AppError, NotFoundError, ValidationError } from '../../core/errors/AppE
 import type { ErrorCode } from '../../core/errors/errorCodes.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
 import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
+import { toList, type List } from '../../core/http/listing.js';
 import { SeatPolicy } from '../../domain/SeatPolicy.js';
 import type { Clock } from '../../lib/clock.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
@@ -14,10 +15,12 @@ import type { ClassRow, IClassRepository } from './class.repository.js';
 import type {
   AdminClassDto,
   CatalogClassDto,
-  ClassStudentsDto,
+  ClassStudentDto,
+  ClassStudentsRequestDto,
   ChangeImpactDto,
   ClassPatchDto,
   CreateClassDto,
+  AdminClassListDto,
   ListClassesDto,
   TutorClassDetailDto,
   TutorClassDto,
@@ -42,11 +45,8 @@ export class ClassService {
     private readonly clock: Clock,
   ) {}
 
-  list(query: ListClassesDto['query']): Promise<Page<AdminClassDto>> {
-    return this.uow.read(async ({ classes }) => {
-      const rows = await classes.list({ onlyOpen: false }, decodeCursor(query.cursor), query.limit + 1);
-      return toPage(rows, query.limit, toAdminClassDto);
-    });
+  list(query: AdminClassListDto['query']): Promise<List<AdminClassDto>> {
+    return this.uow.read(async ({ classes }) => toList(await classes.search(query), query, toAdminClassDto));
   }
 
   /** D6: open classes with public fields only. */
@@ -90,21 +90,18 @@ export class ClassService {
   }
 
   /** Who is on the class: every live enrollment with its status and hours left. */
-  async students(id: string): Promise<ClassStudentsDto> {
+  async students(id: string, query: ClassStudentsRequestDto['query']): Promise<List<ClassStudentDto>> {
     return this.uow.read(async ({ classes }) => {
       if (!(await classes.findById(id))) throw new NotFoundError('Class not found.');
-      const rows = await classes.students(id);
-      return {
-        items: rows.map((r) => ({
-          enrollmentId: r.enrollment_id,
-          studentId: r.student_id,
-          fullName: r.full_name,
-          email: r.email,
-          status: r.status as ClassStudentsDto['items'][number]['status'],
-          activatedAt: r.activated_at?.toISOString() ?? null,
-          balanceMinutes: Number(r.balance_minutes),
-        })),
-      };
+      return toList(await classes.students(id, query), query, (r) => ({
+        enrollmentId: r.enrollment_id,
+        studentId: r.student_id,
+        fullName: r.full_name,
+        email: r.email,
+        status: r.status as ClassStudentDto['status'],
+        activatedAt: r.activated_at?.toISOString() ?? null,
+        balanceMinutes: Number(r.balance_minutes),
+      }));
     });
   }
 

@@ -1,3 +1,7 @@
+import { Prisma } from '../../generated/prisma/client.js';
+import { likePattern, limitOffset, orderBy } from '../../core/db/listSql.js';
+import { type ListQuery } from '../../core/http/listing.js';
+import type { ADMIN_CLASS_SORTS, CLASS_STUDENT_SORTS } from './class.dto.js';
 import type { Tx } from '../../core/db/Database.js';
 import type { Cursor } from '../../core/http/pagination.js';
 import { ROLE } from '../../core/codes.generated.js';
@@ -65,6 +69,8 @@ export interface ClassStudentRow {
 }
 
 export interface IClassRepository {
+  /** The admin's table: searched by class or tutor name, sorted and paged in SQL. */
+  search(q: ListQuery<(typeof ADMIN_CLASS_SORTS)[number]>): Promise<(ClassRow & { total_count: number })[]>;
   list(
     filter: { onlyOpen: boolean; tutorId?: string },
     cursor: Cursor | undefined,
@@ -72,8 +78,11 @@ export interface IClassRepository {
   ): Promise<ClassRow[]>;
   /** Names and statuses of live students; tutors see names only (A6). */
   roster(classId: string): Promise<RosterRow[]>;
-  /** The admin's roster: every live enrollment with its hours left, in one query. */
-  students(classId: string): Promise<ClassStudentRow[]>;
+  /** The admin's roster: live enrollments with hours left, searched by name or email, sorted and paged in SQL. */
+  students(
+    classId: string,
+    q: ListQuery<(typeof CLASS_STUDENT_SORTS)[number]>,
+  ): Promise<(ClassStudentRow & { total_count: number })[]>;
   findById(id: string): Promise<ClassRow | null>;
   /** Locks the class row; the capacity trigger takes the same lock, so enrollments serialise. */
   lock(id: string): Promise<ClassRow | null>;
@@ -93,6 +102,34 @@ export interface IClassRepository {
 
 export class ClassRepository implements IClassRepository {
   constructor(private readonly db: Tx) {}
+
+  search(q: ListQuery<(typeof ADMIN_CLASS_SORTS)[number]>) {
+    const like = likePattern(q.q);
+    const sorts = {
+      name: Prisma.sql`lower(c.name)`,
+      tutor: Prisma.sql`lower(t.full_name)`,
+      seats: Prisma.sql`seats.taken`,
+      studentRate: Prisma.sql`r.student_rate`,
+      tutorRate: Prisma.sql`r.tutor_rate`,
+      status: Prisma.sql`s.sort_order`,
+      createdAt: Prisma.sql`c.created_at`,
+    };
+    return this.db.$queryRaw<(ClassRow & { total_count: number })[]>`
+      select c.id, c.name, c.description, c.tutor_id, t.full_name as tutor_name, c.capacity, c.package_hours,
+             c.status, s.accepts_enrollment, r.student_rate, r.tutor_rate, seats.taken as seats_taken,
+             c.created_at, c.updated_at, count(*) over()::int as total_count
+      from app.classes c
+      join app.class_statuses s on s.code = c.status
+      join app.class_rates r on r.class_id = c.id
+      join app.profiles t on t.id = c.tutor_id
+      cross join lateral (
+        select count(*)::int as taken from app.enrollments e
+        where e.class_id = c.id and e.is_live and app.holds_seat(e.status, e.seat_held_until)
+      ) seats
+      where (${like}::text is null or c.name ilike ${like} or t.full_name ilike ${like})
+      ${orderBy(sorts, q, Prisma.sql`c.id`)}
+      ${limitOffset(q)}`;
+  }
 
   // One query per list: seats are counted in a lateral subquery, never per row in code.
   async list(
@@ -128,13 +165,26 @@ export class ClassRepository implements IClassRepository {
       order by p.full_name`;
   }
 
-  students(classId: string): Promise<ClassStudentRow[]> {
-    return this.db.$queryRaw<ClassStudentRow[]>`
+  students(classId: string, q: ListQuery<(typeof CLASS_STUDENT_SORTS)[number]>) {
+    const like = likePattern(q.q);
+    const sorts = {
+      name: Prisma.sql`lower(p.full_name)`,
+      status: Prisma.sql`s.sort_order`,
+      balance: Prisma.sql`balance_minutes`,
+      activatedAt: Prisma.sql`e.activated_at`,
+    };
+    return this.db.$queryRaw<(ClassStudentRow & { total_count: number })[]>`
       select e.id as enrollment_id, e.student_id, p.full_name, p.email, e.status, e.activated_at,
-             coalesce((select sum(h.delta_minutes) from app.hour_ledger h where h.enrollment_id = e.id), 0)::int as balance_minutes
-      from app.enrollments e join app.profiles p on p.id = e.student_id
+             coalesce((select sum(h.delta_minutes) from app.hour_ledger h where h.enrollment_id = e.id), 0)::int as balance_minutes,
+             count(*) over()::int as total_count
+      from app.enrollments e
+      join app.profiles p on p.id = e.student_id
+      join app.enrollment_statuses s on s.code = e.status
       where e.class_id = ${classId}::uuid and e.is_live
-      order by p.full_name`;
+        and (${like}::text is null or p.full_name ilike ${like} or p.email ilike ${like}
+             or s.code ilike ${like} or s.label_en ilike ${like} or s.label_id ilike ${like})
+      ${orderBy(sorts, q, Prisma.sql`e.id`)}
+      ${limitOffset(q)}`;
   }
 
   async findById(id: string): Promise<ClassRow | null> {
