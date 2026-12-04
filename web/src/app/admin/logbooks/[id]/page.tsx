@@ -99,7 +99,7 @@ export default async function AdminLogbookPage({ params }: { params: Promise<{ i
             <ReviewActions
               id={lb.id}
               total={preview.total}
-              lessonsLabel={String(preview.lines.length)}
+              lessonCount={preview.lines.length}
               lessons={lb.lessons.map(({ lesson }) => ({
                 id: lesson.id,
                 label: formatRange(lesson.startsAt, lesson.endsAt, locale),
