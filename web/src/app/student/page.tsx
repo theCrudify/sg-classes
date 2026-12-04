@@ -1,3 +1,4 @@
+import { HowItWorks } from '@/components/ui/HowItWorks';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ArrowRight, CalendarClock, GraduationCap, Receipt, Search } from 'lucide-react';
@@ -45,6 +46,11 @@ export default async function StudentHome() {
             {t('findClass')}
           </Link>
         }
+      />
+      <HowItWorks
+        title={t('howTitle')}
+        steps={[t('how1'), t('how2'), t('how3'), t('how4')]}
+        open={classes.length === 0}
       />
       <StatStrip>
         <Stat

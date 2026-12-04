@@ -1,3 +1,4 @@
+import { HowItWorks } from '@/components/ui/HowItWorks';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { AlertTriangle, ArrowRight, CheckCircle2, Plus } from 'lucide-react';
@@ -38,6 +39,7 @@ export default async function AdminDashboard() {
           </Link>
         }
       />
+      <HowItWorks title={t('howTitle')} steps={[t('how1'), t('how2'), t('how3'), t('how4')]} />
       <StatStrip className="mb-6">
         <Stat
           emphasis

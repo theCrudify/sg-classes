@@ -1,3 +1,5 @@
+import { taughtPending } from '@/features/earnings/pending';
+import { HowItWorks } from '@/components/ui/HowItWorks';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import {
@@ -60,6 +62,7 @@ export default async function TutorHome() {
           </Link>
         }
       />
+      <HowItWorks title={t('howTitle')} steps={[t('how1'), t('how2'), t('how3'), t('how4')]} />
       <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           emphasis
@@ -71,7 +74,7 @@ export default async function TutorHome() {
         <Stat
           icon={<Hourglass />}
           label={t('pending')}
-          value={<Money amount={statement.monthPending} />}
+          value={<Money amount={taughtPending(statement.lines)} />}
           href="/tutor/earnings"
         />
         <Stat

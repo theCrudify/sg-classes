@@ -36,6 +36,7 @@ export default async function AdminPayoutsPage({
     <>
       <PageHeader
         title={t('title')}
+        description={t('subtitle')}
         action={
           <nav className="flex items-center gap-1.5">
             <Link

@@ -1,3 +1,4 @@
+import { formatRupiah } from '@/lib/format/money';
 import { getTranslations } from 'next-intl/server';
 import { Banknote, Receipt, WalletCards } from 'lucide-react';
 import { PdfLink } from '@/components/ui/PdfLink';
@@ -70,8 +71,12 @@ export default async function StudentInvoicesPage() {
                     </p>
                     <Callout icon={<Banknote />}>
                       <p className="font-semibold">{t('simulationTitle')}</p>
-                      <p>{t('simulationBody', { number: i.number })}</p>
-                      <p className="num mt-1">{t('simulationAccount')}</p>
+                      <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+                        <li>{t('pay1', { amount: formatRupiah(i.amountDue), number: i.number })}</li>
+                        <li>{t('pay2')}</li>
+                        <li>{t('pay3')}</li>
+                      </ol>
+                      <p className="mt-1.5 text-xs text-muted">{t('demo')}</p>
                     </Callout>
                     {i.claimedAt ? (
                       <p className="text-sm">

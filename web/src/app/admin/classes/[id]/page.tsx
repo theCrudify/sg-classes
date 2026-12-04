@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { Card, CardTitle } from '@/components/ui/Card';
+import { Callout, Card, CardTitle } from '@/components/ui/Card';
+import { ProfitTable } from '@/features/classes/components/ProfitTable';
+import { profitableFrom } from '@/features/classes/economics';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Money } from '@/components/ui/Money';
 import { EmptyState, PageHeader, Stat, StatStrip } from '@/components/ui/States';
@@ -73,17 +75,51 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
       <StatStrip className="mb-4">
         <Stat label={t('seats')} value={`${cls.seatsTaken} / ${cls.capacity}`} />
         <Stat label={t('packagePrice')} value={<Money amount={cls.packagePrice} />} />
-        <Stat label={t('breakEven')} value={cls.breakEvenSeats} />
+        <Stat
+          label={t('profitableFrom')}
+          value={
+            profitableFrom(cls.studentRate, cls.tutorRate) <= cls.capacity
+              ? t('studentsCount', { count: profitableFrom(cls.studentRate, cls.tutorRate) })
+              : t('neverProfitable')
+          }
+        />
         <Stat label={t('tutor')} value={<span className="text-base font-medium">{cls.tutorName}</span>} />
       </StatStrip>
-      {pnl && (
+      {pnl && (pnl.revenue !== 0 || pnl.tutorCost + pnl.tutorCostAccrued !== 0) ? (
         <StatStrip className="mb-6">
-          <Stat label={t('revenue')} value={<Money amount={pnl.revenue} />} />
-          <Stat label={t('tutorCost')} value={<Money amount={pnl.tutorCost} />} />
-          <Stat emphasis label={t('margin')} value={<Money amount={pnl.margin} />} />
-          <Stat label={t('earnedMargin')} value={<Money amount={pnl.earnedMargin} />} />
+          <Stat label={t('revenue')} value={<Money amount={pnl.revenue} />} hint={t('revenueHint')} />
+          <Stat
+            label={t('tutorCost')}
+            value={<Money amount={pnl.tutorCost + pnl.tutorCostAccrued} />}
+            hint={t('tutorCostHint')}
+          />
+          <Stat
+            emphasis
+            label={t('earnedMargin')}
+            value={<Money amount={pnl.earnedMargin} />}
+            hint={t('earnedHint')}
+          />
+          <Stat
+            label={t('prepaid')}
+            value={<Money amount={Math.max(0, pnl.revenue - pnl.consumedValue)} />}
+            hint={t('prepaidHint')}
+          />
         </StatStrip>
+      ) : (
+        <div className="mb-6">
+          <Callout>{t('noMoneyYet')}</Callout>
+        </div>
       )}
+      <Card className="mb-6">
+        <CardTitle>{t('simulation')}</CardTitle>
+        <ProfitTable
+          capacity={cls.capacity}
+          packageHours={cls.packageHours}
+          studentRate={cls.studentRate}
+          tutorRate={cls.tutorRate}
+          enrolled={cls.seatsTaken}
+        />
+      </Card>
       <section className="mb-6">
         <h2 className="mb-3 text-[15px] font-semibold tracking-tight text-navy">{tl('title')}</h2>
         {lessons.items.length === 0 ? (

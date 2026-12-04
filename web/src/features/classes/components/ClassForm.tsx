@@ -3,12 +3,13 @@
 import { useActionState, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
+import { formatRupiah } from '@/lib/format/money';
+import { ProfitTable } from './ProfitTable';
 import { Callout } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { FormError, SubmitButton } from '@/components/ui/FormBits';
 import { useToast } from '@/components/ui/Toast';
-import { formatRupiah } from '@/lib/format/money';
 import type { ActionError, ActionResult } from '@/lib/api/errors';
 import { createClassAction, previewClassChangeAction, updateClassAction } from '../classes.actions';
 import type { AdminClass, ChangeImpact, Tutor } from '../classes.service';
@@ -55,8 +56,14 @@ export function ClassForm({
   const [form, setForm] = useState<FormData | null>(null);
 
   const revenueFull = v.capacity * v.studentRate;
-  const breakEven = v.studentRate > 0 ? Math.ceil(v.tutorRate / v.studentRate) : 0;
   const unprofitable = revenueFull <= v.tutorRate;
+  // Editing shows the table only as a preview of a change; the page above shows the current one.
+  const economicsChanged =
+    !initial ||
+    v.capacity !== initial.capacity ||
+    v.packageHours !== initial.packageHours ||
+    v.studentRate !== initial.studentRate ||
+    v.tutorRate !== initial.tutorRate;
   const error = initial ? editError : createState && !createState.ok ? createState.error : undefined;
   const fe = (name: string) => error?.fieldErrors?.[name]?.map((k) => (tv.has(k) ? tv(k) : k));
   const set =
@@ -102,7 +109,7 @@ export function ClassForm({
             ))}
           </Select>
         </Field>
-        <Field id="capacity" label={t('capacity')} errors={fe('capacity')}>
+        <Field id="capacity" label={t('capacity')} hint={t('capacityHint')} errors={fe('capacity')}>
           <Input
             id="capacity"
             name="capacity"
@@ -112,7 +119,12 @@ export function ClassForm({
             onChange={set('capacity')}
           />
         </Field>
-        <Field id="packageHours" label={t('packageHours')} errors={fe('packageHours')}>
+        <Field
+          id="packageHours"
+          label={t('packageHours')}
+          hint={t('packageHoursHint', { price: formatRupiah((v.packageHours || 0) * (v.studentRate || 0)) })}
+          errors={fe('packageHours')}
+        >
           <Input
             id="packageHours"
             name="packageHours"
@@ -125,7 +137,7 @@ export function ClassForm({
         <Field
           id="studentRate"
           label={t('studentRate')}
-          hint={formatRupiah(v.studentRate || 0)}
+          hint={t('studentRateHint', { amount: formatRupiah(v.studentRate || 0) })}
           errors={fe('studentRate')}
         >
           <Input
@@ -141,7 +153,7 @@ export function ClassForm({
         <Field
           id="tutorRate"
           label={t('tutorRate')}
-          hint={formatRupiah(v.tutorRate || 0)}
+          hint={t('tutorRateHint', { amount: formatRupiah(v.tutorRate || 0) })}
           errors={fe('tutorRate')}
         >
           <Input
@@ -158,14 +170,19 @@ export function ClassForm({
       <Field id="description" label={t('description')} errors={fe('description')}>
         <Textarea id="description" name="description" value={v.description} onChange={set('description')} />
       </Field>
-      <Callout tone={unprofitable ? 'danger' : 'accent'}>
-        {t('economics', {
-          capacity: v.capacity,
-          revenue: formatRupiah(revenueFull),
-          cost: formatRupiah(v.tutorRate),
-          breakEven,
-        })}
-      </Callout>
+      {economicsChanged && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold">{initial ? t('simulationAfter') : t('simulation')}</p>
+          <ProfitTable
+            capacity={v.capacity}
+            packageHours={v.packageHours}
+            studentRate={v.studentRate}
+            tutorRate={v.tutorRate}
+            enrolled={initial?.seatsTaken}
+          />
+        </div>
+      )}
+      {unprofitable && <Callout tone="danger">{t('unprofitableWarning')}</Callout>}
       {unprofitable && (
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="confirmUnprofitable" className="h-4 w-4 accent-navy" />
