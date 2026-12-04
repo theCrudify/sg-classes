@@ -1,7 +1,5 @@
-import express, { Router, type Express } from 'express';
-// Namespace import: Vercel type-checks helmet through its CommonJS types, where the default
-// import is not callable; `.default` is the middleware under both ESM and CommonJS.
-import * as helmet from 'helmet';
+import express, { Router, type Express, type RequestHandler } from 'express';
+import helmetModule from 'helmet';
 import cors from 'cors';
 import pino from 'pino';
 import { loadEnv, type Env } from './config/env.js';
@@ -12,12 +10,17 @@ import { generateOpenApi } from './core/openapi/registry.js';
 import { apiRoutes } from './routes.js';
 import { internalRoutes } from './modules/internal/internal.routes.js';
 
+// shortcut: Vercel type-checks helmet through types where the default export is not callable,
+// so it is typed here; at runtime it is the helmet function (ESM and CommonJS). Drop when helmet
+// ships a "types" export condition.
+const helmet = helmetModule as unknown as () => RequestHandler;
+
 export function buildApp(env: Env, container: Container): Express {
   const logger = pino({ level: env.NODE_ENV === 'test' ? 'silent' : 'info' });
   const app = express();
   app.disable('x-powered-by');
   app.use(requestId);
-  app.use(helmet.default());
+  app.use(helmet());
   app.use(cors({ origin: env.WEB_ORIGIN.split(','), credentials: false }));
   app.use(express.json({ limit: '100kb' }));
 
