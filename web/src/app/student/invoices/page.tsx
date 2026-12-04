@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { Banknote, Download, Receipt, WalletCards } from 'lucide-react';
-import { buttonClass } from '@/components/ui/Button';
+import { Banknote, Receipt, WalletCards } from 'lucide-react';
+import { PdfLink } from '@/components/ui/PdfLink';
 import { Callout, Card } from '@/components/ui/Card';
 import { DateTimeWIB } from '@/components/ui/DateTimeWIB';
 import { Money } from '@/components/ui/Money';
@@ -13,6 +13,7 @@ import { refundService } from '@/features/refunds/refunds.service';
 
 export default async function StudentInvoicesPage() {
   const t = await getTranslations('student.invoices');
+  const tc = await getTranslations('common');
   const invoices = await invoiceService();
   const [page, features, credit] = await Promise.all([
     invoices.studentList(),
@@ -82,15 +83,17 @@ export default async function StudentInvoicesPage() {
                   </>
                 )}
                 <div className="flex flex-wrap items-center gap-2 border-t border-cloud pt-4">
-                  <a href={`/files/documents/invoice/${i.id}`} className={buttonClass('ghost', 'sm')}>
-                    <Download />
-                    {t('downloadInvoice')}
-                  </a>
+                  <PdfLink
+                    href={`/files/documents/invoice/${i.id}`}
+                    label={t('downloadInvoice')}
+                    downloadLabel={tc('download')}
+                  />
                   {i.status === 'paid' && (
-                    <a href={`/files/documents/receipt/${i.id}`} className={buttonClass('ghost', 'sm')}>
-                      <Download />
-                      {t('downloadReceipt')}
-                    </a>
+                    <PdfLink
+                      href={`/files/documents/receipt/${i.id}`}
+                      label={t('downloadReceipt')}
+                      downloadLabel={tc('download')}
+                    />
                   )}
                 </div>
                 {i.paidAt && (
@@ -118,9 +121,11 @@ export default async function StudentInvoicesPage() {
                   <div className="flex flex-col items-end gap-1">
                     <Money amount={r.amount} className="text-lg font-semibold" />
                     <StatusBadge group="refund_statuses" code={r.status} />
-                    <a href={`/files/documents/credit-note/${r.id}`} className="text-xs underline">
-                      {t('downloadCreditNote')}
-                    </a>
+                    <PdfLink
+                      href={`/files/documents/credit-note/${r.id}`}
+                      label={t('downloadCreditNote')}
+                      downloadLabel={tc('download')}
+                    />
                   </div>
                 </Card>
               </li>

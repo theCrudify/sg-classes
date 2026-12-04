@@ -26,7 +26,8 @@
       "pagination": "Pages",
       "previous": "Previous page",
       "next": "Next page"
-    }
+    },
+    "download": "Download"
   },
   "nav": {
     "home": "Home",
@@ -213,9 +214,9 @@
       "creditBalance": "Account credit for your next invoice:",
       "creditApplied": "Credit applied",
       "amountDue": "to pay",
-      "downloadInvoice": "Invoice (PDF)",
-      "downloadReceipt": "Receipt (PDF)",
-      "downloadCreditNote": "PDF"
+      "downloadInvoice": "Invoice",
+      "downloadReceipt": "Receipt",
+      "downloadCreditNote": "Credit note"
     },
     "class": {
       "hours": "Hours",
@@ -345,7 +346,9 @@
       "revert": "Revert payment",
       "revertTitle": "Revert this payment?",
       "revertMessage": "{number} goes back to unpaid and {hours} hours are taken back. Only possible while none of those hours were used.",
-      "reverted": "Payment reverted."
+      "reverted": "Payment reverted.",
+      "invoicePdf": "Invoice",
+      "receiptPdf": "Receipt"
     },
     "lessons": {
       "title": "Lessons",

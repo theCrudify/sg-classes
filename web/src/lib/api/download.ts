@@ -3,8 +3,9 @@ import { getAccessToken } from './session';
 /**
  * Streams a PDF from the API to the browser with the session's bearer token: a plain link
  * cannot carry the Authorization header. The API still decides who may read the document.
+ * Shown inline so the browser's viewer can print it; `?download=1` saves it instead.
  */
-export async function proxyPdf(path: string): Promise<Response> {
+export async function proxyPdf(path: string, download = false): Promise<Response> {
   const token = await getAccessToken();
   if (!token) return new Response('Unauthorized', { status: 401 });
   const res = await fetch(
@@ -18,7 +19,10 @@ export async function proxyPdf(path: string): Promise<Response> {
   return new Response(res.body, {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': res.headers.get('content-disposition') ?? 'attachment',
+      'Content-Disposition': (res.headers.get('content-disposition') ?? 'attachment').replace(
+        /^attachment/,
+        download ? 'attachment' : 'inline',
+      ),
       'Cache-Control': 'private, no-store',
     },
   });
