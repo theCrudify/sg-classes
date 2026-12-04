@@ -87,12 +87,7 @@ export default async function AdminInvoicesPage({
             ],
             cells: [
               <span key="n">
-                <a
-                  href={`/files/documents/invoice/${i.id}`}
-                  className="num underline-offset-4 hover:underline"
-                >
-                  {i.number}
-                </a>
+                <span className="num font-medium">{i.number}</span>
                 <br />
                 <StatusBadge group="invoice_kinds" code={i.kind} />
               </span>,
@@ -114,13 +109,13 @@ export default async function AdminInvoicesPage({
                 <PdfLink
                   href={`/files/documents/invoice/${i.id}`}
                   label={t('invoicePdf')}
-                  downloadLabel={tc('download')}
+                  printLabel={tc('print')}
                 />
                 {i.status === 'paid' && (
                   <PdfLink
                     href={`/files/documents/receipt/${i.id}`}
                     label={t('receiptPdf')}
-                    downloadLabel={tc('download')}
+                    printLabel={tc('print')}
                   />
                 )}
                 <InvoiceActions

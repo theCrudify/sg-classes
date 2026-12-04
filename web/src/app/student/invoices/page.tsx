@@ -91,13 +91,13 @@ export default async function StudentInvoicesPage() {
                   <PdfLink
                     href={`/files/documents/invoice/${i.id}`}
                     label={t('downloadInvoice')}
-                    downloadLabel={tc('download')}
+                    printLabel={tc('print')}
                   />
                   {i.status === 'paid' && (
                     <PdfLink
                       href={`/files/documents/receipt/${i.id}`}
                       label={t('downloadReceipt')}
-                      downloadLabel={tc('download')}
+                      printLabel={tc('print')}
                     />
                   )}
                 </div>
@@ -129,7 +129,7 @@ export default async function StudentInvoicesPage() {
                     <PdfLink
                       href={`/files/documents/credit-note/${r.id}`}
                       label={t('downloadCreditNote')}
-                      downloadLabel={tc('download')}
+                      printLabel={tc('print')}
                     />
                   </div>
                 </Card>

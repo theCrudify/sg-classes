@@ -100,7 +100,7 @@ export default async function TutorEarningsPage({
                   </strong>
                 </span>
                 <StatusBadge group="payout_statuses" code={p.status} />
-                <PdfLink href={`/files/payslips/${p.id}`} label={t('slip')} downloadLabel={tc('download')} />
+                <PdfLink href={`/files/payslips/${p.id}`} label={t('slip')} printLabel={tc('print')} />
               </li>
             ))}
           </ul>

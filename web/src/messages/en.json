@@ -27,7 +27,8 @@
       "previous": "Previous page",
       "next": "Next page"
     },
-    "download": "Download"
+    "download": "Download",
+    "print": "Open to print"
   },
   "nav": {
     "home": "Home",
