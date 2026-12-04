@@ -1,7 +1,8 @@
 import { errorResponses, registry } from '../../core/openapi/registry.js';
 import type { RoleRouters } from '../../core/http/RoleRouters.js';
 import type { ReportController } from './report.controller.js';
-import { Dashboard, Forecast, Profitability, Trends } from './report.dto.js';
+import { validate } from '../../core/middlewares/validate.js';
+import { Dashboard, Forecast, Profitability, ProfitabilityRequest, Trends } from './report.dto.js';
 import type { RequestHandler } from 'express';
 
 const json = <T>(schema: T) => ({ content: { 'application/json': { schema } } });
@@ -18,9 +19,10 @@ registry.registerPath({
   path: '/admin/reports/profitability',
   tags: ['Admin'],
   summary: 'Per-class money view',
+  request: { query: ProfitabilityRequest.query },
   responses: {
     200: { description: 'Profitability', ...json(Profitability) },
-    ...errorResponses('FORBIDDEN'),
+    ...errorResponses('FORBIDDEN', 'VALIDATION_FAILED'),
   },
 });
 
@@ -43,5 +45,5 @@ export function reportRoutes(r: RoleRouters, c: ReportController, gate: RequestH
   r.admin.get('/reports/forecast', gate, c.forecast);
   r.admin.get('/reports/trends', gate, c.trends);
   r.admin.get('/dashboard', c.dashboard);
-  r.admin.get('/reports/profitability', c.profitability);
+  r.admin.get('/reports/profitability', validate(ProfitabilityRequest), c.profitability);
 }

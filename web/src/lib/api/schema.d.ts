@@ -2923,6 +2923,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tutor/earnings/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The month's lessons with what each earns and where it stands */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    sort?: "startsAt" | "className" | "minutes" | "amount" | "status";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                    month?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StatementLineList"];
+                    };
+                };
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description FORBIDDEN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/reports/tutor-earnings": {
         parameters: {
             query?: never;
@@ -2934,6 +3004,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "tutorName" | "lessons" | "minutes" | "amount";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
                     month?: string;
                 };
                 header?: never;
@@ -2951,7 +3026,7 @@ export interface paths {
                         "application/json": components["schemas"]["TutorEarningsReport"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3839,7 +3914,13 @@ export interface paths {
         /** Per-class money view */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    sort?: "className" | "revenue" | "tutorCost" | "margin" | "earnedMargin" | "prepaid" | "overhead" | "marginAfterOverhead" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -3855,7 +3936,7 @@ export interface paths {
                         "application/json": components["schemas"]["Profitability"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -5091,6 +5172,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "month" | "className" | "category" | "amount";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
                     month?: string;
                 };
                 header?: never;
@@ -5716,7 +5802,13 @@ export interface paths {
         /** Every tunable value with its allowed range and who changed it last */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    sort?: "key" | "description" | "range" | "updatedAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -5732,7 +5824,7 @@ export interface paths {
                         "application/json": components["schemas"]["Settings"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -6370,10 +6462,21 @@ export interface components {
         };
         EarningsStatement: {
             month: string;
-            lines: components["schemas"]["StatementLine"][];
             monthApproved: number;
+            /** @description Every lesson not approved yet, upcoming ones included */
             monthPending: number;
+            monthUpcoming: number;
+            upcomingLessons: number;
+            /** @description Taught lessons awaiting an entry or approval */
+            monthTaughtPending: number;
+            awaitingEntryLessons: number;
             allTimeApproved: number;
+        };
+        StatementLineList: {
+            items: components["schemas"]["StatementLine"][];
+            total: number;
+            page: number;
+            limit: number;
         };
         StatementLine: {
             /** Format: uuid */
@@ -6393,6 +6496,9 @@ export interface components {
             month: string;
             items: components["schemas"]["TutorEarningsRow"][];
             total: number;
+            page: number;
+            limit: number;
+            totalAmount: number;
         };
         TutorEarningsRow: {
             /** Format: uuid */
@@ -6614,7 +6720,28 @@ export interface components {
                 className: string;
                 balanceMinutes: number;
             }[];
-            classes: components["schemas"]["ClassProfit"][];
+            /** @description Over every class; the per-class table is GET /admin/reports/profitability */
+            totals: {
+                revenue: number;
+                earnedMargin: number;
+                /** @description Paid but not yet taught: Σ max(0, revenue − consumedValue) */
+                prepaid: number;
+            };
+        };
+        Profitability: {
+            items: components["schemas"]["ClassProfit"][];
+            total: number;
+            page: number;
+            limit: number;
+            totals: {
+                revenue: number;
+                tutorCost: number;
+                tutorCostAccrued: number;
+                margin: number;
+                earnedMargin: number;
+                overhead: number;
+                marginAfterOverhead: number;
+            };
         };
         ClassProfit: {
             /** Format: uuid */
@@ -6643,18 +6770,6 @@ export interface components {
             overhead: number;
             /** @description earnedMargin − overhead */
             marginAfterOverhead: number;
-        };
-        Profitability: {
-            items: components["schemas"]["ClassProfit"][];
-            totals: {
-                revenue: number;
-                tutorCost: number;
-                tutorCostAccrued: number;
-                margin: number;
-                earnedMargin: number;
-                overhead: number;
-                marginAfterOverhead: number;
-            };
         };
         Forecast: {
             month: string;
@@ -6824,6 +6939,9 @@ export interface components {
         };
         CostList: {
             items: components["schemas"]["Cost"][];
+            total: number;
+            page: number;
+            limit: number;
         };
         Cost: {
             /** Format: uuid */
@@ -6932,6 +7050,9 @@ export interface components {
         };
         Settings: {
             items: components["schemas"]["Setting"][];
+            total: number;
+            page: number;
+            limit: number;
         };
         Setting: {
             key: string;

@@ -2094,16 +2094,24 @@
           "month": {
             "type": "string"
           },
-          "lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StatementLine"
-            }
-          },
           "monthApproved": {
             "type": "integer"
           },
           "monthPending": {
+            "type": "integer",
+            "description": "Every lesson not approved yet, upcoming ones included"
+          },
+          "monthUpcoming": {
+            "type": "integer"
+          },
+          "upcomingLessons": {
+            "type": "integer"
+          },
+          "monthTaughtPending": {
+            "type": "integer",
+            "description": "Taught lessons awaiting an entry or approval"
+          },
+          "awaitingEntryLessons": {
             "type": "integer"
           },
           "allTimeApproved": {
@@ -2112,10 +2120,39 @@
         },
         "required": [
           "month",
-          "lines",
           "monthApproved",
           "monthPending",
+          "monthUpcoming",
+          "upcomingLessons",
+          "monthTaughtPending",
+          "awaitingEntryLessons",
           "allTimeApproved"
+        ]
+      },
+      "StatementLineList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementLine"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
         ]
       },
       "StatementLine": {
@@ -2180,12 +2217,24 @@
           },
           "total": {
             "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "totalAmount": {
+            "type": "integer"
           }
         },
         "required": [
           "month",
           "items",
-          "total"
+          "total",
+          "page",
+          "limit",
+          "totalAmount"
         ]
       },
       "TutorEarningsRow": {
@@ -3006,11 +3055,26 @@
               ]
             }
           },
-          "classes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ClassProfit"
-            }
+          "totals": {
+            "type": "object",
+            "properties": {
+              "revenue": {
+                "type": "integer"
+              },
+              "earnedMargin": {
+                "type": "integer"
+              },
+              "prepaid": {
+                "type": "integer",
+                "description": "Paid but not yet taught: Σ max(0, revenue − consumedValue)"
+              }
+            },
+            "required": [
+              "revenue",
+              "earnedMargin",
+              "prepaid"
+            ],
+            "description": "Over every class; the per-class table is GET /admin/reports/profitability"
           }
         },
         "required": [
@@ -3018,7 +3082,69 @@
           "claimsToVerify",
           "logbooksAwaitingReview",
           "lowBalance",
-          "classes"
+          "totals"
+        ]
+      },
+      "Profitability": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassProfit"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "revenue": {
+                "type": "integer"
+              },
+              "tutorCost": {
+                "type": "integer"
+              },
+              "tutorCostAccrued": {
+                "type": "integer"
+              },
+              "margin": {
+                "type": "integer"
+              },
+              "earnedMargin": {
+                "type": "integer"
+              },
+              "overhead": {
+                "type": "integer"
+              },
+              "marginAfterOverhead": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "revenue",
+              "tutorCost",
+              "tutorCostAccrued",
+              "margin",
+              "earnedMargin",
+              "overhead",
+              "marginAfterOverhead"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "totals"
         ]
       },
       "ClassProfit": {
@@ -3103,56 +3229,6 @@
           "earnedMargin",
           "overhead",
           "marginAfterOverhead"
-        ]
-      },
-      "Profitability": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ClassProfit"
-            }
-          },
-          "totals": {
-            "type": "object",
-            "properties": {
-              "revenue": {
-                "type": "integer"
-              },
-              "tutorCost": {
-                "type": "integer"
-              },
-              "tutorCostAccrued": {
-                "type": "integer"
-              },
-              "margin": {
-                "type": "integer"
-              },
-              "earnedMargin": {
-                "type": "integer"
-              },
-              "overhead": {
-                "type": "integer"
-              },
-              "marginAfterOverhead": {
-                "type": "integer"
-              }
-            },
-            "required": [
-              "revenue",
-              "tutorCost",
-              "tutorCostAccrued",
-              "margin",
-              "earnedMargin",
-              "overhead",
-              "marginAfterOverhead"
-            ]
-          }
-        },
-        "required": [
-          "items",
-          "totals"
         ]
       },
       "Forecast": {
@@ -3828,10 +3904,22 @@
             "items": {
               "$ref": "#/components/schemas/Cost"
             }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
-          "items"
+          "items",
+          "total",
+          "page",
+          "limit"
         ]
       },
       "Cost": {
@@ -4239,10 +4327,22 @@
             "items": {
               "$ref": "#/components/schemas/Setting"
             }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
-          "items"
+          "items",
+          "total",
+          "page",
+          "limit"
         ]
       },
       "Setting": {
@@ -7667,6 +7767,127 @@
         }
       }
     },
+    "/tutor/earnings/lines": {
+      "get": {
+        "tags": [
+          "Tutor"
+        ],
+        "summary": "The month's lessons with what each earns and where it stands",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "startsAt",
+                "className",
+                "minutes",
+                "amount",
+                "status"
+              ],
+              "default": "startsAt"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "month",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementLineList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/reports/tutor-earnings": {
       "get": {
         "tags": [
@@ -7674,6 +7895,65 @@
         ],
         "summary": "Approved earnings per tutor for a month",
         "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tutorName",
+                "lessons",
+                "minutes",
+                "amount"
+              ],
+              "default": "tutorName"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
           {
             "schema": {
               "type": "string",
@@ -7696,7 +7976,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {
@@ -8576,6 +8856,72 @@
           "Admin"
         ],
         "summary": "Per-class money view",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "className",
+                "revenue",
+                "tutorCost",
+                "margin",
+                "earnedMargin",
+                "prepaid",
+                "overhead",
+                "marginAfterOverhead",
+                "createdAt"
+              ],
+              "default": "createdAt"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Profitability",
@@ -8588,7 +8934,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {
@@ -9973,6 +10319,65 @@
           {
             "schema": {
               "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "month",
+                "className",
+                "category",
+                "amount"
+              ],
+              "default": "month"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
               "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
             },
             "required": false,
@@ -10621,6 +11026,67 @@
           "Admin"
         ],
         "summary": "Every tunable value with its allowed range and who changed it last",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "key",
+                "description",
+                "range",
+                "updatedAt"
+              ],
+              "default": "key"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Settings",
@@ -10633,7 +11099,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {

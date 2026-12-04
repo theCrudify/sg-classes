@@ -2,7 +2,15 @@ import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import type { SettlementService } from '../ledger/settlement.service.js';
 import type { SettingsService } from '../settings/settings.service.js';
 import type { IReportRepository } from './report.repository.js';
-import type { DashboardDto, ForecastDto, ProfitabilityDto, TrendsDto } from './report.dto.js';
+import type {
+  ClassProfitDto,
+  DashboardDto,
+  ForecastDto,
+  ProfitabilityDto,
+  ProfitabilityListDto,
+  TrendsDto,
+} from './report.dto.js';
+import { listInMemory } from '../../core/http/listing.js';
 import { WibMonth } from '../../domain/WibMonth.js';
 import type { Clock } from '../../lib/clock.js';
 import { toClassProfitDto } from './report.mapper.js';
@@ -81,10 +89,16 @@ export class ReportService {
     };
   }
 
-  /** I3: margin (paid − what tutors earn, taught lessons included), beside the earned margin. */
-  async profitability(): Promise<ProfitabilityDto> {
+  /** Every class's money view, in the repository's order (newest class first). */
+  private async classProfits(): Promise<ClassProfitDto[]> {
     await this.settlement.settleDue();
-    const items = (await this.uow.read(({ reports }) => reports.profitability())).map(toClassProfitDto);
+    return (await this.uow.read(({ reports }) => reports.profitability())).map(toClassProfitDto);
+  }
+
+  /** I3: margin (paid − what tutors earn, taught lessons included), beside the earned margin. */
+  async profitability(query: ProfitabilityListDto['query']): Promise<ProfitabilityDto> {
+    const items = await this.classProfits();
+    const rank = new Map(items.map((c, i) => [c.classId, i]));
     const sum = (
       k:
         | 'revenue'
@@ -96,7 +110,21 @@ export class ReportService {
         | 'marginAfterOverhead',
     ) => items.reduce((s, i) => s + i[k], 0);
     return {
-      items,
+      ...listInMemory(items, query, {
+        text: (c) => [c.className],
+        sort: {
+          className: (c) => c.className,
+          revenue: (c) => c.revenue,
+          tutorCost: (c) => c.tutorCost + c.tutorCostAccrued,
+          margin: (c) => c.margin,
+          earnedMargin: (c) => c.earnedMargin,
+          prepaid: prepaid,
+          overhead: (c) => c.overhead,
+          marginAfterOverhead: (c) => c.marginAfterOverhead,
+          // Rows arrive newest first, so a lower rank is a later created_at.
+          createdAt: (c) => -rank.get(c.classId)!,
+        },
+      }),
       totals: {
         revenue: sum('revenue'),
         tutorCost: sum('tutorCost'),
@@ -111,14 +139,10 @@ export class ReportService {
 
   /** The admin's queues and KPIs; each widget is one grouped query. */
   async dashboard(): Promise<DashboardDto> {
-    await this.settlement.settleDue();
+    const classes = await this.classProfits();
     const threshold = await this.settings.int('low_balance_minutes');
     return this.uow.read(async ({ reports }) => {
-      const [counts, low, classes] = await Promise.all([
-        reports.counts(),
-        reports.lowBalances(threshold, 10),
-        reports.profitability(),
-      ]);
+      const [counts, low] = await Promise.all([reports.counts(), reports.lowBalances(threshold, 10)]);
       return {
         unpaidInvoices: { count: counts.unpaid_count, total: Number(counts.unpaid_total) },
         claimsToVerify: counts.claims_to_verify,
@@ -130,8 +154,15 @@ export class ReportService {
           className: l.class_name,
           balanceMinutes: l.balance_minutes,
         })),
-        classes: classes.map(toClassProfitDto),
+        totals: {
+          revenue: classes.reduce((s, c) => s + c.revenue, 0),
+          earnedMargin: classes.reduce((s, c) => s + c.earnedMargin, 0),
+          prepaid: classes.reduce((s, c) => s + prepaid(c), 0),
+        },
       };
     });
   }
 }
+
+/** Paid for but not taught yet; a class that taught more than was paid owes nothing back. */
+const prepaid = (c: ClassProfitDto) => Math.max(0, c.revenue - c.consumedValue);

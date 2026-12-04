@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SETTING_VALUE_TYPE } from '../../core/codes.generated.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
+import { listQuery, listSchema } from '../../core/http/listing.js';
 
 export const SettingItem = z
   .object({
@@ -14,7 +15,12 @@ export const SettingItem = z
     updatedAt: z.iso.datetime(),
   })
   .meta({ id: 'Setting' });
-export const SettingsResponse = z.object({ items: z.array(SettingItem) }).meta({ id: 'Settings' });
+export const SettingsResponse = listSchema(SettingItem, 'Settings');
+export const SETTING_SORTS = ['key', 'description', 'range', 'updatedAt'] as const;
+export const ListSettingsRequest = {
+  query: listQuery(SETTING_SORTS, { sort: 'key', dir: 'asc' }).strict(),
+};
+export type ListSettingsDto = RequestDto<typeof ListSettingsRequest>;
 export type SettingItemDto = z.infer<typeof SettingItem>;
 
 export const UpdateSettingRequest = {
