@@ -56,6 +56,7 @@ export interface RosterRow {
   student_id: string;
   full_name: string;
   status: string;
+  balance_minutes: number;
 }
 
 export interface ClassStudentRow {
@@ -76,8 +77,10 @@ export interface IClassRepository {
     cursor: Cursor | undefined,
     take: number,
   ): Promise<ClassRow[]>;
-  /** Names and statuses of live students; tutors see names only (A6). */
+  /** Live students with hours left; tutors see names and hours, never money (A6 widened). */
   roster(classId: string): Promise<RosterRow[]>;
+  /** Minutes of lessons still to be deducted (active, not settled), past or future. */
+  unsettledMinutes(classId: string): Promise<number>;
   /** The admin's roster: live enrollments with hours left, searched by name or email, sorted and paged in SQL. */
   students(
     classId: string,
@@ -159,10 +162,20 @@ export class ClassRepository implements IClassRepository {
 
   roster(classId: string): Promise<RosterRow[]> {
     return this.db.$queryRaw<RosterRow[]>`
-      select e.student_id, p.full_name, e.status from app.enrollments e
+      select e.student_id, p.full_name, e.status,
+             coalesce((select sum(h.delta_minutes) from app.hour_ledger h where h.enrollment_id = e.id), 0)::int as balance_minutes
+      from app.enrollments e
       join app.profiles p on p.id = e.student_id
       where e.class_id = ${classId}::uuid and e.is_live
       order by p.full_name`;
+  }
+
+  async unsettledMinutes(classId: string): Promise<number> {
+    const [row] = await this.db.$queryRaw<{ m: number }[]>`
+      select coalesce(sum(extract(epoch from (ends_at - starts_at)) / 60), 0)::int as m
+      from app.lessons
+      where class_id = ${classId}::uuid and is_active and settled_at is null`;
+    return row?.m ?? 0;
   }
 
   students(classId: string, q: ListQuery<(typeof CLASS_STUDENT_SORTS)[number]>) {

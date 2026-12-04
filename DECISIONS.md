@@ -98,6 +98,7 @@ Supabase (Postgres + Auth, Singapore) and two Vercel projects in `sin1`, closest
 - **Payment postings**: each payment of an invoice is a ledger posting, so a reverted invoice can be paid again without a double credit.
 - **Account credit applied by trigger**: so it reaches every invoice, including automatic top-ups issued by settlement SQL.
 - **PDF downloads through the web**: a route handler forwards the session's bearer token, because a link cannot carry it; the API still checks ownership.
+- **Tutors see students' hours left (A6 widened)**: the tutor class detail lists each student's paid hours and what is left after the scheduled lessons, and the add-lesson form warns when a lesson goes past them. A6 kept the tutor to names so no money leaks; hours are not money, and without them a tutor can schedule lessons nobody has paid for while still earning the fee. The student rate and revenue stay hidden.
 - **`config.jsonc`**: the current Supabase CLI writes JSONC instead of `config.toml`; sign-ups are off there.
 
 ## Next steps (another day)

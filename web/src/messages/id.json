@@ -775,7 +775,9 @@
       "monthSummary": "{count} pertemuan · {hours} jam",
       "calendarHintAll": "Setiap kelas punya warna sendiri. Klik tanggal untuk melihat, mengubah atau menambah pertemuan.",
       "pickForNew": "Untuk kelas mana?",
-      "pickForNewHint": "Pilih kelas untuk pertemuan pada {date}."
+      "pickForNewHint": "Pilih kelas untuk pertemuan pada {date}.",
+      "overPaid": "Pertemuan ini melebihi jam yang sudah dibayar oleh: {names}. Pertemuan tetap bisa dibuat, tetapi jam yang belum dibayar tidak terpotong sampai siswa membayar isi ulang.",
+      "overPaidName": "{name} (sisa {hours} jam)"
     },
     "class": {
       "logbook": "Logbook bulan ini",
@@ -904,7 +906,12 @@
       "scheduledValue": "{lessons} pertemuan · {hours} jam",
       "decimal": ",",
       "students": "Siswa di kelas ini",
-      "noStudents": "Belum ada siswa."
+      "noStudents": "Belum ada siswa.",
+      "unsettled": "Jadwal yang belum memotong jam",
+      "hoursValue": "{hours} jam",
+      "coverOk": "Jam terbayar cukup: setelah semua jadwal, sisa paling sedikit {hours} jam per siswa.",
+      "coverShort": "Jam terbayar tidak cukup untuk pertemuan berikutnya: setelah semua jadwal, sisa paling sedikit {hours} jam. Sistem menagih isi ulang otomatis.",
+      "studentHours": "Sisa {left} jam · setelah jadwal {after} jam"
     }
   },
   "notifications": {

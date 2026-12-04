@@ -101,7 +101,13 @@ export default async function NewLessonPage({
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Card>
           <CardTitle>{t('addFor', { date: formatDate(`${day}T12:00:00+07:00`, locale) })}</CardTitle>
-          <DayLessonForm classId={spec.id} day={day} isPast={day < today} rules={features.lessonRules} />
+          <DayLessonForm
+            classId={spec.id}
+            day={day}
+            isPast={day < today}
+            rules={features.lessonRules}
+            roster={spec.roster}
+          />
         </Card>
         <Card>
           <CardTitle>{t('specTitle')}</CardTitle>

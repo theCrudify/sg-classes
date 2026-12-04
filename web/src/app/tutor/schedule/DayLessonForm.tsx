@@ -21,11 +21,14 @@ export function DayLessonForm({
   day,
   isPast,
   rules,
+  roster,
 }: {
   classId: string;
   day: string;
   isPast: boolean;
   rules: { minMinutes: number; maxMinutes: number; stepMinutes: number };
+  /** Hours each student has left once already-scheduled lessons are taught. */
+  roster: { fullName: string; status: string; afterScheduledMinutes: number }[];
 }) {
   const t = useTranslations('tutor.schedule');
   const tv = useTranslations('validation');
@@ -46,6 +49,8 @@ export function DayLessonForm({
     return r;
   }, null);
   const times = date && time ? lessonTimes(date, time, minutes) : null;
+  // Students whose paid hours don't cover this lesson; pending ones haven't paid and aren't charged.
+  const short = roster.filter((s) => s.status !== 'pending' && s.afterScheduledMinutes < minutes);
   const err = state && !state.ok ? state.error : undefined;
   const fe = (n: string) => err?.fieldErrors?.[n]?.map((k) => (tv.has(k) ? tv(k) : k));
   const hm = (local: string) => local.slice(11);
@@ -100,6 +105,23 @@ export function DayLessonForm({
             <span className="text-muted"> · {t('nextDay')}</span>
           )}
         </p>
+      )}
+      {short.length > 0 && (
+        <Callout tone="danger">
+          {t('overPaid', {
+            names: short
+              .map((s) =>
+                t('overPaidName', {
+                  name: s.fullName,
+                  hours: String(Math.max(0, Math.round((s.afterScheduledMinutes / 60) * 10) / 10)).replace(
+                    '.',
+                    t('decimal'),
+                  ),
+                }),
+              )
+              .join(', '),
+          })}
+        </Callout>
       )}
       {isPast && <Callout>{t('pastNote')}</Callout>}
       {err && !err.fieldErrors && <FormError error={err} />}

@@ -775,7 +775,9 @@
       "monthSummary": "{count} lessons · {hours} h",
       "calendarHintAll": "Each class has its own colour. Click a date to see, change or add lessons.",
       "pickForNew": "Which class?",
-      "pickForNewHint": "Pick the class for the lesson on {date}."
+      "pickForNewHint": "Pick the class for the lesson on {date}.",
+      "overPaid": "This lesson goes past the hours paid by: {names}. You can still add it, but unpaid hours are not deducted until the student pays the top-up.",
+      "overPaidName": "{name} ({hours} h left)"
     },
     "class": {
       "logbook": "This month's logbook",
@@ -904,7 +906,12 @@
       "scheduledValue": "{lessons} lessons · {hours} h",
       "decimal": ".",
       "students": "Students on this class",
-      "noStudents": "No students yet."
+      "noStudents": "No students yet.",
+      "unsettled": "Scheduled, not yet deducted",
+      "hoursValue": "{hours} h",
+      "coverOk": "Paid hours cover the schedule: after every scheduled lesson, the lowest student has {hours} h left.",
+      "coverShort": "Paid hours don't cover another lesson: after every scheduled lesson, the lowest student has {hours} h left. A top-up invoice is issued automatically.",
+      "studentHours": "{left} h left · {after} h after the schedule"
     }
   },
   "notifications": {

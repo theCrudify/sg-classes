@@ -6199,8 +6199,13 @@ export interface components {
             status: "active" | "archived";
             tutorRate: number;
             seatsTaken: number;
+            unsettledMinutes: number;
             roster: {
                 fullName: string;
+                /** @enum {string} */
+                status: "active" | "ended" | "exhausted" | "pending";
+                balanceMinutes: number;
+                afterScheduledMinutes: number;
             }[];
         };
         EnrollResponse: {
