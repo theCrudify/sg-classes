@@ -1,5 +1,7 @@
 import express, { Router, type Express } from 'express';
-import helmet from 'helmet';
+// Namespace import: Vercel type-checks helmet through its CommonJS types, where the default
+// import is not callable; `.default` is the middleware under both ESM and CommonJS.
+import * as helmet from 'helmet';
 import cors from 'cors';
 import pino from 'pino';
 import { loadEnv, type Env } from './config/env.js';
@@ -15,7 +17,7 @@ export function buildApp(env: Env, container: Container): Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(requestId);
-  app.use(helmet());
+  app.use(helmet.default());
   app.use(cors({ origin: env.WEB_ORIGIN.split(','), credentials: false }));
   app.use(express.json({ limit: '100kb' }));
 
