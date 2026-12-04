@@ -32,6 +32,7 @@ function setup(access: boolean) {
     new FakeUnitOfWork({ ledger, enrollments }),
     settlement,
     new FixedClock(new Date()),
+    { int: async () => 240 },
   );
   return { service, settled: () => settled };
 }
@@ -51,6 +52,17 @@ describe('LedgerService', () => {
   it('hides the ledger of a class the student has not paid for', async () => {
     await expect(setup(false).service.classLedger(STUDENT, 'math', { limit: 50 })).rejects.toMatchObject({
       code: 'NOT_FOUND',
+    });
+  });
+
+  it('refuses an adjustment larger than the longest lesson before touching the ledger', async () => {
+    const admin = { ...STUDENT, role: 'admin' } as typeof STUDENT;
+    await expect(setup(true).service.adjust(admin, 'e1', 241, 'Too much')).rejects.toMatchObject({
+      code: 'ADJUSTMENT_TOO_LARGE',
+      details: { maxMinutes: 240 },
+    });
+    await expect(setup(true).service.adjust(admin, 'e1', -241, 'Too much')).rejects.toMatchObject({
+      code: 'ADJUSTMENT_TOO_LARGE',
     });
   });
 });

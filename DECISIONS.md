@@ -43,7 +43,7 @@ Each decision is enforced in code and covered by a test; the scenario numbers re
 
 ### D10 — Accounts, corrections and documents
 
-- **Chosen**: no self sign-up; admins create tutor and student accounts through the Supabase Admin API with a one-time password that must be changed at first sign-in, and deactivate accounts (sign-in banned at the provider, API refuses the profile at once, history kept). Disputes are a signed hour adjustment with a required reason, a ledger row like any other. Students download their invoices, receipts and credit notes as PDFs.
+- **Chosen**: no self sign-up; admins create tutor and student accounts through the Supabase Admin API with a one-time password that must be changed at first sign-in, and deactivate accounts (sign-in banned at the provider, API refuses the profile at once, history kept). Disputes are a signed hour adjustment with a required reason, a ledger row like any other, capped at one lesson (`lesson_max_minutes`, 4 h by default) and never below the hours left: it corrects a lesson, while anything larger is a refund or a new invoice (`422 ADJUSTMENT_TOO_LARGE`; the dialog shows and enforces the range). Students download their invoices, receipts and credit notes as PDFs.
 - **Rejected**: editing balances or invoices by hand (nothing would explain the change later).
 - **Proof**: scenarios 46, 47, 48.
 

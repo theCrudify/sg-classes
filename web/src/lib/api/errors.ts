@@ -27,6 +27,7 @@ export const ERROR_CODES = [
   'PACKAGE_NOT_OFFERED',
   'REFUND_EXCEEDS_BALANCE',
   'PAYOUT_MONTH_OPEN',
+  'ADJUSTMENT_TOO_LARGE',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -55,6 +56,7 @@ export function toActionError(e: ApiError): ActionError {
   if (code === 'LOGBOOK_INCOMPLETE') values.count = Array.isArray(d.missing) ? d.missing.length : 0;
   if (code === 'TUTOR_SCHEDULE_CONFLICT') values.count = Array.isArray(d.conflicts) ? d.conflicts.length : 0;
   if (code === 'CAPACITY_BELOW_ENROLLED') values.count = Number(d.seatsTaken ?? 0);
+  if (code === 'ADJUSTMENT_TOO_LARGE') values.hours = Number(d.maxMinutes ?? 0) / 60;
   const fieldErrors = (d.fieldErrors as Record<string, string[]> | undefined) ?? undefined;
   return { code, values, fieldErrors };
 }

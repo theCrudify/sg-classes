@@ -155,7 +155,7 @@ describe.skipIf(!hasStack)('accounts, reschedules, credits, adjustments and docu
     ).toBe(450000);
   });
 
-  it('scenario 46: an adjustment without a reason is 400; +60 minutes with one shows to the student and is audit-logged', async () => {
+  it('scenario 46: an adjustment without a reason is 400; +60 minutes with one shows to the student and is audit-logged; more than one lesson (240 min) is 422', async () => {
     const admin = await as(SEEDED.admin);
     const { enrollmentId } = await paid(SEEDED.citra);
     const bad = await request(app)
@@ -188,8 +188,9 @@ describe.skipIf(!hasStack)('accounts, reschedules, credits, adjustments and docu
     const tooMuch = await request(app)
       .post(`/api/v1/admin/enrollments/${enrollmentId}/adjustments`)
       .set(admin)
-      .send({ minutes: -1000, reason: 'Mistake' });
-    expect(tooMuch.status).toBe(400);
+      .send({ minutes: -241, reason: 'Mistake' });
+    expect(tooMuch.status).toBe(422);
+    expect(tooMuch.body.error.code).toBe('ADJUSTMENT_TOO_LARGE');
   });
 
   it('scenario 48: a student downloads their own invoice and receipt PDFs; another student’s is 404', async () => {

@@ -422,7 +422,7 @@ Endpoints added by the improvements:
 | GET, POST, PATCH | `/admin/users` | Admin | List, create tutor or student, deactivate |
 | POST | `/me/password` | Any | Change password; required at first login |
 
-Error codes added by the improvements: `PACKAGE_NOT_OFFERED` (422), `REFUND_EXCEEDS_BALANCE` (409), `PAYOUT_MONTH_OPEN` (409, a logbook of that month is not approved yet).
+Error codes added by the improvements: `PACKAGE_NOT_OFFERED` (422), `REFUND_EXCEEDS_BALANCE` (409), `PAYOUT_MONTH_OPEN` (409, a logbook of that month is not approved yet), `ADJUSTMENT_TOO_LARGE` (422, an hour adjustment longer than the longest lesson).
 
 ## Part E — Acceptance tests and Definition of Done
 

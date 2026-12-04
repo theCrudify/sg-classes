@@ -28,7 +28,7 @@ export function RefundButton({
       variant="destructive"
       triggerVariant="ghost"
     >
-      <Field id={`rh-${enrollmentId}`} label={t('hours')}>
+      <Field id={`rh-${enrollmentId}`} label={t('hours')} hint={t('hoursRange', { max: hoursLeft })}>
         <Input
           id={`rh-${enrollmentId}`}
           name="hours"

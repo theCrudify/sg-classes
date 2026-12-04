@@ -112,7 +112,7 @@ export function buildContainer(env: Env, overrides: { db?: Database; clock?: Clo
   const settlement = new SettlementService(uow, settings, clock);
   const enrollments = new EnrollmentService(uow, settings, clock, settlement);
   const invoices = new InvoiceService(uow, settings, clock, settlement);
-  const ledger = new LedgerService(uow, settlement, clock);
+  const ledger = new LedgerService(uow, settlement, clock, settings);
   const lessons = new LessonService(uow, clock);
   const earnings = new EarningsService(uow, clock);
   const logbooks = new LogbookService(uow, earnings, clock);
