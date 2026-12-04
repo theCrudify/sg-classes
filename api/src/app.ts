@@ -28,7 +28,8 @@ export function buildApp(env: Env, container: Container): Express {
     try {
       await container.db.ping();
       res.json({ status: 'ok', db: 'ok' });
-    } catch {
+    } catch (e) {
+      logger.error({ err: (e as Error).message }, 'health: database ping failed');
       res.status(503).json({ status: 'degraded', db: 'unreachable' });
     }
   });
