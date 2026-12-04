@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { AlertTriangle, ArrowRight, CheckCircle2, Plus } from 'lucide-react';
 import { buttonClass } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { TutorPay } from '@/features/reports/components/TutorPay';
 import { Money } from '@/components/ui/Money';
 import { PageHeader, Stat, StatStrip } from '@/components/ui/States';
 import { DataTable } from '@/components/ui/DataTable';
@@ -87,6 +88,7 @@ export default async function AdminDashboard() {
               { label: t('class') },
               { label: t('revenue'), numeric: true },
               { label: t('tutorCost'), numeric: true },
+              { label: t('margin'), numeric: true },
               { label: t('earnedMargin'), numeric: true },
               { label: t('prepaid'), numeric: true },
             ]}
@@ -95,7 +97,8 @@ export default async function AdminDashboard() {
               values: [
                 c.className,
                 c.revenue,
-                c.tutorCost + c.tutorCostAccrued,
+                c.tutorCost,
+                c.margin,
                 c.earnedMargin,
                 c.revenue - c.consumedValue,
               ],
@@ -108,14 +111,8 @@ export default async function AdminDashboard() {
                   {c.className}
                 </Link>,
                 <Money key="r" amount={c.revenue} />,
-                <span key="t" className="flex flex-col items-end">
-                  <Money amount={c.tutorCost + c.tutorCostAccrued} />
-                  {c.tutorCostAccrued > 0 && (
-                    <span className="text-[11px] text-muted">
-                      {t('awaiting', { amount: new Intl.NumberFormat('id-ID').format(c.tutorCostAccrued) })}
-                    </span>
-                  )}
-                </span>,
+                <TutorPay key="t" approved={c.tutorCost} awaiting={c.tutorCostAccrued} />,
+                <Money key="m" amount={c.margin} />,
                 <span key="e" className={cn('font-semibold', c.earnedMargin < 0 && 'text-danger-strong')}>
                   <Money amount={c.earnedMargin} />
                 </span>,

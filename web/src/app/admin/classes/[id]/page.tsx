@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Callout, Card, CardTitle } from '@/components/ui/Card';
+import { TutorPay } from '@/features/reports/components/TutorPay';
+import { formatRupiah } from '@/lib/format/money';
 import { ProfitTable } from '@/features/classes/components/ProfitTable';
 import { profitableFrom } from '@/features/classes/economics';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -87,22 +89,22 @@ export default async function AdminClassPage({ params }: { params: Promise<{ id:
       </StatStrip>
       {pnl && (pnl.revenue !== 0 || pnl.tutorCost + pnl.tutorCostAccrued !== 0) ? (
         <StatStrip className="mb-6">
-          <Stat label={t('revenue')} value={<Money amount={pnl.revenue} />} hint={t('revenueHint')} />
+          <Stat
+            label={t('revenue')}
+            value={<Money amount={pnl.revenue} />}
+            hint={t('revenueHint', { prepaid: formatRupiah(Math.max(0, pnl.revenue - pnl.consumedValue)) })}
+          />
           <Stat
             label={t('tutorCost')}
-            value={<Money amount={pnl.tutorCost + pnl.tutorCostAccrued} />}
+            value={<TutorPay align="start" approved={pnl.tutorCost} awaiting={pnl.tutorCostAccrued} />}
             hint={t('tutorCostHint')}
           />
+          <Stat label={t('margin')} value={<Money amount={pnl.margin} />} hint={t('marginHint')} />
           <Stat
             emphasis
             label={t('earnedMargin')}
             value={<Money amount={pnl.earnedMargin} />}
             hint={t('earnedHint')}
-          />
-          <Stat
-            label={t('prepaid')}
-            value={<Money amount={Math.max(0, pnl.revenue - pnl.consumedValue)} />}
-            hint={t('prepaidHint')}
           />
         </StatStrip>
       ) : (

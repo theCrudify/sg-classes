@@ -20,11 +20,13 @@ export function toClassProfitDto(r: ProfitRow): ClassProfitDto {
     revenue,
     tutorCost,
     tutorCostAccrued,
-    margin: revenue - cost,
+    // The brief's margin: what students paid minus what tutors earned (approved).
+    margin: revenue - tutorCost,
     consumedHours: r.consumed_minutes / 60,
     consumedValue,
+    // Accrual view: hours delivered minus the tutor pay for every lesson taught.
     earnedMargin: consumedValue - cost,
     overhead,
-    marginAfterOverhead: revenue - cost - overhead,
+    marginAfterOverhead: consumedValue - cost - overhead,
   };
 }

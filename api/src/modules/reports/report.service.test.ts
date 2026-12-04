@@ -34,7 +34,7 @@ describe('ReportService', () => {
     expect(result.totals.margin).toBe(3450000);
   });
 
-  it('counts lessons taught but not yet approved as tutor cost, so prepaid money is not margin', async () => {
+  it('keeps the brief margin on approved earnings and accrues taught lessons in the earned margin', async () => {
     // Paid Rp3.6M; 15 h used (Rp2.25M); Rp600k approved and one 90-minute lesson awaiting approval.
     const taught = {
       ...row,
@@ -52,8 +52,9 @@ describe('ReportService', () => {
     ).profitability();
     expect(result.items[0]).toMatchObject({
       tutorCostAccrued: 150000,
-      margin: 2850000,
-      earnedMargin: 1500000,
+      margin: 3000000, // brief: paid − approved earnings
+      earnedMargin: 1500000, // accrual: taught value − all tutor pay for it
+      marginAfterOverhead: 1500000,
     });
     expect(result.totals).toMatchObject({
       tutorCost: 600000,

@@ -2968,7 +2968,8 @@
             "description": "Direct costs plus shared costs allocated by hours taught"
           },
           "marginAfterOverhead": {
-            "type": "integer"
+            "type": "integer",
+            "description": "earnedMargin − overhead"
           }
         },
         "required": [
