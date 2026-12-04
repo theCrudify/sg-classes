@@ -26,7 +26,8 @@
       "pagination": "Halaman",
       "previous": "Halaman sebelumnya",
       "next": "Halaman berikutnya"
-    }
+    },
+    "download": "Unduh"
   },
   "nav": {
     "home": "Beranda",
@@ -213,9 +214,9 @@
       "creditBalance": "Saldo kredit untuk tagihan berikutnya:",
       "creditApplied": "Kredit terpakai",
       "amountDue": "perlu dibayar",
-      "downloadInvoice": "Tagihan (PDF)",
-      "downloadReceipt": "Kuitansi (PDF)",
-      "downloadCreditNote": "PDF"
+      "downloadInvoice": "Tagihan",
+      "downloadReceipt": "Kuitansi",
+      "downloadCreditNote": "Nota kredit"
     },
     "class": {
       "hours": "Jam",
@@ -345,7 +346,9 @@
       "revert": "Batalkan pembayaran",
       "revertTitle": "Batalkan pembayaran ini?",
       "revertMessage": "{number} kembali belum dibayar dan {hours} jam ditarik kembali. Hanya bisa jika jam itu belum terpakai.",
-      "reverted": "Pembayaran dibatalkan."
+      "reverted": "Pembayaran dibatalkan.",
+      "invoicePdf": "Tagihan",
+      "receiptPdf": "Kuitansi"
     },
     "lessons": {
       "title": "Pertemuan",

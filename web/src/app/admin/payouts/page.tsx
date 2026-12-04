@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { buttonClass } from '@/components/ui/Button';
 import { Money } from '@/components/ui/Money';
 import { EmptyState, PageHeader } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { PdfLink } from '@/components/ui/PdfLink';
 import { DataTable } from '@/components/ui/DataTable';
 import { codeLabeler, getFeatures } from '@/features/meta/meta.service';
 import { payoutService } from '@/features/payouts/payouts.service';
@@ -25,6 +26,7 @@ export default async function AdminPayoutsPage({
     ? sp.month!
     : shiftMonth(currentMonthKey(), -1);
   const t = await getTranslations('admin.payouts');
+  const tc = await getTranslations('common');
   const locale = await getLocale();
   const [{ items }, label] = await Promise.all([
     payoutService().then((s) => s.adminList(month)),
@@ -99,10 +101,7 @@ export default async function AdminPayoutsPage({
               </span>,
               <StatusBadge key="s" group="payout_statuses" code={p.status} />,
               <span key="x" className="flex flex-wrap items-center gap-2">
-                <a href={`/files/payslips/${p.id}`} className={buttonClass('ghost', 'sm')}>
-                  <Download />
-                  {t('slip')}
-                </a>
+                <PdfLink href={`/files/payslips/${p.id}`} label={t('slip')} downloadLabel={tc('download')} />
                 {p.status === 'draft' && <MarkPaid id={p.id} name={p.tutorName} net={formatRupiah(p.net)} />}
               </span>,
             ],

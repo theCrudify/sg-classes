@@ -12,6 +12,7 @@ import { getFeatures } from '@/features/meta/meta.service';
 import { payoutService } from '@/features/payouts/payouts.service';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Card, CardTitle } from '@/components/ui/Card';
+import { PdfLink } from '@/components/ui/PdfLink';
 
 const TONES: Record<string, Tone> = {
   upcoming: 'muted',
@@ -29,6 +30,7 @@ export default async function TutorEarningsPage({
   const sp = await searchParams;
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.month ?? '') ? sp.month! : currentMonthKey();
   const t = await getTranslations('tutor.earnings');
+  const tc = await getTranslations('common');
   const locale = await getLocale();
   const s = await (await earningsService()).statement(month);
   const payouts = (await getFeatures()).payouts ? (await (await payoutService()).tutorList()).items : [];
@@ -96,9 +98,7 @@ export default async function TutorEarningsPage({
                   </strong>
                 </span>
                 <StatusBadge group="payout_statuses" code={p.status} />
-                <a href={`/files/payslips/${p.id}`} className="underline">
-                  {t('slip')}
-                </a>
+                <PdfLink href={`/files/payslips/${p.id}`} label={t('slip')} downloadLabel={tc('download')} />
               </li>
             ))}
           </ul>

@@ -10,6 +10,7 @@ import { DataTable } from '@/components/ui/DataTable';
 import { codeLabeler } from '@/features/meta/meta.service';
 import { invoiceService, type InvoiceStatus } from '@/features/invoices/invoices.service';
 import { InvoiceActions } from './InvoiceActions';
+import { PdfLink } from '@/components/ui/PdfLink';
 
 const FILTERS = ['all', 'unpaid', 'claimed', 'paid', 'void'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -24,6 +25,7 @@ export default async function AdminInvoicesPage({
     ? (sp.filter as Filter)
     : 'unpaid';
   const t = await getTranslations('admin.invoices');
+  const tc = await getTranslations('common');
   const query =
     filter === 'claimed'
       ? { status: 'unpaid' as InvoiceStatus, claimed: 'true' as const }
@@ -107,15 +109,28 @@ export default async function AdminInvoicesPage({
                 )}
                 {i.paymentRef && <span className="mt-1 block text-xs text-muted">{i.paymentRef}</span>}
               </span>,
-              <InvoiceActions
-                key="x"
-                id={i.id}
-                number={i.number}
-                amount={i.amount}
-                hours={i.hours}
-                status={i.status}
-                claimRef={i.claimRef}
-              />,
+              <span key="x" className="flex flex-wrap items-center gap-2">
+                <PdfLink
+                  href={`/files/documents/invoice/${i.id}`}
+                  label={t('invoicePdf')}
+                  downloadLabel={tc('download')}
+                />
+                {i.status === 'paid' && (
+                  <PdfLink
+                    href={`/files/documents/receipt/${i.id}`}
+                    label={t('receiptPdf')}
+                    downloadLabel={tc('download')}
+                  />
+                )}
+                <InvoiceActions
+                  id={i.id}
+                  number={i.number}
+                  amount={i.amount}
+                  hours={i.hours}
+                  status={i.status}
+                  claimRef={i.claimRef}
+                />
+              </span>,
             ],
           }))}
         />
