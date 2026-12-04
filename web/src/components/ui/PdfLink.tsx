@@ -2,36 +2,25 @@ import { Download, Printer } from 'lucide-react';
 import { buttonClass } from './Button';
 
 /**
- * A document opens in a new tab in the browser's PDF viewer (view and print there); the
- * icon beside it saves the file instead.
+ * The button saves the document as a PDF file; the printer icon beside it opens it in a new
+ * tab in the browser's PDF viewer, to read or print there.
  */
-export function PdfLink({
-  href,
-  label,
-  downloadLabel,
-}: {
-  href: string;
-  label: string;
-  downloadLabel: string;
-}) {
+export function PdfLink({ href, label, printLabel }: { href: string; label: string; printLabel: string }) {
   return (
     <span className="inline-flex items-center">
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener"
-        className={`${buttonClass('ghost', 'sm')} rounded-r-none`}
-      >
-        <Printer />
+      <a href={href} download className={`${buttonClass('ghost', 'sm')} rounded-r-none`}>
+        <Download />
         {label}
       </a>
       <a
-        href={`${href}?download=1`}
-        aria-label={`${downloadLabel}: ${label}`}
-        title={downloadLabel}
+        href={`${href}?view=1`}
+        target="_blank"
+        rel="noopener"
+        aria-label={`${printLabel}: ${label}`}
+        title={printLabel}
         className={`${buttonClass('ghost', 'sm')} -ml-px rounded-l-none px-2`}
       >
-        <Download />
+        <Printer />
       </a>
     </span>
   );
