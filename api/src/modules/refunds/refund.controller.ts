@@ -1,7 +1,12 @@
 import type { Request, Response } from 'express';
 import { BaseController } from '../../core/http/BaseController.js';
 import type { RefundService } from './refund.service.js';
-import type { CreateRefundDto, ListRefundsDto, MarkRefundPaidDto } from './refund.dto.js';
+import type {
+  CreateRefundDto,
+  ListAdminRefundsDto,
+  ListRefundsDto,
+  MarkRefundPaidDto,
+} from './refund.dto.js';
 
 export class RefundController extends BaseController {
   constructor(private readonly refunds: RefundService) {
@@ -9,7 +14,7 @@ export class RefundController extends BaseController {
   }
 
   adminList = async (req: Request, res: Response) => {
-    this.ok(res, await this.refunds.list(this.dto<ListRefundsDto>(req).query));
+    this.ok(res, await this.refunds.adminList(this.dto<ListAdminRefundsDto>(req).query));
   };
 
   studentList = async (req: Request, res: Response) => {

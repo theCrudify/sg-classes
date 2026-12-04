@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { REFUND_STATUS } from '../../core/codes.generated.js';
+import { listQuery, listSchema } from '../../core/http/listing.js';
 import { PageQuery, pageSchema } from '../../core/http/pagination.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
 
@@ -23,8 +24,15 @@ export const Refund = z
 export type RefundDto = z.infer<typeof Refund>;
 export const RefundPage = pageSchema(Refund, 'RefundPage');
 
+export const AdminRefundList = listSchema(Refund, 'AdminRefundList');
+
 export const ListRefundsRequest = { query: PageQuery.strict() };
 export type ListRefundsDto = RequestDto<typeof ListRefundsRequest>;
+export const ADMIN_REFUND_SORTS = ['number', 'student', 'hours', 'amount', 'status', 'createdAt'] as const;
+export const ListAdminRefundsRequest = {
+  query: listQuery(ADMIN_REFUND_SORTS, { sort: 'createdAt', dir: 'desc' }).strict(),
+};
+export type ListAdminRefundsDto = RequestDto<typeof ListAdminRefundsRequest>;
 export const CreateRefundRequest = {
   params: z.object({ id: z.uuid() }).strict(),
   body: z

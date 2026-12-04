@@ -4,7 +4,7 @@ import type { RoleRouters } from '../../core/http/RoleRouters.js';
 import type { InvoiceController } from './invoice.controller.js';
 import {
   AdminInvoice,
-  AdminInvoicePage,
+  AdminInvoiceList,
   ClaimRequest,
   CreditBalance,
   ListAdminInvoicesRequest,
@@ -40,9 +40,12 @@ registry.registerPath({
   method: 'get',
   path: '/admin/invoices',
   tags: ['Admin'],
-  summary: 'Invoices by status and claim',
+  summary: 'Invoices by status and claim, searched, sorted and paged',
   request: { query: ListAdminInvoicesRequest.query },
-  responses: { 200: { description: 'Page', ...json(AdminInvoicePage) }, ...errorResponses('FORBIDDEN') },
+  responses: {
+    200: { description: 'Page', ...json(AdminInvoiceList) },
+    ...errorResponses('FORBIDDEN', 'VALIDATION_FAILED'),
+  },
 });
 registry.registerPath({
   method: 'post',

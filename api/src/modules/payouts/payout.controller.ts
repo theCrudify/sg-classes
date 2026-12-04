@@ -1,7 +1,13 @@
 import type { Request, Response } from 'express';
 import { BaseController } from '../../core/http/BaseController.js';
 import type { PayoutService } from './payout.service.js';
-import type { GeneratePayoutsDto, ListPayoutsDto, MarkPayoutPaidDto, PayoutIdDto } from './payout.dto.js';
+import type {
+  GeneratePayoutsDto,
+  ListPayoutsDto,
+  ListTutorPayoutsDto,
+  MarkPayoutPaidDto,
+  PayoutIdDto,
+} from './payout.dto.js';
 
 export class PayoutController extends BaseController {
   constructor(private readonly payouts: PayoutService) {
@@ -9,11 +15,11 @@ export class PayoutController extends BaseController {
   }
 
   adminList = async (req: Request, res: Response) => {
-    this.ok(res, { items: await this.payouts.list(this.dto<ListPayoutsDto>(req).query.month) });
+    this.ok(res, await this.payouts.search(this.dto<ListPayoutsDto>(req).query));
   };
 
   tutorList = async (req: Request, res: Response) => {
-    this.ok(res, { items: await this.payouts.list(undefined, this.user(req).id) });
+    this.ok(res, await this.payouts.search(this.dto<ListTutorPayoutsDto>(req).query, this.user(req).id));
   };
 
   generate = async (req: Request, res: Response) => {

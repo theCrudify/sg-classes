@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { INVOICE_KIND, INVOICE_STATUS, PAYMENT_METHOD } from '../../core/codes.generated.js';
+import { listQuery, listSchema } from '../../core/http/listing.js';
 import { PageQuery, pageSchema } from '../../core/http/pagination.js';
 import type { RequestDto } from '../../core/middlewares/validate.js';
 
@@ -41,19 +42,22 @@ export const AdminInvoice = StudentInvoice.extend({
   voidReason: z.string().nullable(),
 }).meta({ id: 'AdminInvoice' });
 export type AdminInvoiceDto = z.infer<typeof AdminInvoice>;
-export const AdminInvoicePage = pageSchema(AdminInvoice, 'AdminInvoicePage');
+export const AdminInvoiceList = listSchema(AdminInvoice, 'AdminInvoiceList');
 
 export const ListStudentInvoicesRequest = { query: PageQuery.strict() };
 export type ListStudentInvoicesDto = RequestDto<typeof ListStudentInvoicesRequest>;
 
+export const ADMIN_INVOICE_SORTS = ['number', 'student', 'amount', 'dueAt', 'status', 'createdAt'] as const;
 export const ListAdminInvoicesRequest = {
-  query: PageQuery.extend({
-    status: z.enum(INVOICE_STATUS).optional(),
-    claimed: z
-      .enum(['true', 'false'])
-      .transform((v) => v === 'true')
-      .optional(),
-  }).strict(),
+  query: listQuery(ADMIN_INVOICE_SORTS, { sort: 'createdAt', dir: 'desc' })
+    .extend({
+      status: z.enum(INVOICE_STATUS).optional(),
+      claimed: z
+        .enum(['true', 'false'])
+        .transform((v) => v === 'true')
+        .optional(),
+    })
+    .strict(),
 };
 export type ListAdminInvoicesDto = RequestDto<typeof ListAdminInvoicesRequest>;
 

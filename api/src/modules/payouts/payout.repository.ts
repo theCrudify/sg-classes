@@ -1,5 +1,9 @@
 import type { Tx } from '../../core/db/Database.js';
 import { LESSON_STATUS, type PayoutStatus } from '../../core/codes.generated.js';
+import { Prisma } from '../../generated/prisma/client.js';
+import { likePattern, limitOffset, orderBy } from '../../core/db/listSql.js';
+import { type ListQuery } from '../../core/http/listing.js';
+import type { PAYOUT_SORTS } from './payout.dto.js';
 
 export interface PayoutRow {
   id: string;
@@ -33,6 +37,10 @@ export interface IPayoutRepository {
   /** One INSERT … SELECT grouped by tutor, ON CONFLICT (tutor_id, month) DO NOTHING. */
   generate(month: Date, rateBp: number, by: string): Promise<number>;
   list(filter: { month?: Date; tutorId?: string }): Promise<PayoutRow[]>;
+  search(
+    filter: { month?: Date; tutorId?: string },
+    q: ListQuery<(typeof PAYOUT_SORTS)[number]>,
+  ): Promise<(PayoutRow & { total_count: number })[]>;
   find(id: string, filter?: { tutorId?: string }): Promise<PayoutRow | null>;
   lock(id: string): Promise<PayoutRow | null>;
   markPaid(id: string, status: PayoutStatus, by: string, reference: string, at: Date): Promise<void>;
@@ -79,6 +87,34 @@ export class PayoutRepository implements IPayoutRepository {
       filter.month ?? null,
       filter.tutorId ?? null,
     );
+  }
+
+  search(filter: { month?: Date; tutorId?: string }, q: ListQuery<(typeof PAYOUT_SORTS)[number]>) {
+    const like = likePattern(q.q);
+    const sorts = {
+      month: Prisma.sql`p.month`,
+      tutor: Prisma.sql`lower(t.full_name)`,
+      lessons: Prisma.sql`p.lessons`,
+      gross: Prisma.sql`p.gross`,
+      withholding: Prisma.sql`p.withholding`,
+      net: Prisma.sql`p.net`,
+      status: Prisma.sql`s.sort_order`,
+    };
+    const month = filter.month ?? null;
+    const tutorId = filter.tutorId ?? null;
+    return this.db.$queryRaw<(PayoutRow & { total_count: number })[]>`
+      select p.id, p.tutor_id, t.full_name as tutor_name, p.month, p.gross, p.withholding_rate_bp, p.withholding,
+             p.net, p.lessons, p.minutes, p.status, p.paid_at, p.payment_ref, p.created_at,
+             count(*) over()::int as total_count
+      from app.tutor_payouts p
+      join app.profiles t on t.id = p.tutor_id
+      join app.payout_statuses s on s.code = p.status
+      where (${month}::date is null or p.month = ${month}::date)
+        and (${tutorId}::uuid is null or p.tutor_id = ${tutorId}::uuid)
+        and (${like}::text is null or t.full_name ilike ${like} or to_char(p.month, 'YYYY-MM') ilike ${like}
+             or p.payment_ref ilike ${like} or s.label_en ilike ${like} or s.label_id ilike ${like})
+      ${orderBy(sorts, q, Prisma.sql`p.id`)}
+      ${limitOffset(q)}`;
   }
 
   async find(id: string, filter: { tutorId?: string } = {}) {

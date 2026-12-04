@@ -1346,12 +1346,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Invoices by status and claim */
+        /** Invoices by status and claim, searched, sorted and paged */
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "number" | "student" | "amount" | "dueAt" | "status" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                     status?: "paid" | "unpaid" | "void";
                     claimed?: "true" | "false";
                 };
@@ -1367,10 +1370,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["AdminInvoicePage"];
+                        "application/json": components["schemas"]["AdminInvoiceList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4230,12 +4233,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Credit notes */
+        /** Credit notes, searched, sorted and paged */
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "number" | "student" | "hours" | "amount" | "status" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                 };
                 header?: never;
                 path?: never;
@@ -4249,10 +4255,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["RefundPage"];
+                        "application/json": components["schemas"]["AdminRefundList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4649,10 +4655,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Payouts by month */
+        /** Payouts by month, searched, sorted and paged */
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "month" | "tutor" | "lessons" | "gross" | "withholding" | "net" | "status";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
                     month?: string;
                 };
                 header?: never;
@@ -4661,16 +4672,16 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Payouts */
+                /** @description Page */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PayoutList"];
+                        "application/json": components["schemas"]["PayoutListPage"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4852,26 +4863,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Own payouts */
+        /** Own payouts, searched, sorted and paged */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    sort?: "month" | "lessons" | "gross" | "withholding" | "net" | "status";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                    month?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description Payouts */
+                /** @description Page */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PayoutList"];
+                        "application/json": components["schemas"]["PayoutListPage"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -6075,9 +6093,11 @@ export interface components {
         ClaimBody: {
             reference: string;
         };
-        AdminInvoicePage: {
+        AdminInvoiceList: {
             items: components["schemas"]["AdminInvoice"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         AdminInvoice: {
             /** Format: uuid */
@@ -6613,9 +6633,11 @@ export interface components {
             /** @default true */
             isActive: boolean;
         };
-        RefundPage: {
+        AdminRefundList: {
             items: components["schemas"]["Refund"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         Refund: {
             /** Format: uuid */
@@ -6649,6 +6671,10 @@ export interface components {
         MarkRefundPaidBody: {
             reference: string;
         };
+        RefundPage: {
+            items: components["schemas"]["Refund"][];
+            nextCursor: string | null;
+        };
         Inbox: {
             items: components["schemas"]["InboxItem"][];
             nextCursor: string | null;
@@ -6670,8 +6696,11 @@ export interface components {
         Ok: {
             ok: boolean;
         };
-        PayoutList: {
+        PayoutListPage: {
             items: components["schemas"]["Payout"][];
+            total: number;
+            page: number;
+            limit: number;
         };
         Payout: {
             /** Format: uuid */
@@ -6691,6 +6720,9 @@ export interface components {
             /** Format: date-time */
             paidAt: string | null;
             paymentRef: string | null;
+        };
+        PayoutList: {
+            items: components["schemas"]["Payout"][];
         };
         GeneratePayoutsBody: {
             month: string;

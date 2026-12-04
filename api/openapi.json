@@ -1343,7 +1343,7 @@
         ],
         "additionalProperties": false
       },
-      "AdminInvoicePage": {
+      "AdminInvoiceList": {
         "type": "object",
         "properties": {
           "items": {
@@ -1352,16 +1352,21 @@
               "$ref": "#/components/schemas/AdminInvoice"
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "limit"
         ]
       },
       "AdminInvoice": {
@@ -3395,7 +3400,7 @@
         ],
         "additionalProperties": false
       },
-      "RefundPage": {
+      "AdminRefundList": {
         "type": "object",
         "properties": {
           "items": {
@@ -3404,16 +3409,21 @@
               "$ref": "#/components/schemas/Refund"
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "limit"
         ]
       },
       "Refund": {
@@ -3528,6 +3538,27 @@
         ],
         "additionalProperties": false
       },
+      "RefundPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Refund"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "Inbox": {
         "type": "object",
         "properties": {
@@ -3619,7 +3650,7 @@
           "ok"
         ]
       },
-      "PayoutList": {
+      "PayoutListPage": {
         "type": "object",
         "properties": {
           "items": {
@@ -3627,10 +3658,22 @@
             "items": {
               "$ref": "#/components/schemas/Payout"
             }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
-          "items"
+          "items",
+          "total",
+          "page",
+          "limit"
         ]
       },
       "Payout": {
@@ -3703,6 +3746,20 @@
           "status",
           "paidAt",
           "paymentRef"
+        ]
+      },
+      "PayoutList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Payout"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "GeneratePayoutsBody": {
@@ -5699,26 +5756,67 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Invoices by status and claim",
+        "summary": "Invoices by status and claim, searched, sorted and paged",
         "parameters": [
           {
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50
+              "type": "string",
+              "maxLength": 100
             },
             "required": false,
-            "name": "limit",
+            "name": "q",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "maxLength": 200
+              "enum": [
+                "number",
+                "student",
+                "amount",
+                "dueAt",
+                "status",
+                "createdAt"
+              ],
+              "default": "createdAt"
             },
             "required": false,
-            "name": "cursor",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
             "in": "query"
           },
           {
@@ -5753,13 +5851,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminInvoicePage"
+                  "$ref": "#/components/schemas/AdminInvoiceList"
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {
@@ -8654,26 +8752,67 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Credit notes",
+        "summary": "Credit notes, searched, sorted and paged",
         "parameters": [
           {
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50
+              "type": "string",
+              "maxLength": 100
             },
             "required": false,
-            "name": "limit",
+            "name": "q",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "maxLength": 200
+              "enum": [
+                "number",
+                "student",
+                "hours",
+                "amount",
+                "status",
+                "createdAt"
+              ],
+              "default": "createdAt"
             },
             "required": false,
-            "name": "cursor",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
             "in": "query"
           }
         ],
@@ -8683,13 +8822,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RefundPage"
+                  "$ref": "#/components/schemas/AdminRefundList"
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {
@@ -9091,8 +9230,70 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Payouts by month",
+        "summary": "Payouts by month, searched, sorted and paged",
         "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "month",
+                "tutor",
+                "lessons",
+                "gross",
+                "withholding",
+                "net",
+                "status"
+              ],
+              "default": "tutor"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
           {
             "schema": {
               "type": "string",
@@ -9105,17 +9306,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Payouts",
+            "description": "Page",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PayoutList"
+                  "$ref": "#/components/schemas/PayoutListPage"
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {
@@ -9299,20 +9500,92 @@
         "tags": [
           "Tutor"
         ],
-        "summary": "Own payouts",
+        "summary": "Own payouts, searched, sorted and paged",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "month",
+                "lessons",
+                "gross",
+                "withholding",
+                "net",
+                "status"
+              ],
+              "default": "month"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "month",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Payouts",
+            "description": "Page",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PayoutList"
+                  "$ref": "#/components/schemas/PayoutListPage"
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {

@@ -7,6 +7,7 @@ import {
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { ConflictError, NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
+import { toList, type List } from '../../core/http/listing.js';
 import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
 import { Money } from '../../domain/Money.js';
 import type { Clock } from '../../lib/clock.js';
@@ -18,7 +19,7 @@ import type { IEnrollmentRepository } from '../enrollments/enrollment.repository
 import type { ILedgerRepository } from '../ledger/ledger.repository.js';
 import type { ICreditRepository } from '../ledger/credit.repository.js';
 import type { IRefundRepository } from './refund.repository.js';
-import type { RefundDto } from './refund.dto.js';
+import type { ListAdminRefundsDto, RefundDto } from './refund.dto.js';
 import { toRefundDto } from './refund.mapper.js';
 
 export interface RefundRepos {
@@ -42,6 +43,10 @@ export class RefundService {
     private readonly uow: IUnitOfWork<RefundRepos>,
     private readonly clock: Clock,
   ) {}
+
+  adminList(q: ListAdminRefundsDto['query']): Promise<List<RefundDto>> {
+    return this.uow.read(async ({ refunds }) => toList(await refunds.search(q), q, toRefundDto));
+  }
 
   list(q: { limit: number; cursor?: string }, studentId?: string): Promise<Page<RefundDto>> {
     return this.uow.read(async ({ refunds }) =>

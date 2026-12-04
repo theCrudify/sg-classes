@@ -2,6 +2,7 @@ import { PAYOUT_STATUS, ROLE, NOTIFICATION_KIND } from '../../core/codes.generat
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { ConflictError, NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
+import { toList, type List } from '../../core/http/listing.js';
 import { WibMonth } from '../../domain/WibMonth.js';
 import type { Clock } from '../../lib/clock.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
@@ -10,7 +11,7 @@ import { outbox } from '../notifications/notifier.js';
 import { rp } from '../notifications/format.js';
 import type { SettingsService } from '../settings/settings.service.js';
 import type { IPayoutRepository } from './payout.repository.js';
-import type { PayoutDto } from './payout.dto.js';
+import type { ListPayoutsDto, ListTutorPayoutsDto, PayoutDto } from './payout.dto.js';
 import { toPayoutDto } from './payout.mapper.js';
 import { renderPayslip } from './payout.slip.js';
 
@@ -32,6 +33,17 @@ export class PayoutService {
   async list(monthKey?: string, tutorId?: string): Promise<PayoutDto[]> {
     const month = monthKey ? WibMonth.parse(monthKey).dateKey : undefined;
     return (await this.uow.read(({ payouts }) => payouts.list({ month, tutorId }))).map(toPayoutDto);
+  }
+
+  /** The admin's month table and the tutor's payment history: searched, sorted and paged in SQL. */
+  search(
+    q: ListPayoutsDto['query'] | ListTutorPayoutsDto['query'],
+    tutorId?: string,
+  ): Promise<List<PayoutDto>> {
+    const month = q.month ? WibMonth.parse(q.month).dateKey : undefined;
+    return this.uow.read(async ({ payouts }) =>
+      toList(await payouts.search({ month, tutorId }, q), q, toPayoutDto),
+    );
   }
 
   /** Every logbook of the month approved, else PAYOUT_MONTH_OPEN; generating twice adds nothing. */
