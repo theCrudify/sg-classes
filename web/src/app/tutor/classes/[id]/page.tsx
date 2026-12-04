@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { CalendarDays } from 'lucide-react';
+import { buttonClass } from '@/components/ui/Button';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Card, CardTitle } from '@/components/ui/Card';
@@ -28,9 +30,15 @@ export default async function TutorClassPage({ params }: { params: Promise<{ id:
       <PageHeader
         title={cls.name}
         action={
-          <Link href={`/tutor/logbooks/${id}/${currentMonthKey()}`} className="text-sm font-medium underline">
-            {t('logbook')}
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/tutor/logbooks/${id}/${currentMonthKey()}`} className={buttonClass('ghost')}>
+              {t('logbook')}
+            </Link>
+            <Link href={`/tutor/schedule?class=${id}`} className={buttonClass('primary')}>
+              <CalendarDays />
+              {t('openSchedule')}
+            </Link>
+          </div>
         }
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">

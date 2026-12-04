@@ -39,9 +39,10 @@ test('enroll, pay, teach, log, approve, earn and read', async ({ page }) => {
   await expect(page.getByText('12 of 12 h left')).toBeVisible();
 
   await login(page, USERS.ayu);
-  await page.goto('/tutor/schedule');
-  await page.getByLabel('Start').fill(wibLocal(-1, 10, '14:00'));
-  await page.getByLabel('End').fill(wibLocal(-1, 10, '15:30'));
+  // Pick the class and the day on its calendar, then a start time and a length.
+  await page.goto(`/tutor/schedule?class=${MATH_CLASS}&day=${wibLocal(-1, 10, '14:00').slice(0, 10)}`);
+  await page.getByLabel('Start time').fill('14:00');
+  await page.getByLabel('Length').selectOption('90');
   await page.getByRole('button', { name: 'Add lesson' }).click();
   await expect(page.getByText('Lesson added.')).toBeVisible();
   await expect(page.getByText('14:00–15:30 WIB').first()).toBeVisible();
