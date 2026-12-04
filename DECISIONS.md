@@ -63,6 +63,8 @@ Each decision is enforced in code and covered by a test; the scenario numbers re
 ### I2 — Tutor earnings statement, payouts and payslips
 
 - **Pain point**: "Tutors ask the admin every month what they will be paid."
+- **Who it helps**: tutors (they see what each lesson earns and why, without asking), the admin (no monthly round of questions; the payout comes from approved data), finance (withholding is stored on each payout row).
+- **Why over alternatives**: a single monthly total cannot explain itself, and a payroll spreadsheet drifts from what was approved. One function computes both the approval preview and the posted earnings, and payouts are generated only once a month is fully approved, so the amount paid is the amount approved.
 - **Design**: every lesson of the month with its status (upcoming, needs entry, awaiting approval, approved), the projected amount until approval, and monthly and all-time totals. The admin previews the exact lines approval posts (one function behind both).
 - **Also built (phase 16)**: a monthly payout per tutor (gross = approved earnings, withholding at the `tutor_withholding_rate_bp` stored on the row, net), generated only when every logbook of the month is approved, and a PDF payslip in the theme for that tutor and the admin. PPh 21 depends on each tutor's tax status, so finance sets it (default 0, printed as "not set").
 - **Scenarios**: 10, 11, 39, 40, 44.
@@ -71,6 +73,8 @@ Each decision is enforced in code and covered by a test; the scenario numbers re
 ### I3 — Class profitability, overhead, forecast and trends
 
 - **Pain point**: "The admin cannot tell whether a class is profitable."
+- **Who it helps**: the admin and the owner (which classes make money, and whether to raise a rate or fill seats before scheduling more lessons).
+- **Why over alternatives**: the brief's margin alone counts prepaid cash as profit until a logbook is approved, so it is paired with an accrual figure instead of replacing it; overhead is split by hours taught rather than evenly, so busy classes carry more of the shared rent; the profit table appears while a class is created, so a loss-making price is caught before anyone pays.
 - **Design**: two numbers side by side. **Margin** is exactly the brief's: what students paid (minus refunds) minus what tutors earned, i.e. approved earnings, so it moves when a logbook is approved. **Profit so far** follows accrual practice (IFRS 15 / PSAK 72 recognise prepaid tuition over time as the service is delivered, and costs are matched to the same lessons): hours already taught × the student rate minus tutor pay for every lesson taught, approved or awaiting approval. It is the dashboard's headline because it does not jump at approval and never counts prepaid money as profit; the prepaid part (paid − hours taught) is shown apart, and tutor pay awaiting approval is shown under the approved figure. Profit after operating costs subtracts overhead from profit so far. Monthly trends are cash basis (revenue in the month paid, cost in the month taught); a profit-per-package table by class size on the class page and form (students pay, tutor is paid once, what is left) replaces a bare break-even number, and a class that loses money even when full needs explicit confirmation.
 - **Also built (phase 17)**: overhead per class or shared, allocated by hours taught that month inside the same SQL, with margin before and after overhead; next month's forecast from scheduled lessons; trend charts over `trend_months`.
 - **Scenarios**: 30, 41, 42.
