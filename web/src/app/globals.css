@@ -53,3 +53,16 @@
     linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
   background-size: 40px 40px;
 }
+
+/* Read by inline styles (not Tailwind classes), so they live outside @theme, which drops unused vars. */
+:root {
+  /* class colours on a shared calendar: navy first, then distinct hues readable with white text */
+  --color-class-1: #2f3f5f;
+  --color-class-2: #855f00;
+  --color-class-3: #0a7f35;
+  --color-class-4: #6b45b0;
+  --color-class-5: #c2410c;
+  --color-class-6: #1d64b0;
+  --color-class-7: #ad1f57;
+  --color-class-8: #4a5568;
+}
