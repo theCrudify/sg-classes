@@ -108,12 +108,14 @@ export default async function AdminInvoicesPage({
               <span key="x" className="flex flex-wrap items-center gap-2">
                 <PdfLink
                   href={`/files/documents/invoice/${i.id}`}
+                  fileName={`invoice-${i.number}.pdf`}
                   label={t('invoicePdf')}
                   printLabel={tc('print')}
                 />
                 {i.status === 'paid' && (
                   <PdfLink
                     href={`/files/documents/receipt/${i.id}`}
+                    fileName={`receipt-${i.number}.pdf`}
                     label={t('receiptPdf')}
                     printLabel={tc('print')}
                   />

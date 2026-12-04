@@ -16,13 +16,20 @@ export async function proxyPdf(path: string, view = false): Promise<Response> {
     },
   );
   if (!res.ok) return new Response(null, { status: res.status });
+  // The API names the file (invoice-INV-2026-00001.pdf); fall back to the URL's last segment.
+  const named = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1];
+  const filename =
+    named ??
+    `${path
+      .split('/')
+      .pop()
+      ?.replace(/\.pdf$/, '')}.pdf`;
+  const length = res.headers.get('content-length');
   return new Response(res.body, {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': (res.headers.get('content-disposition') ?? 'attachment').replace(
-        /^attachment/,
-        view ? 'inline' : 'attachment',
-      ),
+      'Content-Disposition': `${view ? 'inline' : 'attachment'}; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      ...(length ? { 'Content-Length': length } : {}),
       'Cache-Control': 'private, no-store',
     },
   });
