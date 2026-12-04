@@ -15,7 +15,8 @@ export function buildApp(env: Env, container: Container): Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(requestId);
-  app.use(helmet());
+  // Vercel's own TS pass reads helmet's CJS typings as a namespace; the runtime export is callable either way.
+  app.use((helmet as unknown as () => express.RequestHandler)());
   app.use(cors({ origin: env.WEB_ORIGIN.split(','), credentials: false }));
   app.use(express.json({ limit: '100kb' }));
 

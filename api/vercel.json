@@ -1,5 +1,5 @@
 {
   "regions": ["sin1"],
-  "functions": { "index.js": { "includeFiles": "assets/**" } },
+  "functions": { "src/app.ts": { "includeFiles": "assets/**" } },
   "crons": [{ "path": "/api/v1/internal/settle", "schedule": "0 17 * * *" }]
 }
