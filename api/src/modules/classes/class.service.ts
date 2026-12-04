@@ -78,8 +78,18 @@ export class ClassService {
       const row = await classes.findById(id);
       // Another tutor's class does not exist for this caller (404, never 403).
       if (!row || row.tutor_id !== tutor.id) throw new NotFoundError('Class not found.');
-      const roster = await classes.roster(id);
-      return { ...toTutorClassDto(row), roster: roster.map((s) => ({ fullName: s.full_name })) };
+      // Hours, never money: the tutor plans lessons against what students have paid for.
+      const [students, unsettled] = await Promise.all([classes.students(id), classes.unsettledMinutes(id)]);
+      return {
+        ...toTutorClassDto(row),
+        unsettledMinutes: unsettled,
+        roster: students.map((s) => ({
+          fullName: s.full_name,
+          status: s.status as TutorClassDetailDto['roster'][number]['status'],
+          balanceMinutes: s.balance_minutes,
+          afterScheduledMinutes: s.balance_minutes - unsettled,
+        })),
+      };
     });
   }
 

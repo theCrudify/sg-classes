@@ -50,6 +50,19 @@ describe.skipIf(!hasStack)('lessons, settlement and hour ledger (Part E)', () =>
     await db.close();
   });
 
+  it("the tutor sees each student's hours left before and after the lessons already scheduled", async () => {
+    await paidCitra();
+    expect((await schedule(SEEDED.ayu, slot(48, 120))).status).toBe(201);
+    const detail = await request(app)
+      .get(`/api/v1/tutor/classes/${SEED_CLASS}`)
+      .set(await as(SEEDED.ayu));
+    expect(detail.body.unsettledMinutes).toBe(120);
+    expect(detail.body.roster).toEqual([
+      { fullName: 'Citra Dewi', status: 'active', balanceMinutes: 720, afterScheduledMinutes: 600 },
+    ]);
+    expect(JSON.stringify(detail.body)).not.toMatch(/studentRate|email/);
+  });
+
   it('scenario 4: end before start or a 50-minute lesson is 422 INVALID_LESSON_TIME', async () => {
     const start = slot(48, 60);
     const backwards = await schedule(SEEDED.ayu, { startsAt: start.endsAt, endsAt: start.startsAt });

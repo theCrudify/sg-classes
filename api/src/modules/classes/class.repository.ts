@@ -48,12 +48,6 @@ export interface LessonClash {
   clashing_ends_at: Date;
 }
 
-export interface RosterRow {
-  student_id: string;
-  full_name: string;
-  status: string;
-}
-
 export interface ClassStudentRow {
   enrollment_id: string;
   student_id: string;
@@ -70,10 +64,10 @@ export interface IClassRepository {
     cursor: Cursor | undefined,
     take: number,
   ): Promise<ClassRow[]>;
-  /** Names and statuses of live students; tutors see names only (A6). */
-  roster(classId: string): Promise<RosterRow[]>;
   /** The admin's roster: every live enrollment with its hours left, in one query. */
   students(classId: string): Promise<ClassStudentRow[]>;
+  /** Minutes of lessons still to be deducted (active, not settled), past or future. */
+  unsettledMinutes(classId: string): Promise<number>;
   findById(id: string): Promise<ClassRow | null>;
   /** Locks the class row; the capacity trigger takes the same lock, so enrollments serialise. */
   lock(id: string): Promise<ClassRow | null>;
@@ -120,14 +114,6 @@ export class ClassRepository implements IClassRepository {
       limit ${take}`;
   }
 
-  roster(classId: string): Promise<RosterRow[]> {
-    return this.db.$queryRaw<RosterRow[]>`
-      select e.student_id, p.full_name, e.status from app.enrollments e
-      join app.profiles p on p.id = e.student_id
-      where e.class_id = ${classId}::uuid and e.is_live
-      order by p.full_name`;
-  }
-
   students(classId: string): Promise<ClassStudentRow[]> {
     return this.db.$queryRaw<ClassStudentRow[]>`
       select e.id as enrollment_id, e.student_id, p.full_name, p.email, e.status, e.activated_at,
@@ -135,6 +121,14 @@ export class ClassRepository implements IClassRepository {
       from app.enrollments e join app.profiles p on p.id = e.student_id
       where e.class_id = ${classId}::uuid and e.is_live
       order by p.full_name`;
+  }
+
+  async unsettledMinutes(classId: string): Promise<number> {
+    const [row] = await this.db.$queryRaw<{ m: number }[]>`
+      select coalesce(sum(extract(epoch from (ends_at - starts_at)) / 60), 0)::int as m
+      from app.lessons
+      where class_id = ${classId}::uuid and is_active and settled_at is null`;
+    return row?.m ?? 0;
   }
 
   async findById(id: string): Promise<ClassRow | null> {

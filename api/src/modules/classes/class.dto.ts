@@ -125,7 +125,7 @@ export const ChangeImpact = z
   .meta({ id: 'ClassChangeImpact' });
 export type ChangeImpactDto = z.infer<typeof ChangeImpact>;
 
-/** Tutors see their own rate and roster names only: never the student rate or revenue (A6). */
+/** Tutors see their own rate, roster names and hours left: never the student rate or revenue (A6). */
 export const TutorClass = z
   .object({
     id: z.uuid(),
@@ -141,7 +141,17 @@ export const TutorClass = z
 export type TutorClassDto = z.infer<typeof TutorClass>;
 export const TutorClassPage = pageSchema(TutorClass, 'TutorClassPage');
 export const TutorClassDetail = TutorClass.extend({
-  roster: z.array(z.object({ fullName: z.string() })),
+  /** Minutes of lessons scheduled (or ended, not yet deducted) that will still use students' hours. */
+  unsettledMinutes: z.number().int(),
+  roster: z.array(
+    z.object({
+      fullName: z.string(),
+      status: z.enum(ENROLLMENT_STATUS),
+      balanceMinutes: z.number().int(),
+      /** Hours left once the scheduled lessons are deducted; negative = scheduled past what is paid. */
+      afterScheduledMinutes: z.number().int(),
+    }),
+  ),
 }).meta({
   id: 'TutorClassDetail',
 });

@@ -774,6 +774,9 @@
           "seatsTaken": {
             "type": "integer"
           },
+          "unsettledMinutes": {
+            "type": "integer"
+          },
           "roster": {
             "type": "array",
             "items": {
@@ -781,10 +784,28 @@
               "properties": {
                 "fullName": {
                   "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "ended",
+                    "exhausted",
+                    "pending"
+                  ]
+                },
+                "balanceMinutes": {
+                  "type": "integer"
+                },
+                "afterScheduledMinutes": {
+                  "type": "integer"
                 }
               },
               "required": [
-                "fullName"
+                "fullName",
+                "status",
+                "balanceMinutes",
+                "afterScheduledMinutes"
               ]
             }
           }
@@ -798,6 +819,7 @@
           "status",
           "tutorRate",
           "seatsTaken",
+          "unsettledMinutes",
           "roster"
         ]
       },
