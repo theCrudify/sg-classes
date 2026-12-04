@@ -3063,6 +3063,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tutor/logbooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Logbooks of my classes per month with the next step; searched, sorted and paged */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    sort?: "todo" | "class" | "month" | "entries" | "status";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TutorLogbookList"];
+                    };
+                };
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description FORBIDDEN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tutor/classes/{classId}/logbooks/{month}": {
         parameters: {
             query?: never;
@@ -3319,8 +3388,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "class" | "month" | "tutor" | "entries" | "status" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                     status?: "approved" | "changes_requested" | "draft" | "submitted";
                 };
                 header?: never;
@@ -3335,10 +3407,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LogbookPage"];
+                        "application/json": components["schemas"]["LogbookList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -6508,6 +6580,27 @@ export interface components {
             minutes: number;
             amount: number;
         };
+        TutorLogbookList: {
+            items: components["schemas"]["TutorLogbookRow"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        TutorLogbookRow: {
+            /** Format: uuid */
+            classId: string;
+            className: string;
+            month: string;
+            /** @enum {string} */
+            status: "approved" | "changes_requested" | "draft" | "submitted";
+            lessons: number;
+            written: number;
+            missingEnded: number;
+            canEdit: boolean;
+            canSubmit: boolean;
+            /** @enum {string} */
+            next: "fix" | "write" | "submit" | "wait" | "view";
+        };
         TutorLogbook: {
             /** Format: uuid */
             id: string | null;
@@ -6613,9 +6706,11 @@ export interface components {
             entryCount: number;
             lessonCount: number;
         };
-        LogbookPage: {
+        LogbookList: {
             items: components["schemas"]["LogbookSummary"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         LogbookDetail: {
             /** Format: uuid */

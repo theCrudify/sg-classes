@@ -6,6 +6,7 @@ import type {
   LogbookIdDto,
   RequestChangesDto,
   StudentClassLogbooksDto,
+  TutorLogbookListDto,
   TutorLogbookRequestDto,
   UpsertEntryDto,
 } from './logbook.dto.js';
@@ -18,6 +19,10 @@ export class LogbookController extends BaseController {
   tutorMonth = async (req: Request, res: Response) => {
     const { params } = this.dto<TutorLogbookRequestDto>(req);
     this.ok(res, await this.logbooks.tutorMonth(this.user(req), params.classId, params.month));
+  };
+
+  tutorList = async (req: Request, res: Response) => {
+    this.ok(res, await this.logbooks.tutorList(this.user(req), this.dto<TutorLogbookListDto>(req).query));
   };
 
   upsertEntry = async (req: Request, res: Response) => {

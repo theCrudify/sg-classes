@@ -1,6 +1,6 @@
 import { WibMonth } from '../../domain/WibMonth.js';
-import type { EntryRow, LogbookRow, ReviewRow } from './logbook.repository.js';
-import type { EntryDto, LogbookSummaryDto, ReviewDto } from './logbook.dto.js';
+import type { EntryRow, LogbookRow, ReviewRow, TutorLogbookListRow } from './logbook.repository.js';
+import type { EntryDto, LogbookSummaryDto, ReviewDto, TutorLogbookRowDto } from './logbook.dto.js';
 
 export function toEntryDto(r: EntryRow): EntryDto {
   return {
@@ -38,5 +38,20 @@ export function toLogbookSummaryDto(r: LogbookRow): LogbookSummaryDto {
     approvedAt: r.approved_at?.toISOString() ?? null,
     entryCount: r.entry_count,
     lessonCount: r.lesson_count,
+  };
+}
+
+export function toTutorLogbookRowDto(r: TutorLogbookListRow): TutorLogbookRowDto {
+  return {
+    classId: r.class_id,
+    className: r.class_name,
+    month: WibMonth.fromDateKey(r.month).key,
+    status: r.status,
+    lessons: r.lessons,
+    written: r.written,
+    missingEnded: r.missing_ended,
+    canEdit: r.can_edit,
+    canSubmit: r.can_submit,
+    next: r.next,
   };
 }
