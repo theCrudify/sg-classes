@@ -1,5 +1,5 @@
-import express, { Router, type Express } from 'express';
-import helmet from 'helmet';
+import express, { Router, type Express, type RequestHandler } from 'express';
+import helmetModule from 'helmet';
 import cors from 'cors';
 import pino from 'pino';
 import { loadEnv, type Env } from './config/env.js';
@@ -9,6 +9,11 @@ import { requestId } from './core/middlewares/requestId.js';
 import { generateOpenApi } from './core/openapi/registry.js';
 import { apiRoutes } from './routes.js';
 import { internalRoutes } from './modules/internal/internal.routes.js';
+
+// shortcut: Vercel type-checks helmet through types where the default export is not callable,
+// so it is typed here; at runtime it is the helmet function (ESM and CommonJS). Drop when helmet
+// ships a "types" export condition.
+const helmet = helmetModule as unknown as () => RequestHandler;
 
 export function buildApp(env: Env, container: Container): Express {
   const logger = pino({ level: env.NODE_ENV === 'test' ? 'silent' : 'info' });
@@ -23,7 +28,8 @@ export function buildApp(env: Env, container: Container): Express {
     try {
       await container.db.ping();
       res.json({ status: 'ok', db: 'ok' });
-    } catch {
+    } catch (e) {
+      logger.error({ err: (e as Error).message }, 'health: database ping failed');
       res.status(503).json({ status: 'degraded', db: 'unreachable' });
     }
   });

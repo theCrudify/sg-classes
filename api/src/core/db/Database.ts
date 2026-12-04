@@ -15,7 +15,9 @@ export class Database {
   constructor(connectionString: string, max: number, onQuery?: () => void) {
     const local = /localhost|127\.0\.0\.1/.test(connectionString);
     const adapter = new PrismaPg({
-      connectionString,
+      // pg lets a URL's sslmode override the ssl object below (sslmode=require now means
+      // verify-full, which Supabase's pooler certificate fails), so the object decides.
+      connectionString: local ? connectionString : withoutSslMode(connectionString),
       max,
       ssl: local ? undefined : { rejectUnauthorized: false },
     });
@@ -35,4 +37,10 @@ export class Database {
   async close(): Promise<void> {
     await this.client.$disconnect();
   }
+}
+
+function withoutSslMode(url: string): string {
+  const u = new URL(url);
+  u.searchParams.delete('sslmode');
+  return u.toString();
 }
