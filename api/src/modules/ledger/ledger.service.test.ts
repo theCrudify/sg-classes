@@ -7,10 +7,12 @@ import type { ILedgerRepository } from './ledger.repository.js';
 import type { SettlementService } from './settlement.service.js';
 import { LedgerService } from './ledger.service.js';
 
+const LIST = { sort: 'createdAt', dir: 'desc', page: 1, limit: 50 } as const;
+
 function setup(access: boolean) {
   let settled = 0;
   const ledger = {
-    list: async () => [
+    search: async () => [
       {
         id: 'h1',
         kind: 'purchase',
@@ -21,6 +23,9 @@ function setup(access: boolean) {
         lesson_starts_at: null,
         invoice_number: 'INV-2026-00001',
         created_at: new Date(),
+        class_name: 'Math',
+        enrollment_id: 'e1',
+        total_count: 1,
       },
     ],
   } as unknown as ILedgerRepository;
@@ -40,8 +45,9 @@ function setup(access: boolean) {
 describe('LedgerService', () => {
   it('settles before showing a paid class’s ledger', async () => {
     const t = setup(true);
-    const page = await t.service.classLedger(STUDENT, 'math', { limit: 50 });
+    const page = await t.service.classLedger(STUDENT, 'math', LIST);
     expect(t.settled()).toBe(1);
+    expect(page).toMatchObject({ total: 1, page: 1, limit: 50 });
     expect(page.items[0]).toMatchObject({
       kind: 'purchase',
       deltaMinutes: 720,
@@ -50,7 +56,7 @@ describe('LedgerService', () => {
   });
 
   it('hides the ledger of a class the student has not paid for', async () => {
-    await expect(setup(false).service.classLedger(STUDENT, 'math', { limit: 50 })).rejects.toMatchObject({
+    await expect(setup(false).service.classLedger(STUDENT, 'math', LIST)).rejects.toMatchObject({
       code: 'NOT_FOUND',
     });
   });

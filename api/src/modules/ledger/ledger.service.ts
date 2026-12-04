@@ -1,7 +1,7 @@
 import type { IUnitOfWork } from '../../core/db/UnitOfWork.js';
 import { AppError, NotFoundError } from '../../core/errors/AppError.js';
 import type { AuthUser } from '../../core/http/AuthUser.js';
-import { decodeCursor, toPage, type Page } from '../../core/http/pagination.js';
+import { toList, type List } from '../../core/http/listing.js';
 import type { Clock } from '../../lib/clock.js';
 import { LEDGER_KIND } from '../../core/codes.generated.js';
 import type { IAuditRepository } from '../audit/audit.repository.js';
@@ -10,7 +10,14 @@ import type { IBalanceRestorer } from '../lessons/lesson.service.js';
 import type { ILedgerRepository } from './ledger.repository.js';
 import type { SettingsService } from '../settings/settings.service.js';
 import type { SettlementService } from './settlement.service.js';
-import type { LedgerEntryDto, ListStudentsDto, StudentDetailDto, StudentSummaryDto } from './ledger.dto.js';
+import type {
+  ClassLedgerDto,
+  LedgerEntryDto,
+  ListStudentsDto,
+  StudentLedgerDto,
+  StudentLedgerEntryDto,
+  StudentSummaryDto,
+} from './ledger.dto.js';
 import { toLedgerEntryDto, toStudentSummaryDto } from './ledger.mapper.js';
 
 export interface LedgerRepos {
@@ -28,45 +35,45 @@ export class LedgerService implements IBalanceRestorer {
     private readonly settings: Pick<SettingsService, 'int'>,
   ) {}
 
-  async students(q: ListStudentsDto['query']): Promise<Page<StudentSummaryDto>> {
+  async students(q: ListStudentsDto['query']): Promise<List<StudentSummaryDto>> {
     await this.settlement.settleDue();
     return this.uow.read(async ({ ledger }) =>
-      toPage(await ledger.listStudents(decodeCursor(q.cursor), q.limit + 1), q.limit, toStudentSummaryDto),
+      toList(await ledger.searchStudents(q), q, toStudentSummaryDto),
     );
   }
 
-  async student(id: string): Promise<StudentDetailDto> {
+  async student(id: string): Promise<StudentSummaryDto> {
     await this.settlement.settleDue();
     return this.uow.read(async ({ ledger }) => {
-      const [row] = await ledger.listStudents(undefined, 1, id);
+      const [row] = await ledger.searchStudents({ sort: 'createdAt', dir: 'desc', page: 1, limit: 1, id });
       if (!row) throw new NotFoundError('Student not found.');
-      const entries = await ledger.listForStudent(id, 100);
-      return {
-        ...toStudentSummaryDto(row),
-        ledger: entries.map((e) => ({
-          ...toLedgerEntryDto(e),
-          className: e.class_name,
-          enrollmentId: e.enrollment_id,
-        })),
-      };
+      return toStudentSummaryDto(row);
     });
+  }
+
+  /** Every ledger row of a student across classes (admin student detail). */
+  async studentLedger(id: string, q: StudentLedgerDto['query']): Promise<List<StudentLedgerEntryDto>> {
+    await this.settlement.settleDue();
+    return this.uow.read(async ({ ledger }) =>
+      toList(await ledger.search({ studentId: id }, q), q, (e) => ({
+        ...toLedgerEntryDto(e),
+        className: e.class_name,
+        enrollmentId: e.enrollment_id,
+      })),
+    );
   }
 
   /** A student's own ledger for one paid class. */
   async classLedger(
     student: AuthUser,
     classId: string,
-    q: { limit: number; cursor?: string },
-  ): Promise<Page<LedgerEntryDto>> {
+    q: ClassLedgerDto['query'],
+  ): Promise<List<LedgerEntryDto>> {
     await this.settlement.settleDue();
     return this.uow.read(async ({ ledger, enrollments }) => {
       const [access] = await enrollments.listAccessible(student.id, this.clock.now(), classId);
       if (!access) throw new NotFoundError('Class not found.');
-      return toPage(
-        await ledger.list(access.enrollment_id, decodeCursor(q.cursor), q.limit + 1),
-        q.limit,
-        toLedgerEntryDto,
-      );
+      return toList(await ledger.search({ enrollmentId: access.enrollment_id }, q), q, toLedgerEntryDto);
     });
   }
 

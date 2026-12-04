@@ -25,7 +25,7 @@
       }
     },
     "schemas": {
-      "AuditPage": {
+      "AuditList": {
         "type": "object",
         "properties": {
           "items": {
@@ -34,16 +34,21 @@
               "$ref": "#/components/schemas/AuditItem"
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "limit"
         ]
       },
       "AuditItem": {
@@ -1561,7 +1566,7 @@
           "balance"
         ]
       },
-      "StudentSummaryPage": {
+      "StudentSummaryList": {
         "type": "object",
         "properties": {
           "items": {
@@ -1570,16 +1575,21 @@
               "$ref": "#/components/schemas/StudentSummary"
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "limit"
         ]
       },
       "StudentSummary": {
@@ -1644,109 +1654,104 @@
           "balanceMinutes"
         ]
       },
-      "StudentDetail": {
+      "StudentLedgerList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentLedgerEntry"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ]
+      },
+      "StudentLedgerEntry": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid"
           },
-          "fullName": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "adjustment",
+              "lesson",
+              "lesson_reversal",
+              "purchase",
+              "purchase_reversal"
+            ]
+          },
+          "deltaMinutes": {
+            "type": "integer"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lessonId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "lessonStartsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "invoiceNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "className": {
             "type": "string"
           },
-          "email": {
-            "type": "string"
-          },
-          "enrollments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StudentHours"
-            }
-          },
-          "ledger": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "adjustment",
-                    "lesson",
-                    "lesson_reversal",
-                    "purchase",
-                    "purchase_reversal"
-                  ]
-                },
-                "deltaMinutes": {
-                  "type": "integer"
-                },
-                "note": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "lessonId": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "format": "uuid"
-                },
-                "lessonStartsAt": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "format": "date-time"
-                },
-                "invoiceNumber": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "createdAt": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "className": {
-                  "type": "string"
-                },
-                "enrollmentId": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "required": [
-                "id",
-                "kind",
-                "deltaMinutes",
-                "note",
-                "lessonId",
-                "lessonStartsAt",
-                "invoiceNumber",
-                "createdAt",
-                "className",
-                "enrollmentId"
-              ]
-            }
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
           "id",
-          "fullName",
-          "email",
-          "enrollments",
-          "ledger"
+          "kind",
+          "deltaMinutes",
+          "note",
+          "lessonId",
+          "lessonStartsAt",
+          "invoiceNumber",
+          "createdAt",
+          "className",
+          "enrollmentId"
         ]
       },
-      "LedgerPage": {
+      "LedgerList": {
         "type": "object",
         "properties": {
           "items": {
@@ -1755,16 +1760,21 @@
               "$ref": "#/components/schemas/LedgerEntry"
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "limit"
         ]
       },
       "LedgerEntry": {
@@ -1827,6 +1837,27 @@
           "lessonStartsAt",
           "invoiceNumber",
           "createdAt"
+        ]
+      },
+      "LedgerPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntry"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "AdjustmentBody": {
@@ -3900,7 +3931,7 @@
         ],
         "additionalProperties": false
       },
-      "UserPage": {
+      "UserList": {
         "type": "object",
         "properties": {
           "items": {
@@ -3909,16 +3940,21 @@
               "$ref": "#/components/schemas/User"
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "limit"
         ]
       },
       "User": {
@@ -4315,22 +4351,61 @@
         "parameters": [
           {
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50
+              "type": "string",
+              "maxLength": 100
             },
             "required": false,
-            "name": "limit",
+            "name": "q",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "maxLength": 200
+              "enum": [
+                "createdAt",
+                "actor",
+                "action",
+                "entity"
+              ],
+              "default": "createdAt"
             },
             "required": false,
-            "name": "cursor",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
             "in": "query"
           },
           {
@@ -4349,13 +4424,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuditPage"
+                  "$ref": "#/components/schemas/AuditList"
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {
@@ -6218,22 +6293,60 @@
         "parameters": [
           {
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50
+              "type": "string",
+              "maxLength": 100
             },
             "required": false,
-            "name": "limit",
+            "name": "q",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "maxLength": 200
+              "enum": [
+                "name",
+                "email",
+                "createdAt"
+              ],
+              "default": "createdAt"
             },
             "required": false,
-            "name": "cursor",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
             "in": "query"
           }
         ],
@@ -6243,13 +6356,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StudentSummaryPage"
+                  "$ref": "#/components/schemas/StudentSummaryList"
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {
@@ -6286,7 +6399,7 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Student with hours per class and ledger",
+        "summary": "Student with hours per class",
         "parameters": [
           {
             "schema": {
@@ -6304,7 +6417,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StudentDetail"
+                  "$ref": "#/components/schemas/StudentSummary"
                 }
               }
             }
@@ -6352,6 +6465,127 @@
         }
       }
     },
+    "/admin/students/{id}/ledger": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Hour ledger of a student across classes",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "when",
+                "kind",
+                "change",
+                "class"
+              ],
+              "default": "createdAt"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentLedgerList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/student/classes/{classId}/ledger": {
       "get": {
         "tags": [
@@ -6370,22 +6604,61 @@
           },
           {
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50
+              "type": "string",
+              "maxLength": 100
             },
             "required": false,
-            "name": "limit",
+            "name": "q",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "maxLength": 200
+              "enum": [
+                "createdAt",
+                "when",
+                "kind",
+                "change"
+              ],
+              "default": "createdAt"
             },
             "required": false,
-            "name": "cursor",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
             "in": "query"
           }
         ],
@@ -6395,13 +6668,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LedgerPage"
+                  "$ref": "#/components/schemas/LedgerList"
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {
@@ -9967,22 +10240,62 @@
         "parameters": [
           {
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50
+              "type": "string",
+              "maxLength": 100
             },
             "required": false,
-            "name": "limit",
+            "name": "q",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "maxLength": 200
+              "enum": [
+                "name",
+                "email",
+                "role",
+                "status",
+                "createdAt"
+              ],
+              "default": "createdAt"
             },
             "required": false,
-            "name": "cursor",
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "required": false,
+            "name": "dir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
             "in": "query"
           },
           {
@@ -10005,13 +10318,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserPage"
+                  "$ref": "#/components/schemas/UserList"
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "VALIDATION_FAILED, VALIDATION_FAILED",
             "content": {
               "application/json": {
                 "schema": {

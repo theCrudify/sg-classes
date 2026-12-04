@@ -15,8 +15,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "createdAt" | "actor" | "action" | "entity";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                     entity?: string;
                 };
                 header?: never;
@@ -31,10 +34,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["AuditPage"];
+                        "application/json": components["schemas"]["AuditList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1745,8 +1748,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "name" | "email" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                 };
                 header?: never;
                 path?: never;
@@ -1760,10 +1766,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["StudentSummaryPage"];
+                        "application/json": components["schemas"]["StudentSummaryList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1807,7 +1813,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Student with hours per class and ledger */
+        /** Student with hours per class */
         get: {
             parameters: {
                 query?: never;
@@ -1825,7 +1831,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["StudentDetail"];
+                        "application/json": components["schemas"]["StudentSummary"];
                     };
                 };
                 /** @description VALIDATION_FAILED */
@@ -1874,6 +1880,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/students/{id}/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hour ledger of a student across classes */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    sort?: "createdAt" | "when" | "kind" | "change" | "class";
+                    dir?: "asc" | "desc";
+                    page?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudentLedgerList"];
+                    };
+                };
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description FORBIDDEN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student/classes/{classId}/ledger": {
         parameters: {
             query?: never;
@@ -1885,8 +1962,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "createdAt" | "when" | "kind" | "change";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                 };
                 header?: never;
                 path: {
@@ -1902,10 +1982,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LedgerPage"];
+                        "application/json": components["schemas"]["LedgerList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -5274,8 +5354,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
+                    sort?: "name" | "email" | "role" | "status" | "createdAt";
+                    dir?: "asc" | "desc";
+                    page?: number;
                     limit?: number;
-                    cursor?: string;
                     role?: "admin" | "student" | "tutor";
                 };
                 header?: never;
@@ -5290,10 +5373,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["UserPage"];
+                        "application/json": components["schemas"]["UserList"];
                     };
                 };
-                /** @description VALIDATION_FAILED */
+                /** @description VALIDATION_FAILED, VALIDATION_FAILED */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -5750,9 +5833,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AuditPage: {
+        AuditList: {
             items: components["schemas"]["AuditItem"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         AuditItem: {
             /** Format: uuid */
@@ -6147,9 +6232,11 @@ export interface components {
         CreditBalance: {
             balance: number;
         };
-        StudentSummaryPage: {
+        StudentSummaryList: {
             items: components["schemas"]["StudentSummary"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         StudentSummary: {
             /** Format: uuid */
@@ -6168,34 +6255,35 @@ export interface components {
             status: "active" | "ended" | "exhausted" | "pending";
             balanceMinutes: number;
         };
-        StudentDetail: {
+        StudentLedgerList: {
+            items: components["schemas"]["StudentLedgerEntry"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        StudentLedgerEntry: {
             /** Format: uuid */
             id: string;
-            fullName: string;
-            email: string;
-            enrollments: components["schemas"]["StudentHours"][];
-            ledger: {
-                /** Format: uuid */
-                id: string;
-                /** @enum {string} */
-                kind: "adjustment" | "lesson" | "lesson_reversal" | "purchase" | "purchase_reversal";
-                deltaMinutes: number;
-                note: string | null;
-                /** Format: uuid */
-                lessonId: string | null;
-                /** Format: date-time */
-                lessonStartsAt: string | null;
-                invoiceNumber: string | null;
-                /** Format: date-time */
-                createdAt: string;
-                className: string;
-                /** Format: uuid */
-                enrollmentId: string;
-            }[];
+            /** @enum {string} */
+            kind: "adjustment" | "lesson" | "lesson_reversal" | "purchase" | "purchase_reversal";
+            deltaMinutes: number;
+            note: string | null;
+            /** Format: uuid */
+            lessonId: string | null;
+            /** Format: date-time */
+            lessonStartsAt: string | null;
+            invoiceNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            className: string;
+            /** Format: uuid */
+            enrollmentId: string;
         };
-        LedgerPage: {
+        LedgerList: {
             items: components["schemas"]["LedgerEntry"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         LedgerEntry: {
             /** Format: uuid */
@@ -6211,6 +6299,10 @@ export interface components {
             invoiceNumber: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        LedgerPage: {
+            items: components["schemas"]["LedgerEntry"][];
+            nextCursor: string | null;
         };
         AdjustmentBody: {
             minutes: number;
@@ -6758,9 +6850,11 @@ export interface components {
             /** @default null */
             note: string | null;
         };
-        UserPage: {
+        UserList: {
             items: components["schemas"]["User"][];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            limit: number;
         };
         User: {
             /** Format: uuid */
